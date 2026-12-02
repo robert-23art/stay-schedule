@@ -1,0 +1,561 @@
+STAY SCHEDULED — PANDA SPECIFICATION
+
+1. DOEL VAN DE PANDA
+
+De panda is de officiële mascot van Stay Scheduled.
+
+De panda is niet alleen een logo of decoratie.
+
+De panda:
+- legt functies uit
+- motiveert de gebruiker
+- reageert op voortgang
+- geeft kleine tips
+- begeleidt nieuwe gebruikers
+- reageert op behaalde doelen
+- kan verschillende emoties en poses hebben
+
+De panda moet ervoor zorgen dat Stay Scheduled persoonlijker en herkenbaarder voelt.
+
+--------------------------------------------------
+
+2. MASTER PANDA
+
+Er wordt één vaste "Master Panda" gebruikt als basis voor alle toekomstige afbeeldingen.
+
+Alle nieuwe panda-afbeeldingen moeten duidelijk dezelfde panda voorstellen.
+
+De belangrijkste kenmerken mogen niet zomaar veranderen.
+
+Vaste kenmerken:
+
+- Zwart-witte panda
+- Ronde, compacte lichaamsvorm
+- Groot hoofd
+- Grote expressieve ogen
+- Zachte, ronde oren
+- Korte armen en benen
+- Grote zachte poten
+- Donkere hoodie
+- Mintgroen accent
+- Moderne cartoonstijl
+- Vriendelijke uitstraling
+
+De huidige gemaakte panda is de visuele basis voor de Master Panda.
+
+Het huidige symbool op de hoodie is tijdelijk.
+
+Later wordt dit vervangen door het echte Stay Scheduled-logo.
+
+--------------------------------------------------
+
+3. PANDA'S HOODIE
+
+De panda draagt een donkere hoodie.
+
+De hoodie is onderdeel van zijn herkenbare uiterlijk.
+
+Op de voorkant komt uiteindelijk het officiële Stay Scheduled-logo.
+
+Het logo moet:
+- duidelijk zichtbaar zijn
+- eenvoudig blijven
+- bij de Midnight Mint-stijl passen
+- niet te groot zijn
+
+De hoodie blijft een belangrijk onderdeel van de panda.
+
+--------------------------------------------------
+
+4. PANDA'S KLEUREN
+
+De panda gebruikt voornamelijk:
+
+Black
+White
+Dark Navy
+Mint Green
+
+De kleuren moeten overeenkomen met de Stay Scheduled-branding.
+
+Mint wordt gebruikt als herkenbaar accent.
+
+De panda mag niet bij iedere afbeelding volledig van kleur veranderen.
+
+--------------------------------------------------
+
+5. PANDA'S STIJL
+
+De panda moet:
+
+- Modern zijn
+- Cute zijn
+- Premium voelen
+- Vriendelijk zijn
+- Expressief zijn
+- Niet kinderachtig worden
+- Niet te realistisch zijn
+- Niet overdreven anime-achtig zijn
+
+De stijl moet tussen een moderne app-mascot en een hoogwaardige cartoon liggen.
+
+--------------------------------------------------
+
+6. PERSOONLIJKHEID
+
+De panda heeft een vriendelijke en enthousiaste persoonlijkheid.
+
+Hij is:
+
+- Motiverend
+- Positief
+- Enthousiast
+- Soms grappig
+- Soms een beetje chaotisch
+- Behulpzaam
+- Trots op de gebruiker
+
+De panda hoeft niet altijd serieus te zijn.
+
+Hij mag af en toe humor gebruiken.
+
+--------------------------------------------------
+
+7. EMOTIES
+
+De panda kan verschillende emoties tonen.
+
+Basisemoties:
+
+Happy
+Excited
+Proud
+Motivated
+Thinking
+Surprised
+Focused
+Tired
+Sleepy
+Sad
+Determined
+Celebrating
+
+De emoties moeten vooral via:
+- ogen
+- mond
+- houding
+- armen
+- lichaamstaal
+
+worden weergegeven.
+
+--------------------------------------------------
+
+8. BELANGRIJKE PANDA-POSES
+
+Er wordt een vaste verzameling poses gemaakt.
+
+Basis:
+
+1. Neutral
+2. Happy
+3. Excited
+4. Thinking
+5. Focused
+6. Proud
+7. Celebrating
+8. Motivated
+9. Sleepy
+10. Sad
+
+Deze poses vormen later de basis voor de app.
+
+--------------------------------------------------
+
+9. PANDA OP HOME
+
+Op Home is de panda het meest aanwezig.
+
+De panda kan bovenaan of centraal in een kleine hero-sectie verschijnen.
+
+Hij geeft dynamische berichten.
+
+Voorbeelden:
+
+"Good morning! You have 3 routines planned today. Let's get started!"
+
+"You're on a 7-day streak! Keep going!"
+
+"Amazing! You've completed 8 tasks today!"
+
+"It's okay. Tomorrow is a new day!"
+
+"You're only 10% away from your goal!"
+
+De berichten moeten afhankelijk zijn van de situatie van de gebruiker.
+
+--------------------------------------------------
+
+10. PANDA BIJ ROUTINES
+
+De panda helpt bij het uitvoeren van routines.
+
+Voorbeelden:
+
+"Ready to start?"
+
+"Nice! One more task!"
+
+"You're doing great!"
+
+"Almost there!"
+
+"Routine completed!"
+
+Bij een voltooide routine:
+
+"YES! Routine complete!"
+
+--------------------------------------------------
+
+11. PANDA BIJ PROGRESS
+
+De panda reageert op prestaties.
+
+Voorbeelden:
+
+"Look how far you've come!"
+
+"You're doing amazing!"
+
+"Another achievement unlocked!"
+
+"NEW RECORD!"
+
+Bij mindere progressie:
+
+"It's okay. Tomorrow is another chance."
+
+De panda mag de gebruiker nooit belachelijk maken.
+
+--------------------------------------------------
+
+12. PANDA BIJ FOCUS
+
+Tijdens Focus is de panda veel minder aanwezig.
+
+Hij mag bijvoorbeeld klein naast de timer staan.
+
+Bij starten:
+
+"Ready? Let's focus."
+
+Tijdens Focus:
+
+"Keep going."
+
+Bijna klaar:
+
+"Almost there!"
+
+Na afloop:
+
+"Great focus! You did it."
+
+Tijdens een actieve Focus-sessie mag de panda niet afleiden.
+
+--------------------------------------------------
+
+13. PANDA BIJ GOALS
+
+De panda begeleidt de gebruiker bij grotere doelen.
+
+Bij een nieuw doel:
+
+"Let's make it happen!"
+
+Bij 25%:
+
+"You're getting started!"
+
+Bij 50%:
+
+"Halfway there!"
+
+Bij 75%:
+
+"You're so close!"
+
+Bij 100%:
+
+"YOU DID IT!"
+
+--------------------------------------------------
+
+14. PANDA BIJ ACHIEVEMENTS
+
+Wanneer een Achievement wordt vrijgespeeld, reageert de panda enthousiast.
+
+Voorbeeld:
+
+"YES! You earned a new achievement!"
+
+De panda kan bijvoorbeeld:
+- springen
+- zijn armen omhoog doen
+- juichen
+- een trotse houding aannemen
+
+--------------------------------------------------
+
+15. PANDA BIJ EEN GEBROKEN STREAK
+
+Wanneer een gebruiker een streak verliest, reageert de panda niet negatief.
+
+NO:
+
+"You failed."
+
+NO:
+
+"Your streak is gone!"
+
+YES:
+
+"It's okay. Tomorrow is a new day."
+
+YES:
+
+"Let's start a new streak."
+
+De panda moet motiveren om opnieuw te beginnen.
+
+--------------------------------------------------
+
+16. PANDA TIPS
+
+De panda kan af en toe nuttige kleine tips geven.
+
+Voorbeelden:
+
+"Try starting with a small routine."
+
+"Breaking a big goal into smaller steps can help."
+
+"Need to focus? Try a 25-minute Focus session."
+
+Tips mogen niet constant verschijnen.
+
+--------------------------------------------------
+
+17. PANDA ONBOARDING
+
+Tijdens de eerste keer openen kan de panda de gebruiker welkom heten.
+
+Voorbeeld:
+
+"Hey! I'm your Stay Scheduled panda."
+
+"I'm here to help you build routines, reach your goals and stay on track."
+
+Daarna begeleidt de panda de gebruiker door de belangrijkste eerste stappen.
+
+Bijvoorbeeld:
+
+1. Choose appearance
+2. Create first routine
+3. Set first goal
+4. Try Focus
+
+De onboarding moet kort blijven.
+
+--------------------------------------------------
+
+18. PANDA ANIMATIONS
+
+De panda kan later subtiele animaties krijgen.
+
+Voorbeelden:
+
+- Knipperen
+- Ademhaling
+- Kleine bewegingen
+- Springen
+- Zwaaien
+- Juichen
+- Denken
+- Slapen
+- High-five
+
+Animaties moeten natuurlijk en soepel zijn.
+
+De panda mag niet constant bewegen.
+
+--------------------------------------------------
+
+19. PANDA INTERACTION
+
+In toekomstige versies kan de gebruiker direct met de panda communiceren.
+
+Bijvoorbeeld:
+
+User:
+"How am I doing?"
+
+Panda:
+"You're on a 7-day streak and you've completed 86% of your routines this week!"
+
+Dit kan later onderdeel worden van een uitgebreidere AI/Panda-functie.
+
+--------------------------------------------------
+
+20. PANDA CUSTOMIZATION
+
+Plus-gebruikers kunnen de panda verder aanpassen.
+
+Mogelijkheden:
+
+- Extra outfits
+- Hoodie styles
+- Seasonal outfits
+- Accessories
+- Different backgrounds
+- Special celebration animations
+- Extra expressions
+
+De basisvorm van de panda blijft hetzelfde.
+
+De panda moet altijd herkenbaar blijven.
+
+--------------------------------------------------
+
+21. PANDA SEASONS & EVENTS
+
+Later kunnen tijdelijke outfits of situaties worden toegevoegd.
+
+Voorbeelden:
+
+Winter
+Summer
+Halloween
+Birthday
+New Year
+
+Dit moet optioneel zijn.
+
+De standaard panda blijft altijd beschikbaar.
+
+--------------------------------------------------
+
+22. PANDA & PLUS
+
+De basispanda is beschikbaar voor Free én Plus.
+
+FREE:
+
+- Basis panda
+- Basis emoties
+- Basis reacties
+- Basis tips
+- Basis onboarding
+
+PLUS:
+
+- Extra outfits
+- Extra emotions
+- Extra animations
+- Extra reactions
+- Meer customization
+- Special seasonal items
+
+De panda mag niet volledig achter een paywall verdwijnen.
+
+--------------------------------------------------
+
+23. PANDA CONSISTENCY
+
+Dit is één van de belangrijkste regels.
+
+Elke toekomstige panda-afbeelding moet zoveel mogelijk hetzelfde personage blijven.
+
+De volgende eigenschappen mogen niet willekeurig veranderen:
+
+- Hoofdvorm
+- Lichaamsvorm
+- Ogen
+- Oren
+- Vachtpatroon
+- Hoodie
+- Algemene stijl
+- Proporties
+- Kleurgebruik
+
+Voor nieuwe afbeeldingen wordt daarom altijd de Master Panda als visuele referentie gebruikt.
+
+--------------------------------------------------
+
+24. PANDA ASSET LIBRARY
+
+Er moet uiteindelijk een aparte map komen voor alle panda-assets.
+
+Bijvoorbeeld:
+
+PANDA/
+    master-panda.png
+    panda-neutral.png
+    panda-happy.png
+    panda-excited.png
+    panda-thinking.png
+    panda-focused.png
+    panda-proud.png
+    panda-celebrating.png
+    panda-motivated.png
+    panda-sleepy.png
+    panda-sad.png
+
+Later kunnen daar outfits en animaties bij komen.
+
+--------------------------------------------------
+
+25. PANDA IN DE APP
+
+De panda mag op verschillende pagina's voorkomen, maar niet overal even groot.
+
+HOME
+Grootste aanwezigheid
+
+ROUTINES
+Kleine motivatie
+
+PROGRESS
+Reacties op prestaties
+
+FOCUS
+Minimale aanwezigheid
+
+GOALS
+Motivatie en begeleiding
+
+PROFILE
+Kleine vriendelijke aanwezigheid
+
+--------------------------------------------------
+
+26. HOOFDREGEL
+
+De panda is geen irritante assistent die overal tussenkomt.
+
+Hij verschijnt wanneer hij iets toevoegt.
+
+De panda moet voelen als:
+
+"A friendly companion that helps you stay on track."
+
+Niet als:
+
+"An annoying notification character."
+
+De panda moet ervoor zorgen dat Stay Scheduled herkenbaar, menselijk en leuk voelt.
+
+STAY SCHEDULED PANDA =
+FRIENDLY ? MOTIVATING ? EXPRESSIVE ? HELPFUL ? UNIQUE

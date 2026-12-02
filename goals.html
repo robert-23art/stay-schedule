@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Goals — Stay Scheduled</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<div class="app goals-page">
+
+    <!-- =========================================================
+         GOALS HEADER
+    ========================================================== -->
+
+    <header class="goals-header">
+
+        <div class="goals-title">
+
+            <div class="goals-title-row">
+
+                <span class="page-label">
+                    YOUR AMBITION
+                </span>
+
+                <h1>Goals</h1>
+
+            </div>
+
+            <p>Set a target. Make it happen.</p>
+
+        </div>
+
+
+        <button
+            class="new-goal-button"
+            type="button">
+
+            <span>+</span>
+            <span>New Goal</span>
+
+        </button>
+
+    </header>
+
+
+    <!-- =========================================================
+         ACTIVE GOALS
+    ========================================================== -->
+
+    <section class="goals-section">
+
+        <div class="goals-section-header">
+
+            <div>
+
+                <span class="section-small-label">
+                    YOUR GOALS
+                </span>
+
+                <h2>Active</h2>
+
+            </div>
+
+
+            <span class="goal-count">
+                0 goals
+            </span>
+
+        </div>
+
+        <!--
+            JavaScript inserts goals or an empty state here.
+        -->
+
+    </section>
+
+
+    <!-- =========================================================
+         GOAL SUMMARY
+    ========================================================== -->
+
+    <section class="goals-section">
+
+        <div class="goals-section-header">
+
+            <div>
+
+                <span class="section-small-label">
+                    GOAL SUMMARY
+                </span>
+
+                <h2>Your momentum</h2>
+
+            </div>
+
+        </div>
+
+
+        <div class="goal-summary-grid">
+
+
+            <!-- ACTIVE GOALS -->
+
+            <div class="goal-summary-card orange">
+
+                <div class="goal-summary-icon">
+                    ◈
+                </div>
+
+                <strong>0</strong>
+
+                <span>
+                    Active goals
+                </span>
+
+            </div>
+
+
+            <!-- COMPLETED -->
+
+            <div class="goal-summary-card mint">
+
+                <div class="goal-summary-icon">
+                    ✓
+                </div>
+
+                <strong>0</strong>
+
+                <span>
+                    Goals completed
+                </span>
+
+            </div>
+
+
+            <!-- AVERAGE -->
+
+            <div class="goal-summary-card blue">
+
+                <div class="goal-summary-icon">
+                    ↗
+                </div>
+
+                <strong>0%</strong>
+
+                <span>
+                    Average progress
+                </span>
+
+            </div>
+
+
+            <!-- ACHIEVEMENTS -->
+
+            <div class="goal-summary-card purple">
+
+                <div class="goal-summary-icon">
+                    ★
+                </div>
+
+                <strong>0</strong>
+
+                <span>
+                    Achievements
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         PANDA MESSAGE
+    ========================================================== -->
+
+    <section class="goal-message-card">
+
+        <div class="goal-message-icon">
+            🐼
+        </div>
+
+
+        <div>
+
+            <strong>
+                Small steps become big results.
+            </strong>
+
+            <span>
+                Choose one goal, stay consistent,
+                and let your progress build.
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         BOTTOM NAVIGATION
+    ========================================================== -->
+
+    <nav class="bottom-navigation">
+
+        <!-- PROGRESS -->
+
+        <button
+            class="nav-item"
+            type="button">
+
+            <div class="nav-icon">
+
+                <img
+                    src="./foto's/progress image icon.png"
+                    alt="">
+
+            </div>
+
+            <span>Progress</span>
+
+        </button>
+
+
+        <!-- ROUTINES -->
+
+        <button
+            class="nav-item"
+            type="button">
+
+            <div class="nav-icon">
+
+                <img
+                    src="./foto's/routine image icon.png"
+                    alt="">
+
+            </div>
+
+            <span>Routines</span>
+
+        </button>
+
+
+        <!-- HOME -->
+
+        <button
+            class="nav-item"
+            type="button">
+
+            <div class="nav-icon">
+
+                <img
+                    src="./foto's/home page icon.png"
+                    alt="">
+
+            </div>
+
+            <span>Home</span>
+
+        </button>
+
+
+        <!-- FOCUS -->
+
+        <button
+            class="nav-item"
+            type="button">
+
+            <div class="nav-icon">
+
+                <img
+                    src="./foto's/focus image icon.png"
+                    alt="">
+
+            </div>
+
+            <span>Focus</span>
+
+        </button>
+
+
+        <!-- GOALS -->
+
+        <button
+            class="nav-item active"
+            type="button">
+
+            <div class="nav-icon">
+
+                <img
+                    src="./foto's/goals image icon.png"
+                    alt="">
+
+            </div>
+
+            <span>Goals</span>
+
+        </button>
+
+    </nav>
+
+</div>
+
+
+<script src="script.js"></script>
+
+</body>
+</html>

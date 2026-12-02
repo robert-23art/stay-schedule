@@ -1,0 +1,598 @@
+STAY SCHEDULED — PROGRESS PAGE SPECIFICATION
+
+1. DOEL VAN DE PROGRESS-PAGINA
+
+De Progress-pagina laat de gebruiker zien hoe goed hij/zij bezig is.
+
+De pagina draait om:
+
+- Voortgang
+- Consistentie
+- Streaks
+- Statistieken
+- Achievements
+- Activiteit
+- Persoonlijke records
+
+De gebruiker moet na het openen meteen kunnen zien:
+
+"How am I doing?"
+
+De pagina moet motiveren zonder druk of negatieve gevoelens te creëren.
+
+--------------------------------------------------
+
+2. VISUELE STIJL
+
+De Progress-pagina gebruikt dezelfde premium stijl als Home en Routines.
+
+Stijl:
+
+- Modern
+- Premium
+- Overzichtelijk
+- Motiverend
+- Rustig
+- Niet kinderachtig
+- Niet te veel kleuren
+
+Gebruik:
+
+Deep Navy:
+#0B1220
+
+Midnight Blue:
+#111C32
+
+Mint:
+#35E0C0
+
+Soft Mint:
+#8AF5DF
+
+Off White:
+#F4F7F6
+
+Muted Gray:
+#8996A8
+
+Mint wordt gebruikt voor belangrijke progressie en positieve resultaten.
+
+--------------------------------------------------
+
+3. PAGINA-INDELING
+
+Bovenaan:
+
+Titel:
+"Progress"
+
+Daaronder:
+
+"See how far you've come."
+
+De pagina bestaat uit verschillende onderdelen:
+
+1. Overall Progress
+2. Streak
+3. Statistics
+4. Category Progress
+5. Achievements
+6. Activity History
+
+--------------------------------------------------
+
+4. OVERALL PROGRESS
+
+Bovenaan staat een grote kaart met de algemene voortgang.
+
+Voorbeeld:
+
+YOUR PROGRESS
+
+87%
+
+Overall completion
+
+??????????
+
+"You're doing great!"
+
+De exacte berekening kan later worden bepaald op basis van voltooide routines en activiteiten.
+
+De kaart moet visueel duidelijk maken dat progressie niet alleen om één dag gaat.
+
+--------------------------------------------------
+
+5. STREAK
+
+De gebruiker krijgt een duidelijke streak-weergave.
+
+Voorbeeld:
+
+CURRENT STREAK
+
+?? 7 days
+
+Best streak
+14 days
+
+De streak wordt opgebouwd wanneer de gebruiker op opeenvolgende dagen voldoende geplande activiteiten/routines voltooit.
+
+De streak moet niet meteen verdwijnen door één gemiste taak als dat niet nodig is.
+
+De exacte streak-regels worden later technisch bepaald.
+
+--------------------------------------------------
+
+6. STREAK CALENDAR
+
+Een kalender kan laten zien op welke dagen de gebruiker actief was.
+
+Voorbeeld:
+
+MON  TUE  WED  THU  FRI  SAT  SUN
+ ?    ?    ?    ?    ?    ?    ?
+
+Actieve dagen zijn duidelijk zichtbaar.
+
+De gebruiker kan hierdoor patronen herkennen.
+
+Bijvoorbeeld:
+
+"You're most consistent on weekdays."
+
+--------------------------------------------------
+
+7. STATISTICS
+
+Een aparte statistiekkaart toont belangrijke gegevens.
+
+Voorbeelden:
+
+Routines completed
+124
+
+Tasks completed
+642
+
+Focus sessions
+38
+
+Goals completed
+7
+
+Active days
+86
+
+De statistieken kunnen later worden uitgebreid.
+
+--------------------------------------------------
+
+8. WEEKLY PROGRESS
+
+De gebruiker kan de voortgang van de huidige week bekijken.
+
+Voorbeeld:
+
+THIS WEEK
+
+Mon   Tue   Wed   Thu   Fri   Sat   Sun
+85%   92%   78%   100%  90%   65%   88%
+
+Een eenvoudige grafiek kan laten zien hoe consistent de gebruiker was.
+
+De grafiek moet rustig en makkelijk te begrijpen zijn.
+
+--------------------------------------------------
+
+9. MONTHLY PROGRESS
+
+De gebruiker kan wisselen tussen:
+
+Week
+Month
+All Time
+
+Bij Month wordt de voortgang van de huidige maand weergegeven.
+
+Voorbeeld:
+
+SEPTEMBER
+
+Overall completion
+84%
+
+Routines
+91%
+
+Focus
+76%
+
+Goals
+68%
+
+--------------------------------------------------
+
+10. CATEGORY PROGRESS
+
+Progress wordt opgesplitst in categorieën.
+
+Voorbeelden:
+
+Fitness
+?????????? 91%
+
+School
+?????????? 76%
+
+Morning
+?????????? 88%
+
+Household
+?????????? 65%
+
+Self Care
+?????????? 82%
+
+Hierdoor kan de gebruiker zien waar hij/zij goed bezig is en waar nog ruimte voor verbetering is.
+
+--------------------------------------------------
+
+11. ACHIEVEMENTS
+
+Achievements zijn speciale badges/emblemen die de gebruiker kan verdienen.
+
+Ze moeten geen standaard medailles of lintjes zijn.
+
+De stijl moet uniek zijn voor Stay Scheduled.
+
+Voorbeelden:
+
+EARLY BIRD
+
+Complete 7 morning routines.
+
+ON FIRE
+
+Reach a 10-day streak.
+
+CONSISTENCY
+
+Complete 25 workouts.
+
+GOAL GETTER
+
+Complete your first goal.
+
+PERFECT WEEK
+
+Complete all scheduled routines for one week.
+
+STAY SCHEDULED
+
+Complete 100 routines.
+
+--------------------------------------------------
+
+12. ACHIEVEMENT DESIGN
+
+Iedere achievement krijgt een eigen custom emblem.
+
+De iconen gebruiken dezelfde icon language als de rest van Stay Scheduled.
+
+Ontwerp:
+
+- Geometrisch
+- Rond/afgerond
+- Premium
+- Duidelijke vormen
+- Navy + Mint
+- Niet te veel details
+
+Achievements die nog niet zijn verdiend kunnen grijs/donker worden weergegeven.
+
+Bijvoorbeeld:
+
+[LOCKED]
+
+"Perfect Week"
+
+Complete all routines for 7 days.
+
+Wanneer de gebruiker erop klikt, kan worden uitgelegd hoe deze verdiend kan worden.
+
+--------------------------------------------------
+
+13. ACHIEVEMENT UNLOCK
+
+Wanneer een achievement wordt verdiend, verschijnt een korte animatie.
+
+Bijvoorbeeld:
+
+ACHIEVEMENT UNLOCKED
+
+[Achievement emblem]
+
+"Early Bird"
+
+You've completed 7 morning routines!
+
+De panda kan hierbij enthousiast reageren.
+
+Voorbeeld:
+
+"YES! You earned a new achievement!"
+
+De animatie moet kort en premium blijven.
+
+--------------------------------------------------
+
+14. PANDA
+
+De panda speelt ook op Progress een belangrijke rol.
+
+De panda reageert op de prestaties van de gebruiker.
+
+Bij goede progressie:
+
+"You're doing amazing!"
+
+"Look how far you've come!"
+
+"Another achievement unlocked!"
+
+Bij een nieuwe persoonlijke record:
+
+"NEW RECORD!"
+
+Bij mindere progressie:
+
+"It's okay. Tomorrow is another chance."
+
+De panda is altijd ondersteunend.
+
+--------------------------------------------------
+
+15. PERSONAL RECORDS
+
+Later kan een onderdeel "Personal Records" worden toegevoegd.
+
+Voorbeelden:
+
+Longest streak
+14 days
+
+Most routines completed in one day
+8
+
+Most tasks completed in one week
+42
+
+Longest focus session
+60 min
+
+Fastest 5K
+24:32
+
+Deze gegevens kunnen afhankelijk zijn van de activiteiten die de gebruiker bijhoudt.
+
+--------------------------------------------------
+
+16. ACTIVITY HISTORY
+
+De gebruiker kan terugkijken naar eerdere activiteiten.
+
+Voorbeeld:
+
+ACTIVITY HISTORY
+
+Today
+? Morning Routine
+? Homework
+? Gym
+
+Yesterday
+? Morning Routine
+? Focus Session
+
+September 7
+? Running
+? Gym Routine
+? Homework
+
+De gebruiker kan hierdoor terugzien wat hij/zij heeft gedaan.
+
+--------------------------------------------------
+
+17. MY ROUTES
+
+In een latere versie kan Activity History worden uitgebreid met:
+
+"MY ROUTES"
+
+Hier kunnen wandel-, hardloop- en fietsroutes worden opgeslagen.
+
+Voor iedere route:
+
+- Route op kaart
+- Afstand
+- Tijd
+- Datum
+- Gemiddelde snelheid
+- Activiteitstype
+
+Voorbeeld:
+
+RUN
+5.24 km
+28:41
+September 8
+
+Deze gegevens kunnen worden gebruikt voor Goals en Achievements.
+
+--------------------------------------------------
+
+18. GOAL CONNECTION
+
+Progress moet direct samenwerken met Goals.
+
+Voorbeeld:
+
+Goal:
+"Run 100 km this month"
+
+Progress:
+
+67 / 100 km
+
+?????????? 67%
+
+Wanneer een doel wordt gehaald:
+
+GOAL COMPLETED
+
+De gebruiker krijgt progressie en eventueel een achievement.
+
+--------------------------------------------------
+
+19. ROUTINE CONNECTION
+
+Routines leveren een groot deel van de progressiedata.
+
+Bijvoorbeeld:
+
+Morning Routine
+? 6 / 7 days this week
+
+Gym Routine
+? 3 / 3 this week
+
+Homework
+? 4 / 5 this week
+
+Deze gegevens worden automatisch verwerkt in de Progress-pagina.
+
+--------------------------------------------------
+
+20. FOCUS CONNECTION
+
+Focus-sessies kunnen ook meetellen.
+
+Voorbeeld:
+
+Focus this week
+
+3h 45m
+
+12 sessions
+
+Longest session:
+45 min
+
+Deze informatie kan worden weergegeven in de statistieken.
+
+--------------------------------------------------
+
+21. FREE VS PLUS
+
+FREE:
+
+- Basis progress
+- Current streak
+- Best streak
+- Basis statistics
+- Weekly progress
+- Basis category progress
+- Achievements
+- Activity history
+
+PLUS:
+
+- Advanced statistics
+- Uitgebreidere grafieken
+- Monthly/yearly analytics
+- Meer personal records
+- Geavanceerde categorie-analyse
+- Uitgebreide activity history
+- Geavanceerde progress insights
+- Extra achievements
+- Panda progress reactions
+
+De gratis versie moet nog steeds een complete progress-ervaring bieden.
+
+--------------------------------------------------
+
+22. PRIVACY
+
+Progressgegevens zijn persoonlijk.
+
+De gebruiker bepaalt later zelf wat eventueel met vrienden gedeeld wordt.
+
+Bijvoorbeeld:
+
+Share:
+? Achievement
+? Streak
+? Goal completed
+
+Niet automatisch delen.
+
+Social features worden later toegevoegd.
+
+--------------------------------------------------
+
+23. RESPONSIVE DESIGN
+
+De Progress-pagina moet goed werken op:
+
+- Desktop
+- Laptop
+- Tablet
+- Mobile
+
+Op desktop kunnen meerdere statistiekkaarten naast elkaar staan.
+
+Op mobile worden kaarten onder elkaar weergegeven.
+
+Grafieken moeten ook op kleine schermen goed leesbaar blijven.
+
+--------------------------------------------------
+
+24. BOTTOM NAVIGATION
+
+De navigatie blijft:
+
+Home
+Routines
+Progress
+Focus
+Goals
+
+Progress is geselecteerd wanneer de gebruiker op deze pagina zit.
+
+De Progress-icon is een custom Stay Scheduled-icon.
+
+Geen standaard emoji-iconen.
+
+--------------------------------------------------
+
+25. HOOFDREGEL
+
+De Progress-pagina moet de gebruiker niet alleen vertellen hoeveel hij/zij heeft gedaan.
+
+De pagina moet laten zien:
+
+WHERE YOU ARE
+?
+HOW FAR YOU'VE COME
+?
+WHAT YOU'VE ACHIEVED
+?
+WHAT YOU CAN IMPROVE
+?
+WHAT'S NEXT
+
+Stay Scheduled moet progressie positief en motiverend laten voelen.
+
+STAY SCHEDULED = BUILD ? DO ? TRACK ? IMPROVE

@@ -1,0 +1,553 @@
+STAY SCHEDULED — PROFILE & SETTINGS SPECIFICATION
+
+1. DOEL VAN PROFILE & SETTINGS
+
+Profile & Settings is de plek waar de gebruiker zijn/haar account, uiterlijk, voorkeuren, notificaties en privacy kan beheren.
+
+De pagina moet overzichtelijk zijn en instellingen logisch groeperen.
+
+Belangrijkste onderdelen:
+
+- Profile
+- Account
+- Appearance
+- Notifications
+- Panda
+- Privacy
+- Friends
+- Stay Scheduled Plus
+- Data
+- Log out
+
+--------------------------------------------------
+
+2. VISUELE STIJL
+
+De pagina gebruikt dezelfde Stay Scheduled-designstijl.
+
+Stijl:
+
+- Modern
+- Premium
+- Rustig
+- Overzichtelijk
+- Vriendelijk
+- Niet kinderachtig
+- Geen overbodige instellingen
+
+Kleuren:
+
+Deep Navy:
+#0B1220
+
+Midnight Blue:
+#111C32
+
+Mint:
+#35E0C0
+
+Soft Mint:
+#8AF5DF
+
+Off White:
+#F4F7F6
+
+Muted Gray:
+#8996A8
+
+--------------------------------------------------
+
+3. PROFILE HEADER
+
+Bovenaan staat het profiel van de gebruiker.
+
+Voorbeeld:
+
+[Profile Icon]
+
+Alex
+alex@example.com
+
+[ Edit Profile ]
+
+De gebruiker kan later een profielfoto of avatar kiezen.
+
+Het profiel moet niet te veel ruimte innemen.
+
+--------------------------------------------------
+
+4. EDIT PROFILE
+
+Bij "Edit Profile" kan de gebruiker persoonlijke profielgegevens aanpassen.
+
+Mogelijkheden:
+
+- Display name
+- Profile picture/avatar
+- Username indien gebruikt
+- Basic profile information
+
+De gebruiker hoeft geen onnodige persoonlijke informatie in te vullen.
+
+--------------------------------------------------
+
+5. ACCOUNT
+
+ACCOUNT
+
+Email
+alex@example.com
+
+Password
+••••••••
+
+[ Change Password ]
+
+Accountgegevens moeten veilig worden behandeld.
+
+Later kunnen extra accountopties worden toegevoegd.
+
+--------------------------------------------------
+
+6. APPEARANCE
+
+APPEARANCE
+
+Theme:
+
+Light
+Dark
+System
+
+De gebruiker kan kiezen hoe Stay Scheduled eruitziet.
+
+De standaardstijl blijft Midnight Mint.
+
+DARK:
+Deep Navy / Midnight Blue achtergrond.
+
+LIGHT:
+Lichte achtergrond met dezelfde Mint-accenten.
+
+SYSTEM:
+Volgt automatisch de apparaatinstelling.
+
+--------------------------------------------------
+
+7. PLUS CUSTOMIZATION
+
+Plus-gebruikers krijgen meer mogelijkheden om de app te personaliseren.
+
+Mogelijkheden:
+
+- Extra themes
+- Custom accent colors
+- Background options
+- Extra icon styles
+- Home layout options
+- Panda outfits
+- Panda appearance options
+- Animation styles
+
+Free-gebruikers houden een duidelijke en mooie standaardstijl.
+
+--------------------------------------------------
+
+8. NOTIFICATIONS
+
+NOTIFICATIONS
+
+De gebruiker kan bepalen welke meldingen Stay Scheduled mag sturen.
+
+Voorbeelden:
+
+Routine reminders
+ON
+
+Goal reminders
+ON
+
+Focus completion
+ON
+
+Achievement notifications
+ON
+
+Panda messages
+ON
+
+Daily summary
+OFF
+
+Iedere categorie kan afzonderlijk aan of uit worden gezet.
+
+--------------------------------------------------
+
+9. NOTIFICATION TIMING
+
+De gebruiker kan later bepalen wanneer bepaalde meldingen worden verstuurd.
+
+Voorbeeld:
+
+Morning Routine
+07:00
+
+Gym Routine
+16:30
+
+Homework
+17:00
+
+De gebruiker kan meldingen ook volledig uitschakelen.
+
+--------------------------------------------------
+
+10. PANDA SETTINGS
+
+De panda is een belangrijk onderdeel van Stay Scheduled.
+
+PANDA
+
+De gebruiker kan bepalen hoe aanwezig de panda is.
+
+Mogelijkheden:
+
+Panda messages
+ON / OFF
+
+Panda notifications
+ON / OFF
+
+Panda reactions
+ON / OFF
+
+Later kunnen Plus-gebruikers extra panda-personalisatie krijgen.
+
+--------------------------------------------------
+
+11. PANDA OUTFITS
+
+Een toekomstige Plus-functie.
+
+De gebruiker kan verschillende outfits voor de panda kiezen.
+
+Voorbeelden:
+
+- Default Hoodie
+- Sport Outfit
+- Sleep Outfit
+- Formal Outfit
+- Seasonal Outfit
+
+De panda blijft altijd herkenbaar als dezelfde Stay Scheduled-panda.
+
+--------------------------------------------------
+
+12. PRIVACY
+
+PRIVACY
+
+De gebruiker bepaalt welke informatie eventueel met anderen gedeeld kan worden.
+
+Voorbeelden:
+
+Share achievements
+ON / OFF
+
+Share streaks
+ON / OFF
+
+Share goals
+ON / OFF
+
+Share progress
+ON / OFF
+
+Standaard staat delen uit.
+
+De gebruiker houdt controle over persoonlijke gegevens.
+
+--------------------------------------------------
+
+13. FRIENDS / SOCIAL
+
+Friends & Social is een toekomstige functie.
+
+Hier kan de gebruiker later:
+
+- Friends toevoegen
+- Progress bekijken
+- Achievements delen
+- Streaks delen
+- Goals delen
+- Elkaar motiveren
+
+De gebruiker bepaalt wat zichtbaar is.
+
+Er wordt niets automatisch openbaar gedeeld.
+
+--------------------------------------------------
+
+14. PLUS
+
+Een aparte sectie voor Stay Scheduled Plus.
+
+Voorbeeld:
+
+STAY SCHEDULED PLUS
+
+"Get more from your progress."
+
+Daaronder kan kort worden weergegeven welke extra functies Plus biedt.
+
+Voorbeeld:
+
+? Advanced statistics
+? More customization
+? Advanced Focus
+? Extra achievements
+? More panda customization
+
+Knop:
+
+"Explore Plus"
+
+De Plus-promotie moet subtiel blijven.
+
+Geen irritante pop-ups.
+
+--------------------------------------------------
+
+15. FREE USERS
+
+Free-gebruikers mogen de normale app volledig kunnen gebruiken.
+
+Plus moet voelen als:
+
+"More features"
+
+en niet als:
+
+"The basic app is intentionally limited."
+
+De belangrijkste functies van Stay Scheduled blijven beschikbaar zonder Plus.
+
+--------------------------------------------------
+
+16. DATA
+
+DATA
+
+De gebruiker kan later opties krijgen voor:
+
+- Export data
+- Import data
+- Activity data
+- Account data
+
+Ook kan hier informatie staan over hoe gegevens worden gebruikt.
+
+--------------------------------------------------
+
+17. RESET DATA
+
+Een eventuele reset-optie moet duidelijk gescheiden zijn van normale instellingen.
+
+Voorbeeld:
+
+"Reset app data"
+
+Bij het indrukken moet eerst een bevestiging komen.
+
+"Are you sure?"
+
+"This will permanently remove your app data."
+
+[ Cancel ] [ Reset ]
+
+Er mag nooit per ongeluk belangrijke data worden verwijderd.
+
+--------------------------------------------------
+
+18. LOG OUT
+
+Onderaan:
+
+[ Log out ]
+
+Bij uitloggen kan een eenvoudige bevestiging verschijnen.
+
+"Log out of Stay Scheduled?"
+
+[ Cancel ] [ Log out ]
+
+--------------------------------------------------
+
+19. ACCOUNT DELETION
+
+Er moet een duidelijke mogelijkheid zijn om een account definitief te verwijderen wanneer accountverwijdering wordt ondersteund.
+
+Dit staat bewust apart van Log out.
+
+Voorbeeld:
+
+"Delete account"
+
+"Your account and associated data will be permanently deleted."
+
+[ Cancel ] [ Delete account ]
+
+De gebruiker moet duidelijk begrijpen dat dit iets anders is dan uitloggen.
+
+--------------------------------------------------
+
+20. SETTINGS STRUCTURE
+
+De instellingen moeten in duidelijke groepen worden verdeeld.
+
+PROFILE
+
+Edit Profile
+
+ACCOUNT
+
+Email
+Password
+Account
+
+APPEARANCE
+
+Theme
+Customization
+
+NOTIFICATIONS
+
+Routine reminders
+Goal reminders
+Focus notifications
+Panda notifications
+
+PANDA
+
+Panda messages
+Panda reactions
+Panda customization
+
+PRIVACY
+
+Sharing
+Friends visibility
+
+PLUS
+
+Stay Scheduled Plus
+
+DATA
+
+Export
+Import
+Reset
+
+ACCOUNT ACTIONS
+
+Log out
+Delete account
+
+--------------------------------------------------
+
+21. PANDA OP SETTINGS
+
+De panda mag ook hier aanwezig zijn, maar veel subtieler.
+
+Bijvoorbeeld naast de Appearance-instellingen:
+
+"Make Stay Scheduled feel like yours!"
+
+Bij notificaties:
+
+"I'll only remind you when you want me to."
+
+De panda mag niet bij iedere instelling een bericht geven.
+
+--------------------------------------------------
+
+22. ANIMATIES
+
+Instellingen moeten snel en soepel aanvoelen.
+
+Voorbeelden:
+
+- Toggles bewegen soepel
+- Theme verandert vloeiend
+- Menu's openen met subtiele animatie
+- Profile changes worden direct weergegeven
+
+Geen overdreven animaties.
+
+--------------------------------------------------
+
+23. RESPONSIVE DESIGN
+
+Profile & Settings moet goed werken op:
+
+- Mobile
+- Tablet
+- Desktop
+
+Op mobile worden instellingen onder elkaar weergegeven.
+
+Op desktop kunnen instellingen in grotere kaarten worden gegroepeerd.
+
+--------------------------------------------------
+
+24. NAVIGATION
+
+De Profile-pagina hoeft niet in de vijf hoofdonderdelen van de bottom navigation te staan.
+
+De gebruiker opent Profile via het profielicoon op Home.
+
+De hoofdnav blijft:
+
+Home
+Routines
+Progress
+Focus
+Goals
+
+--------------------------------------------------
+
+25. PRIVACY & SECURITY PRINCIPLE
+
+Stay Scheduled moet persoonlijke informatie zo veel mogelijk beperken tot wat daadwerkelijk nodig is.
+
+De gebruiker moet controle houden over:
+
+- Account
+- Notifications
+- Data
+- Sharing
+- Privacy
+- Personalization
+
+Geen instelling mag standaard persoonlijke informatie openbaar delen.
+
+--------------------------------------------------
+
+26. HOOFDREGEL
+
+Profile & Settings moet niet voelen als een ingewikkeld technisch instellingenmenu.
+
+Het moet voelen als:
+
+"Make Stay Scheduled work the way you want."
+
+De gebruiker moet makkelijk kunnen aanpassen:
+
+WHO I AM
+HOW IT LOOKS
+HOW IT REMINDS ME
+HOW PANDA ACTS
+WHAT I SHARE
+WHAT I USE
+
+STAY SCHEDULED = YOUR ROUTINES ? YOUR GOALS ? YOUR PROGRESS ? YOUR WAY

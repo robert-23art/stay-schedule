@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Stay Scheduled</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- =========================
+         TOP BAR
+    ========================== -->
+
+    <header class="home-top-bar">
+
+        <div class="profile-area">
+
+            <button
+                class="profile-button"
+                type="button"
+                aria-label="Profile">
+
+                <span class="profile-icon">R</span>
+
+            </button>
+
+            <span class="profile-name">Robert</span>
+
+        </div>
+
+
+        <div class="streak-area">
+
+            <span class="streak-flame">🔥</span>
+
+            <div>
+                <span class="streak-number">0</span>
+                <span class="streak-label">DAY STREAK</span>
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- =========================
+         PANDA GREETING
+    ========================== -->
+
+    <section class="panda-section">
+
+        <div class="panda-message">
+
+            <span class="message-label">YOUR PANDA</span>
+
+            <h1>Good morning! 👋</h1>
+
+            <p>
+                Build your day, stay consistent,
+                and keep moving forward.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         TODAY'S SCHEDULE
+    ========================== -->
+
+    <section class="section">
+
+        <div class="section-header">
+
+            <h2>Today's Schedule</h2>
+
+            <button
+                class="see-all"
+                type="button"
+                data-action="open-routines">
+
+                See all
+
+            </button>
+
+        </div>
+
+        <!--
+            JavaScript inserts routines here.
+            When there are no routines, an empty state appears.
+        -->
+
+    </section>
+
+
+    <!-- =========================
+         TODAY'S PROGRESS
+    ========================== -->
+
+    <section class="section">
+
+        <div class="section-header">
+
+            <h2>Today's Progress</h2>
+
+            <button
+                class="see-all"
+                type="button"
+                data-action="open-progress">
+
+                Progress
+
+            </button>
+
+        </div>
+
+
+        <div class="progress-card">
+
+            <div class="progress-main">
+
+                <div class="progress-percentage">
+                    0<span>%</span>
+                </div>
+
+
+                <div>
+
+                    <strong>
+                        0 / 0 tasks completed
+                    </strong>
+
+                    <p>
+                        Create a routine to get started.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="large-progress-bar">
+
+                <div
+                    class="large-progress-fill"
+                    style="width: 0%;">
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         MY GOALS
+    ========================== -->
+
+    <section class="section">
+
+        <div class="section-header">
+
+            <h2>My Goals</h2>
+
+            <button
+                class="see-all"
+                type="button"
+                data-action="open-goals">
+
+                See all
+
+            </button>
+
+        </div>
+
+        <!--
+            JavaScript inserts goals here.
+            When there are no goals, an empty state appears.
+        -->
+
+    </section>
+
+
+    <!-- =========================
+         QUICK ACTIONS
+    ========================== -->
+
+    <section class="section">
+
+        <div class="section-header">
+
+            <h2>Quick Actions</h2>
+
+        </div>
+
+
+        <div class="quick-actions">
+
+            <button
+                class="quick-action"
+                type="button"
+                data-action="new-routine">
+
+                <div class="quick-icon">
+                    <span>+</span>
+                </div>
+
+                <span>New Routine</span>
+
+            </button>
+
+
+            <button
+                class="quick-action"
+                type="button"
+                data-action="new-goal">
+
+                <div class="quick-icon">
+                    <span>+</span>
+                </div>
+
+                <span>New Goal</span>
+
+            </button>
+
+
+            <button
+                class="quick-action"
+                type="button"
+                data-action="open-focus">
+
+                <div class="quick-icon focus-icon">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+
+                        <circle
+                            cx="12"
+                            cy="12"
+                            r="8">
+                        </circle>
+
+                        <path d="M12 7v5l3 2"></path>
+
+                    </svg>
+
+                </div>
+
+                <span>Start Focus</span>
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         PANDA MOTIVATION
+    ========================== -->
+
+    <section class="panda-card">
+
+        <div class="small-panda">
+
+            <div class="small-panda-head">
+
+                <div class="small-eye left"></div>
+                <div class="small-eye right"></div>
+
+                <div class="small-nose"></div>
+
+            </div>
+
+        </div>
+
+
+        <div class="panda-card-content">
+
+            <span>YOUR PANDA SAYS</span>
+
+            <p>
+                "Every completed task is one step closer
+                to the day you want."
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         BOTTOM NAVIGATION
+    ========================== -->
+
+    <nav class="bottom-navigation">
+
+        <!-- PROGRESS -->
+
+        <button
+            class="nav-item"
+            type="button">
+
+            <div class="nav-icon">
+                <img
+                    src="./foto's/progress image icon.png"
+                    alt="">
+            </div>
+
+            <span>Progress</span>
+
+        </button>
+
+
+        <!-- ROUTINES -->
+
+        <button
+            class="nav-item"
+            type="button">
+
+            <div class="nav-icon">
+                <img
+                    src="./foto's/routine image icon.png"
+                    alt="">
+            </div>
+
+            <span>Routines</span>
+
+        </button>
+
+
+        <!-- HOME -->
+
+        <button
+            class="nav-item active"
+            type="button">
+
+            <div class="nav-icon">
+                <img
+                    src="./foto's/home page icon.png"
+                    alt="">
+            </div>
+
+            <span>Home</span>
+
+        </button>
+
+
+        <!-- FOCUS -->
+
+        <button
+            class="nav-item"
+            type="button">
+
+            <div class="nav-icon">
+                <img
+                    src="./foto's/focus image icon.png"
+                    alt="">
+            </div>
+
+            <span>Focus</span>
+
+        </button>
+
+
+        <!-- GOALS -->
+
+        <button
+            class="nav-item"
+            type="button">
+
+            <div class="nav-icon">
+                <img
+                    src="./foto's/goals image icon.png"
+                    alt="">
+            </div>
+
+            <span>Goals</span>
+
+        </button>
+
+    </nav>
+
+</div>
+
+
+<script src="script.js"></script>
+
+</body>
+</html>

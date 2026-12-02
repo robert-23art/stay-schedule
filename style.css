@@ -1,0 +1,5488 @@
+/* =========================================================
+   STAY SCHEDULED — GLOBAL STYLE
+========================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --deep-navy: #0B1220;
+    --midnight-blue: #111C32;
+    --card-blue: #142039;
+    --soft-blue: #1C2940;
+
+    --mint: #35E0C0;
+    --soft-mint: #8AF5DF;
+
+    --off-white: #F4F7F6;
+    --muted-gray: #8996A8;
+
+    --border: rgba(137, 150, 168, 0.14);
+
+    /* Streak */
+    --streak-orange: #FF8A3D;
+    --streak-red: #FF5A36;
+    --streak-glow: rgba(255, 105, 55, 0.18);
+}
+
+html {
+    background: var(--deep-navy);
+}
+
+body {
+    background: var(--deep-navy);
+    color: var(--off-white);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+button {
+    font-family: inherit;
+    border: none;
+    cursor: pointer;
+}
+
+button:focus-visible {
+    outline: 2px solid var(--mint);
+    outline-offset: 3px;
+}
+
+
+/* =========================================================
+   APP CONTAINER
+========================================================= */
+
+.app {
+    width: 100%;
+    max-width: 520px;
+    min-height: 100vh;
+    margin: 0 auto;
+
+    background: var(--deep-navy);
+
+    padding: 0 18px 105px;
+}
+
+
+/* =========================================================
+   TOP BAR
+========================================================= */
+
+.top-bar {
+    height: 78px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.icon-button {
+    width: 44px;
+    height: 44px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--midnight-blue);
+
+    border: 1px solid var(--border);
+    border-radius: 14px;
+
+    transition: 0.2s ease;
+}
+
+.icon-button:hover {
+    transform: translateY(-1px);
+    border-color: rgba(53, 224, 192, 0.3);
+}
+
+.top-icon {
+    width: 21px;
+    height: 21px;
+
+    fill: none;
+    stroke: var(--off-white);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+
+/* =========================================================
+   STREAK
+========================================================= */
+
+.streak {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 6px 8px 6px 6px;
+
+    border-radius: 15px;
+
+    background: rgba(255, 105, 55, 0.045);
+
+    transition: 0.2s ease;
+}
+
+.streak:hover {
+    background: rgba(255, 105, 55, 0.08);
+}
+
+.streak-fire {
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: linear-gradient(
+        145deg,
+        rgba(255, 138, 61, 0.20),
+        rgba(255, 90, 54, 0.08)
+    );
+
+    border: 1px solid rgba(255, 138, 61, 0.18);
+
+    border-radius: 13px;
+
+    box-shadow:
+        0 0 22px var(--streak-glow);
+}
+
+.streak-icon {
+    width: 22px;
+    height: 22px;
+
+    fill: var(--streak-orange);
+
+    filter: drop-shadow(
+        0 0 7px rgba(255, 105, 55, 0.4)
+    );
+}
+
+.streak-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.streak-text strong {
+    color: var(--off-white);
+
+    font-size: 17px;
+    line-height: 1.1;
+}
+
+.streak-text span {
+    margin-top: 3px;
+
+    color: var(--muted-gray);
+
+    font-size: 8px;
+    font-weight: 700;
+
+    letter-spacing: 1px;
+}
+
+
+/* =========================================================
+   PANDA — HOME
+========================================================= */
+
+.panda-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    text-align: center;
+
+    padding: 20px 10px 30px;
+}
+
+.panda {
+    position: relative;
+
+    width: 105px;
+    height: 105px;
+
+    margin-bottom: 15px;
+
+    filter: drop-shadow(
+        0 12px 18px rgba(0, 0, 0, 0.18)
+    );
+}
+
+.panda-head {
+    position: absolute;
+
+    width: 78px;
+    height: 72px;
+
+    left: 13px;
+    top: 18px;
+
+    background: var(--off-white);
+
+    border-radius: 45% 45% 48% 48%;
+}
+
+.panda-ear {
+    position: absolute;
+
+    width: 32px;
+    height: 32px;
+
+    top: 8px;
+
+    background: #070B13;
+
+    border-radius: 50%;
+}
+
+.left-ear {
+    left: 8px;
+}
+
+.right-ear {
+    right: 8px;
+}
+
+.eye {
+    position: absolute;
+
+    width: 18px;
+    height: 25px;
+
+    top: 22px;
+
+    background: var(--deep-navy);
+
+    border-radius: 50%;
+}
+
+.left-eye {
+    left: 15px;
+    transform: rotate(25deg);
+}
+
+.right-eye {
+    right: 15px;
+    transform: rotate(-25deg);
+}
+
+.panda-nose {
+    position: absolute;
+
+    width: 10px;
+    height: 7px;
+
+    left: 34px;
+    top: 43px;
+
+    background: var(--deep-navy);
+
+    border-radius: 50%;
+}
+
+.panda-mouth {
+    position: absolute;
+
+    width: 15px;
+    height: 8px;
+
+    left: 31px;
+    top: 49px;
+
+    border-bottom: 2px solid var(--deep-navy);
+
+    border-radius: 50%;
+}
+
+.panda-message {
+    max-width: 330px;
+}
+
+.message-label {
+    color: var(--mint);
+
+    font-size: 9px;
+    font-weight: 700;
+
+    letter-spacing: 1.5px;
+}
+
+.panda-message h1 {
+    margin-top: 7px;
+
+    font-size: 25px;
+    line-height: 1.15;
+}
+
+.panda-message p {
+    margin-top: 8px;
+
+    color: var(--muted-gray);
+
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   GENERAL SECTIONS
+========================================================= */
+
+.section {
+    margin-top: 25px;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 12px;
+}
+
+.section-header h2 {
+    font-size: 17px;
+}
+
+.see-all {
+    background: none;
+
+    color: var(--mint);
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   HOME — ROUTINE CARD
+========================================================= */
+
+.routine-card {
+    padding: 16px;
+
+    margin-bottom: 11px;
+
+    background: var(--midnight-blue);
+
+    border: 1px solid var(--border);
+    border-radius: 18px;
+
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.routine-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(53, 224, 192, 0.22);
+}
+
+.routine-top {
+    display: flex;
+    align-items: center;
+}
+
+.routine-icon {
+    width: 45px;
+    height: 45px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    background: rgba(53, 224, 192, 0.08);
+
+    border-radius: 13px;
+}
+
+.routine-icon svg {
+    width: 21px;
+    height: 21px;
+
+    fill: none;
+    stroke: var(--mint);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.routine-title {
+    margin-left: 12px;
+    flex: 1;
+}
+
+.routine-title h3 {
+    font-size: 14px;
+}
+
+.routine-title span {
+    display: block;
+
+    margin-top: 5px;
+
+    color: var(--muted-gray);
+
+    font-size: 11px;
+}
+
+.more-button {
+    background: none;
+
+    color: var(--muted-gray);
+
+    font-size: 13px;
+
+    padding: 8px 2px;
+}
+
+.routine-progress {
+    margin-top: 17px;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+
+    color: var(--muted-gray);
+
+    font-size: 10px;
+}
+
+.progress-info strong {
+    color: var(--off-white);
+}
+
+.progress-bar {
+    width: 100%;
+    height: 5px;
+
+    margin-top: 7px;
+
+    background: var(--soft-blue);
+
+    border-radius: 20px;
+
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+
+    background: var(--mint);
+
+    border-radius: 20px;
+}
+
+.routine-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-top: 14px;
+}
+
+.status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background: var(--mint);
+}
+
+.not-started {
+    color: var(--muted-gray);
+}
+
+.not-started .status-dot {
+    background: var(--muted-gray);
+}
+
+.open-routine {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    background: none;
+
+    color: var(--mint);
+
+    font-size: 10px;
+}
+
+.open-routine span {
+    font-size: 18px;
+}
+
+
+/* =========================================================
+   HOME — TODAY'S PROGRESS
+========================================================= */
+
+.progress-card {
+    padding: 18px;
+
+    background: var(--midnight-blue);
+
+    border: 1px solid var(--border);
+    border-radius: 18px;
+}
+
+.progress-main {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.progress-percentage {
+    color: var(--mint);
+
+    font-size: 29px;
+    font-weight: 700;
+}
+
+.progress-percentage span {
+    font-size: 15px;
+}
+
+.progress-main strong {
+    display: block;
+
+    font-size: 12px;
+}
+
+.progress-main p {
+    margin-top: 5px;
+
+    color: var(--muted-gray);
+
+    font-size: 10px;
+}
+
+.large-progress-bar {
+    height: 7px;
+
+    margin-top: 18px;
+
+    background: var(--soft-blue);
+
+    border-radius: 20px;
+
+    overflow: hidden;
+}
+
+.large-progress-fill {
+    width: 72%;
+    height: 100%;
+
+    background: var(--mint);
+
+    border-radius: 20px;
+}
+
+
+/* =========================================================
+   HOME — GOALS
+========================================================= */
+
+.goal-card {
+    display: flex;
+    align-items: center;
+
+    padding: 16px;
+
+    background: var(--midnight-blue);
+
+    border: 1px solid var(--border);
+    border-radius: 18px;
+}
+
+.goal-icon {
+    width: 45px;
+    height: 45px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    background: rgba(53, 224, 192, 0.08);
+
+    border-radius: 13px;
+}
+
+.goal-icon svg {
+    width: 22px;
+    height: 22px;
+
+    fill: none;
+    stroke: var(--mint);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.goal-content {
+    flex: 1;
+
+    margin-left: 13px;
+}
+
+.goal-content h3 {
+    font-size: 13px;
+}
+
+.goal-numbers {
+    display: flex;
+    justify-content: space-between;
+
+    margin-top: 7px;
+
+    color: var(--muted-gray);
+
+    font-size: 10px;
+}
+
+.goal-numbers strong {
+    color: var(--off-white);
+}
+
+.goal-progress {
+    height: 5px;
+
+    margin-top: 7px;
+
+    background: var(--soft-blue);
+
+    border-radius: 20px;
+
+    overflow: hidden;
+}
+
+.goal-progress-fill {
+    width: 64%;
+    height: 100%;
+
+    background: var(--mint);
+
+    border-radius: 20px;
+}
+
+
+/* =========================================================
+   QUICK ACTIONS
+========================================================= */
+
+.quick-actions {
+    display: grid;
+
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 9px;
+}
+
+.quick-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 9px;
+
+    padding: 14px 5px;
+
+    background: var(--midnight-blue);
+
+    border: 1px solid var(--border);
+
+    color: var(--off-white);
+
+    border-radius: 16px;
+
+    font-size: 9px;
+
+    transition: 0.2s ease;
+}
+
+.quick-action:hover {
+    transform: translateY(-2px);
+    border-color: rgba(53, 224, 192, 0.22);
+}
+
+.quick-icon {
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(53, 224, 192, 0.08);
+
+    color: var(--mint);
+
+    border-radius: 10px;
+
+    font-size: 21px;
+}
+
+.focus-icon svg {
+    width: 18px;
+    height: 18px;
+
+    fill: none;
+    stroke: var(--mint);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+}
+
+
+/* =========================================================
+   HOME — PANDA MOTIVATION
+========================================================= */
+
+.panda-card {
+    display: flex;
+    align-items: center;
+
+    margin-top: 25px;
+    padding: 16px;
+
+    background: linear-gradient(
+        135deg,
+        #111C32,
+        #14233A
+    );
+
+    border: 1px solid rgba(53, 224, 192, 0.15);
+
+    border-radius: 20px;
+}
+
+.small-panda {
+    width: 50px;
+    height: 50px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    background: rgba(53, 224, 192, 0.08);
+
+    border-radius: 15px;
+}
+
+.small-panda-head {
+    position: relative;
+
+    width: 29px;
+    height: 27px;
+
+    background: var(--off-white);
+
+    border-radius: 50%;
+}
+
+.small-panda-head::before,
+.small-panda-head::after {
+    content: "";
+
+    position: absolute;
+
+    width: 11px;
+    height: 11px;
+
+    top: -4px;
+
+    background: #070B13;
+
+    border-radius: 50%;
+}
+
+.small-panda-head::before {
+    left: 0;
+}
+
+.small-panda-head::after {
+    right: 0;
+}
+
+.small-eye {
+    position: absolute;
+
+    top: 9px;
+
+    width: 6px;
+    height: 8px;
+
+    background: var(--deep-navy);
+
+    border-radius: 50%;
+}
+
+.small-eye.left {
+    left: 6px;
+}
+
+.small-eye.right {
+    right: 6px;
+}
+
+.small-nose {
+    position: absolute;
+
+    left: 12px;
+    top: 16px;
+
+    width: 5px;
+    height: 4px;
+
+    background: var(--deep-navy);
+
+    border-radius: 50%;
+}
+
+.panda-card-content {
+    margin-left: 13px;
+}
+
+.panda-card-content span {
+    color: var(--mint);
+
+    font-size: 8px;
+    font-weight: 700;
+
+    letter-spacing: 1.2px;
+}
+
+.panda-card-content p {
+    margin-top: 5px;
+
+    color: var(--off-white);
+
+    font-size: 11px;
+    line-height: 1.45;
+}
+/* =========================================================
+   PANDA IMAGE
+========================================================= */
+
+.panda-image {
+    width: 150px;
+    height: 150px;
+
+    object-fit: cover;
+
+    display: block;
+
+    margin: 0 auto 18px;
+
+    border-radius: 24px;
+}
+
+
+```css
+/* =========================================================
+   BOTTOM NAVIGATION
+========================================================= */
+
+.bottom-navigation {
+    position: fixed;
+
+    left: 50%;
+    bottom: 0;
+
+    transform: translateX(-50%);
+
+    width: 100%;
+    max-width: 520px;
+
+    height: 82px;
+
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+
+    padding: 8px 10px 7px;
+
+    background: rgba(17, 28, 50, 0.97);
+
+    border-top: 1px solid var(--border);
+
+    backdrop-filter: blur(15px);
+
+    z-index: 100;
+}
+
+
+/* =========================================================
+   NAVIGATION ITEM
+========================================================= */
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 3px;
+
+    padding: 0;
+
+    background: none;
+    border: none;
+
+    color: var(--muted-gray);
+
+    font-size: 9px;
+    font-weight: 500;
+
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   ICON CONTAINER
+========================================================= */
+
+.nav-icon {
+    width: 45px;
+    height: 45px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+
+    transition: 0.2s ease;
+}
+
+
+/* =========================================================
+   CUSTOM IMAGE ICONS
+========================================================= */
+
+.nav-icon img {
+    width: 45px;
+    height: 45px;
+
+    object-fit: contain;
+
+    display: block;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+}
+
+
+/* =========================================================
+   ACTIVE PAGE
+========================================================= */
+
+.nav-item.active {
+    color: var(--mint);
+}
+
+
+/* Geen vierkant/blokje achter actief icoon */
+.nav-item.active .nav-icon {
+    background: transparent;
+}
+```
+
+
+/* =========================================================
+   ROUTINES PAGE
+========================================================= */
+
+.routines-page {
+    padding-top: 18px;
+    padding-bottom: 120px;
+}
+
+/* =========================================================
+   ROUTINES HEADER
+   Titel in dezelfde stijl als Progress
+========================================================= */
+
+.routines-header {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    text-align: center;
+
+    padding: 8px 0 22px;
+}
+
+
+/* Titelgedeelte */
+
+.routines-title {
+    width: 100%;
+}
+
+
+/* YOUR DAY + Routines naast elkaar */
+
+.routines-title-row {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+}
+
+
+/* YOUR DAY */
+
+.routines-title .page-label {
+    color: #FF9A3D;
+
+    font-size: 12px;
+    font-weight: 800;
+
+    letter-spacing: 1.8px;
+
+    text-transform: uppercase;
+
+    line-height: 1;
+}
+
+
+/* Routines
+   Wit met oranje LED-rand */
+
+.routines-title h1 {
+    margin: 0;
+
+    font-size: 30px;
+    line-height: 1;
+
+    font-weight: 800;
+
+    color: #F4F7F6;
+
+    -webkit-text-stroke: 0.7px #FF8A3D;
+
+    text-shadow:
+        0 0 4px rgba(255, 138, 61, 0.55),
+        0 0 10px rgba(255, 138, 61, 0.18);
+}
+
+
+/* Ondertekst */
+
+.routines-title p {
+    margin: 7px 0 0;
+
+    color: var(--muted-gray);
+
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   NEW ROUTINE BUTTON
+========================================================= */
+
+.new-routine-button {
+    margin-top: 16px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    padding: 10px 16px;
+
+    border: 1px solid rgba(255, 138, 61, 0.35);
+
+    border-radius: 13px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255, 138, 61, 0.15),
+            rgba(255, 138, 61, 0.06)
+        );
+
+    color: #FFB45E;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    box-shadow:
+        0 0 18px rgba(255, 138, 61, 0.08);
+}
+
+
+/* Plus */
+
+.new-routine-button span:first-child {
+    font-size: 17px;
+
+    line-height: 1;
+
+    color: #FF8A3D;
+}
+/* =========================================================
+   NEW ROUTINE BUTTON
+========================================================= */
+
+.new-routine-button {
+    min-height: 54px;
+
+    padding: 0 17px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    flex-shrink: 0;
+
+    background: var(--mint);
+    color: var(--deep-navy);
+
+    border: 1px solid rgba(53, 224, 192, 0.35);
+
+    border-radius: 15px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    box-shadow: 0 8px 24px rgba(53, 224, 192, 0.15);
+
+    transition: 0.2s ease;
+}
+
+.new-routine-button span:first-child {
+    font-size: 21px;
+    line-height: 1;
+}
+
+.new-routine-button:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 12px 30px rgba(53, 224, 192, 0.22);
+}
+
+.new-routine-button:active {
+    transform: scale(0.97);
+}   
+/* =========================================================
+   ROUTINE FILTERS
+========================================================= */
+
+.routine-filters {
+    width: 100%;
+    overflow: hidden;
+}
+
+.routine-filters-scroll {
+    display: flex;
+
+    gap: 10px;
+
+    overflow-x: auto;
+
+    padding: 4px 2px 10px;
+
+    scroll-behavior: smooth;
+
+    scrollbar-width: none;
+}
+
+.routine-filters-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.filter-button {
+    flex: 0 0 auto;
+
+    white-space: nowrap;
+
+    padding: 9px 13px;
+
+    background: var(--midnight-blue);
+
+    color: var(--muted-gray);
+
+    border: 1px solid var(--border);
+
+    border-radius: 11px;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    transition: 0.2s ease;
+}
+
+.filter-button.active {
+    background: rgba(53, 224, 192, 0.12);
+
+    color: var(--mint);
+
+    border-color: rgba(53, 224, 192, 0.25);
+}
+
+
+/* =========================================================
+   ROUTINES PAGE CARDS
+   Kleurrijke routine-kaarten met eigen accentkleur
+========================================================= */
+
+.routines-section {
+    margin-top: 27px;
+}
+
+
+/* =========================================================
+   ROUTINES SECTION HEADER
+========================================================= */
+
+.routines-section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    margin-bottom: 12px;
+}
+
+
+/* Kleine groene sectietitel */
+
+.section-small-label {
+    color: var(--mint);
+
+    font-size: 9px;
+    font-weight: 700;
+
+    letter-spacing: 1.3px;
+}
+
+
+/* Today */
+
+.routines-section-header h2 {
+    margin-top: 4px;
+
+    font-size: 19px;
+}
+
+
+/* Aantal routines rechts */
+
+.routine-count {
+    color: var(--muted-gray);
+
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   BASIS ROUTINE CARD
+   Elke kaart krijgt later zijn eigen kleur
+========================================================= */
+
+.routine-page-card {
+    /* standaard accent */
+    --routine-accent: #35E0C0;
+    --routine-glow: rgba(53, 224, 192, 0.16);
+    --routine-soft: rgba(53, 224, 192, 0.10);
+
+    position: relative;
+
+    padding: 17px;
+
+    margin-bottom: 11px;
+
+    background:
+        radial-gradient(
+            circle at 100% 0%,
+            var(--routine-soft),
+            transparent 35%
+        ),
+        linear-gradient(
+            145deg,
+            #14213A,
+            #10192D
+        );
+
+    border: 1px solid rgba(255, 255, 255, 0.07);
+
+    border-left: 2px solid var(--routine-accent);
+
+    border-radius: 19px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.16),
+        0 0 22px var(--routine-glow);
+
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+/* Kleine lichtlijn bovenaan */
+
+.routine-page-card::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 18px;
+    right: 18px;
+
+    height: 1px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--routine-accent),
+        transparent
+    );
+
+    opacity: 0.45;
+}
+
+
+/* Hover-effect */
+
+.routine-page-card:hover {
+    transform: translateY(-2px);
+
+    border-color: var(--routine-accent);
+
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.20),
+        0 0 28px var(--routine-glow);
+}
+
+
+/* =========================================================
+   ROUTINE COLORS
+   Eigen kleur per type routine
+========================================================= */
+
+
+/* ---------------------------------------------------------
+   MORNING
+   Eerste kaart
+--------------------------------------------------------- */
+
+.routine-page-card:nth-child(1) {
+    --routine-accent: #FFB347;
+    --routine-glow: rgba(255, 179, 71, 0.16);
+    --routine-soft: rgba(255, 179, 71, 0.10);
+}
+
+
+/* ---------------------------------------------------------
+   FITNESS
+   Tweede kaart
+--------------------------------------------------------- */
+
+.routine-page-card:nth-child(2) {
+    --routine-accent: #FF6B4A;
+    --routine-glow: rgba(255, 107, 74, 0.17);
+    --routine-soft: rgba(255, 107, 74, 0.10);
+}
+
+
+/* ---------------------------------------------------------
+   SCHOOL
+   Derde kaart
+--------------------------------------------------------- */
+
+.routine-page-card:nth-child(3) {
+    --routine-accent: #5AA9FF;
+    --routine-glow: rgba(90, 169, 255, 0.16);
+    --routine-soft: rgba(90, 169, 255, 0.10);
+}
+
+
+/* ---------------------------------------------------------
+   SELF CARE / EVENING
+   Vierde kaart
+--------------------------------------------------------- */
+
+.routine-page-card:nth-child(4) {
+    --routine-accent: #B078FF;
+    --routine-glow: rgba(176, 120, 255, 0.16);
+    --routine-soft: rgba(176, 120, 255, 0.10);
+}
+
+
+/* =========================================================
+   TOP OF CARD
+========================================================= */
+
+.routine-page-top {
+    display: flex;
+
+    align-items: center;
+
+    min-width: 0;
+}
+
+
+/* =========================================================
+   ROUTINE ICON
+========================================================= */
+
+.routine-page-icon {
+    width: 52px;
+    height: 52px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 16px;
+
+    background:
+        radial-gradient(
+            circle at 30% 25%,
+            rgba(255, 255, 255, 0.10),
+            transparent 40%
+        ),
+        var(--routine-soft);
+
+    border: 1px solid var(--routine-glow);
+
+    box-shadow:
+        0 0 18px var(--routine-glow),
+        inset 0 0 12px rgba(255, 255, 255, 0.02);
+}
+
+
+/* SVG in routine icon */
+
+.routine-page-icon svg {
+    width: 23px;
+    height: 23px;
+
+    fill: none;
+
+    stroke: var(--routine-accent);
+
+    stroke-width: 1.65;
+
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    filter:
+        drop-shadow(
+            0 0 5px var(--routine-glow)
+        );
+}
+
+
+/* =========================================================
+   ROUTINE TITLE
+========================================================= */
+
+.routine-page-title {
+    flex: 1;
+
+    min-width: 0;
+
+    margin-left: 13px;
+}
+
+
+/* Naam */
+
+.routine-page-title h3 {
+    color: var(--off-white);
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+
+/* Tijd + categorie */
+
+.routine-page-title span {
+    display: block;
+
+    margin-top: 5px;
+
+    color: var(--muted-gray);
+
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   THREE DOT MENU
+========================================================= */
+
+.routine-more {
+    padding: 8px 2px;
+
+    background: none;
+
+    color: var(--muted-gray);
+
+    font-size: 13px;
+
+    letter-spacing: 1px;
+}
+
+
+/* =========================================================
+   PROGRESS AREA
+========================================================= */
+
+.routine-page-progress {
+    margin-top: 18px;
+}
+
+
+/* Progress tekst */
+
+.routine-page-progress-info {
+    display: flex;
+
+    justify-content: space-between;
+
+    color: var(--muted-gray);
+
+    font-size: 10px;
+}
+
+
+/* Percentage */
+
+.routine-page-progress-info strong {
+    color: var(--routine-accent);
+
+    text-shadow:
+        0 0 8px var(--routine-glow);
+}
+
+
+/* =========================================================
+   ROUTINE PROGRESS BAR
+========================================================= */
+
+.routine-page-progress-bar {
+    width: 100%;
+
+    height: 7px;
+
+    margin-top: 8px;
+
+    background: #1B2942;
+
+    border-radius: 20px;
+
+    overflow: hidden;
+
+    box-shadow:
+        inset 0 1px 3px rgba(0, 0, 0, 0.30);
+}
+
+
+/* Gekleurde progress */
+
+.routine-page-progress-fill {
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        var(--routine-accent),
+        color-mix(
+            in srgb,
+            var(--routine-accent),
+            white 18%
+        )
+    );
+
+    border-radius: 20px;
+
+    box-shadow:
+        0 0 10px var(--routine-glow);
+
+    transition:
+        width 0.5s ease;
+}
+
+
+/* Completed krijgt extra glow */
+
+.routine-page-progress-fill.completed {
+    box-shadow:
+        0 0 8px var(--routine-glow),
+        0 0 16px var(--routine-glow);
+}
+
+
+/* =========================================================
+   BOTTOM OF CARD
+========================================================= */
+
+.routine-page-bottom {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    margin-top: 15px;
+}
+
+
+/* =========================================================
+   ROUTINE STATUS
+========================================================= */
+
+.routine-status {
+    display: flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    color: var(--routine-accent);
+}
+
+
+/* Status bolletje */
+
+.routine-status > span {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: var(--routine-accent);
+
+    box-shadow:
+        0 0 8px var(--routine-glow);
+}
+
+
+/* Not started */
+
+.routine-status.not-started {
+    color: var(--muted-gray);
+}
+
+
+.routine-status.not-started > span {
+    background: #667386;
+
+    box-shadow: none;
+}
+
+
+/* Completed */
+
+.routine-status.completed {
+    color: var(--routine-accent);
+}
+
+
+.routine-status.completed > span {
+    width: 17px;
+    height: 17px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    background: var(--routine-soft);
+
+    color: var(--routine-accent);
+
+    font-size: 9px;
+
+    box-shadow:
+        0 0 8px var(--routine-glow);
+}
+
+
+/* =========================================================
+   OPEN BUTTON
+========================================================= */
+
+.routine-open {
+    display: flex;
+
+    align-items: center;
+
+    gap: 4px;
+
+    padding: 3px 0;
+
+    background: none;
+
+    color: var(--routine-accent);
+
+    font-size: 10px;
+    font-weight: 700;
+
+    text-shadow:
+        0 0 7px var(--routine-glow);
+}
+
+
+/* Pijltje */
+
+.routine-open span {
+    font-size: 18px;
+
+    line-height: 1;
+}
+
+/* =========================================================
+   PROGRESS PAGE
+   Basis van de volledige Progress-pagina
+========================================================= */
+
+.progress-page {
+    padding-top: 22px;
+    padding-bottom: 120px;
+}
+
+
+/* =========================================================
+   PROGRESS HEADER
+   YOUR JOURNEY + Progress
+========================================================= */
+
+.progress-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    column-gap: 10px;
+    row-gap: 4px;
+
+    text-align: center;
+
+    padding: 8px 0 18px;
+}
+
+
+/* Klein oranje label */
+
+.progress-header .page-label {
+    color: #FF9A3D;
+
+    font-size: 12px;
+    font-weight: 800;
+
+    letter-spacing: 1.8px;
+
+    text-transform: uppercase;
+
+    line-height: 1;
+}
+
+
+/* Progress titel
+   Wit met dun oranje LED-randje */
+
+.progress-header h1 {
+    margin: 0;
+
+    font-size: 30px;
+    line-height: 1;
+
+    font-weight: 800;
+
+    color: #F4F7F6;
+
+    -webkit-text-stroke: 0.7px #FF8A3D;
+
+    text-shadow:
+        0 0 4px rgba(255, 138, 61, 0.55),
+        0 0 10px rgba(255, 138, 61, 0.18);
+}
+
+
+/* Beschrijving */
+
+.progress-header p {
+    width: 100%;
+
+    margin: 6px 0 0;
+
+    color: var(--muted-gray);
+
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   TODAY'S PROGRESS
+   Grote hoofdkaart
+========================================================= */
+
+.progress-main-card {
+    position: relative;
+
+    background:
+        radial-gradient(
+            circle at 85% 20%,
+            rgba(53, 224, 192, 0.10),
+            transparent 32%
+        ),
+        linear-gradient(
+            145deg,
+            #14213A,
+            #0E172A
+        );
+
+    border: 1px solid rgba(53, 224, 192, 0.22);
+
+    border-radius: 24px;
+
+    padding: 22px;
+
+    margin-bottom: 28px;
+
+    box-shadow:
+        0 14px 35px rgba(0, 0, 0, 0.20),
+        0 0 25px rgba(53, 224, 192, 0.04);
+
+    overflow: hidden;
+}
+
+
+/* Subtiele lichtlijn bovenaan */
+
+.progress-main-card::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 24px;
+    right: 24px;
+
+    height: 1px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(53, 224, 192, 0.55),
+        transparent
+    );
+}
+
+
+/* Bovenste gedeelte */
+
+.progress-main-top {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+}
+
+
+/* Grote 72% */
+
+.progress-main-top h2 {
+    margin: 6px 0 0;
+
+    font-size: 42px;
+    line-height: 1;
+
+    color: var(--off-white);
+
+    text-shadow:
+        0 0 14px rgba(53, 224, 192, 0.10);
+}
+
+
+/* =========================================================
+   PROGRESS CIRCLE
+========================================================= */
+
+.progress-circle {
+    width: 82px;
+    height: 82px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    border: 7px solid var(--mint);
+
+    color: var(--off-white);
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(53, 224, 192, 0.08),
+            transparent 65%
+        );
+
+    box-shadow:
+        0 0 18px rgba(53, 224, 192, 0.22),
+        inset 0 0 15px rgba(53, 224, 192, 0.08);
+}
+
+
+/* Nummer in cirkel */
+
+.progress-circle span {
+    font-size: 23px;
+    font-weight: 800;
+}
+
+
+/* % in cirkel */
+
+.progress-circle small {
+    font-size: 13px;
+
+    margin-left: 2px;
+
+    color: var(--soft-mint);
+}
+
+
+/* Tekst onder progress */
+
+.progress-description {
+    margin: 11px 0 0;
+
+    color: var(--muted-gray);
+
+    font-size: 14px;
+}
+
+
+/* Grote progressbar */
+
+.progress-bar.large {
+    width: 100%;
+
+    height: 9px;
+
+    margin-top: 22px;
+
+    background: #1C2A44;
+
+    border-radius: 999px;
+
+    overflow: hidden;
+
+    box-shadow:
+        inset 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+
+/* =========================================================
+   ALGEMENE PROGRESS SECTIES
+========================================================= */
+
+.progress-section {
+    margin-bottom: 30px;
+}
+
+
+/* Header van sectie */
+
+.progress-section-header {
+    margin-bottom: 14px;
+}
+
+
+/* Titel van sectie */
+
+.progress-section-header h2 {
+    margin: 4px 0 0;
+
+    font-size: 21px;
+
+    color: var(--off-white);
+}
+
+
+/* =========================================================
+   WEEK ACTIVITY
+========================================================= */
+
+.week-card {
+    display: flex;
+
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: 8px;
+
+    height: 190px;
+
+    padding: 20px 16px 15px;
+
+    background:
+        radial-gradient(
+            circle at 50% 100%,
+            rgba(90, 170, 255, 0.08),
+            transparent 55%
+        ),
+        var(--midnight-blue);
+
+    border: 1px solid rgba(90, 170, 255, 0.15);
+
+    border-radius: 22px;
+
+    box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.16);
+}
+
+
+/* Eén dag */
+
+.day-progress {
+    height: 100%;
+
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 9px;
+}
+
+
+/* Dagnaam */
+
+.day-progress > span {
+    order: 2;
+
+    color: var(--muted-gray);
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+
+/* Achtergrond van balk */
+
+.day-bar {
+    width: 100%;
+
+    max-width: 24px;
+
+    height: 125px;
+
+    background: #1D2B44;
+
+    border-radius: 10px;
+
+    display: flex;
+
+    align-items: flex-end;
+
+    overflow: hidden;
+}
+
+
+/* Gekleurde balk */
+
+.day-bar div {
+    width: 100%;
+
+    background: linear-gradient(
+        180deg,
+        #8AF5DF,
+        #35E0C0
+    );
+
+    border-radius: 10px;
+
+    box-shadow:
+        0 0 12px rgba(53, 224, 192, 0.28);
+}
+
+
+/* =========================================================
+   YOUR STATS
+   Vier opvallende kaarten
+========================================================= */
+
+.stats-grid {
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 12px;
+}
+
+
+/* Basiskaart */
+
+.stat-card {
+    position: relative;
+
+    min-height: 115px;
+
+    padding: 18px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+
+    overflow: hidden;
+
+    border-radius: 20px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #172640,
+            #0F192D
+        );
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+
+    box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.18);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+
+/* Bovenste accent-lijn */
+
+.stat-card::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 18px;
+    right: 18px;
+
+    height: 2px;
+
+    border-radius: 999px;
+}
+
+
+/* Groot decoratief icoon */
+
+.stat-card::after {
+    position: absolute;
+
+    top: 12px;
+    right: 14px;
+
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+
+    font-size: 19px;
+
+    z-index: 1;
+}
+
+
+/* ---------------------------------------------------------
+   STAT 1 — DAY STREAK
+   Oranje + vlam
+--------------------------------------------------------- */
+
+.stat-card:nth-child(1) {
+    border-color: rgba(255, 138, 61, 0.32);
+
+    background:
+        radial-gradient(
+            circle at 90% 15%,
+            rgba(255, 138, 61, 0.18),
+            transparent 35%
+        ),
+        linear-gradient(
+            145deg,
+            #1D2437,
+            #151A2A
+        );
+
+    box-shadow:
+        0 10px 28px rgba(255, 138, 61, 0.08);
+}
+
+.stat-card:nth-child(1)::before {
+    background: linear-gradient(
+        90deg,
+        #FFB347,
+        #FF6B35
+    );
+
+    box-shadow:
+        0 0 10px rgba(255, 138, 61, 0.65);
+}
+
+.stat-card:nth-child(1)::after {
+    content: "🔥";
+
+    background: rgba(255, 138, 61, 0.10);
+
+    box-shadow:
+        0 0 18px rgba(255, 138, 61, 0.18);
+}
+
+
+/* ---------------------------------------------------------
+   STAT 2 — TASKS COMPLETED
+   Mint + check
+--------------------------------------------------------- */
+
+.stat-card:nth-child(2) {
+    border-color: rgba(53, 224, 192, 0.30);
+
+    background:
+        radial-gradient(
+            circle at 90% 15%,
+            rgba(53, 224, 192, 0.16),
+            transparent 35%
+        ),
+        linear-gradient(
+            145deg,
+            #142B31,
+            #10202A
+        );
+
+    box-shadow:
+        0 10px 28px rgba(53, 224, 192, 0.07);
+}
+
+.stat-card:nth-child(2)::before {
+    background: linear-gradient(
+        90deg,
+        #8AF5DF,
+        #35E0C0
+    );
+
+    box-shadow:
+        0 0 10px rgba(53, 224, 192, 0.55);
+}
+
+.stat-card:nth-child(2)::after {
+    content: "✓";
+
+    color: #8AF5DF;
+
+    font-size: 22px;
+
+    background: rgba(53, 224, 192, 0.10);
+
+    box-shadow:
+        0 0 18px rgba(53, 224, 192, 0.14);
+}
+
+
+/* ---------------------------------------------------------
+   STAT 3 — ROUTINES COMPLETED
+   Blauw + rotatie
+--------------------------------------------------------- */
+
+.stat-card:nth-child(3) {
+    border-color: rgba(80, 160, 255, 0.30);
+
+    background:
+        radial-gradient(
+            circle at 90% 15%,
+            rgba(80, 160, 255, 0.16),
+            transparent 35%
+        ),
+        linear-gradient(
+            145deg,
+            #152541,
+            #111B2F
+        );
+
+    box-shadow:
+        0 10px 28px rgba(80, 160, 255, 0.07);
+}
+
+.stat-card:nth-child(3)::before {
+    background: linear-gradient(
+        90deg,
+        #7CC7FF,
+        #4E8DFF
+    );
+
+    box-shadow:
+        0 0 10px rgba(80, 160, 255, 0.55);
+}
+
+.stat-card:nth-child(3)::after {
+    content: "↻";
+
+    color: #7CC7FF;
+
+    font-size: 23px;
+
+    background: rgba(80, 160, 255, 0.10);
+
+    box-shadow:
+        0 0 18px rgba(80, 160, 255, 0.14);
+}
+
+
+/* ---------------------------------------------------------
+   STAT 4 — COMPLETION RATE
+   Paars + target
+--------------------------------------------------------- */
+
+.stat-card:nth-child(4) {
+    border-color: rgba(184, 126, 255, 0.32);
+
+    background:
+        radial-gradient(
+            circle at 90% 15%,
+            rgba(184, 126, 255, 0.16),
+            transparent 35%
+        ),
+        linear-gradient(
+            145deg,
+            #211B3A,
+            #15172C
+        );
+
+    box-shadow:
+        0 10px 28px rgba(184, 126, 255, 0.07);
+}
+
+.stat-card:nth-child(4)::before {
+    background: linear-gradient(
+        90deg,
+        #D0A7FF,
+        #A66CFF
+    );
+
+    box-shadow:
+        0 0 10px rgba(184, 126, 255, 0.55);
+}
+
+.stat-card:nth-child(4)::after {
+    content: "◎";
+
+    color: #D0A7FF;
+
+    font-size: 23px;
+
+    background: rgba(184, 126, 255, 0.10);
+
+    box-shadow:
+        0 0 18px rgba(184, 126, 255, 0.14);
+}
+
+
+/* Grote cijfers */
+
+.stat-number {
+    position: relative;
+
+    z-index: 2;
+
+    color: var(--off-white);
+
+    font-size: 29px;
+    font-weight: 800;
+
+    line-height: 1;
+
+    margin-bottom: 8px;
+}
+
+
+/* Labels */
+
+.stat-label {
+    position: relative;
+
+    z-index: 2;
+
+    color: var(--muted-gray);
+
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   CATEGORY PROGRESS
+   Fitness / School / Self Care
+========================================================= */
+
+.category-progress-card {
+    background:
+        linear-gradient(
+            145deg,
+            #14213A,
+            #101A2E
+        );
+
+    border: 1px solid rgba(53, 224, 192, 0.12);
+
+    border-radius: 22px;
+
+    padding: 6px 18px;
+
+    box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.16);
+}
+
+
+/* Categorie */
+
+.category-row {
+    padding: 17px 0;
+
+    border-bottom:
+        1px solid rgba(137, 150, 168, 0.10);
+}
+
+
+/* Laatste rij */
+
+.category-row:last-child {
+    border-bottom: none;
+}
+
+
+/* Naam + completed */
+
+.category-row > div:first-child {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 10px;
+}
+
+
+/* Categorienaam */
+
+.category-row strong {
+    color: var(--off-white);
+
+    font-size: 14px;
+}
+
+
+/* Completed */
+
+.category-row span {
+    color: var(--muted-gray);
+
+    font-size: 11px;
+}
+
+
+/* Progress + percentage */
+
+.category-progress {
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+}
+
+
+/* Achtergrond progressbar */
+
+.category-progress .progress-bar {
+    flex: 1;
+
+    height: 8px;
+
+    background: #1C2A44;
+
+    border-radius: 999px;
+
+    overflow: hidden;
+
+    box-shadow:
+        inset 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+
+/* Percentage */
+
+.category-progress > span {
+    width: 34px;
+
+    text-align: right;
+
+    color: var(--soft-mint);
+
+    font-weight: 700;
+
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   ACHIEVEMENTS
+   Ronde badges / medailles
+========================================================= */
+
+.achievements-grid {
+    display: grid;
+
+    grid-template-columns: repeat(4, 1fr);
+
+    gap: 18px 10px;
+
+    padding: 4px 2px 10px;
+}
+
+
+/* =========================================================
+   ACHIEVEMENT BADGE
+   Eén badge + naam
+========================================================= */
+
+.achievement-badge {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    text-align: center;
+
+    min-width: 0;
+}
+
+
+/* =========================================================
+   ACHIEVEMENT CIRCLE
+   Het ronde medaille-element
+========================================================= */
+
+.achievement-circle {
+    width: 74px;
+    height: 74px;
+
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle at 32% 25%,
+            rgba(255, 255, 255, 0.14),
+            transparent 34%
+        ),
+        #101C31;
+
+    border: 3px solid;
+
+    box-shadow:
+        inset 0 0 18px rgba(255, 255, 255, 0.03),
+        0 8px 22px rgba(0, 0, 0, 0.20);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+/* Klein highlightje bovenaan */
+
+.achievement-circle::before {
+    content: "";
+
+    position: absolute;
+
+    top: 8px;
+    left: 15px;
+
+    width: 18px;
+    height: 7px;
+
+    border-radius: 999px;
+
+    background: rgba(255, 255, 255, 0.18);
+
+    filter: blur(2px);
+
+    transform: rotate(-25deg);
+
+    pointer-events: none;
+}
+
+
+/* Icoon */
+
+.achievement-circle > span:first-child {
+    position: relative;
+
+    z-index: 1;
+
+    font-size: 26px;
+
+    line-height: 1;
+}
+
+
+/* Naam */
+
+.achievement-badge strong {
+    margin-top: 9px;
+
+    color: var(--off-white);
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    line-height: 1.25;
+}
+
+
+/* =========================================================
+   UNLOCKED — ORANGE
+========================================================= */
+
+.achievement-badge.orange .achievement-circle {
+    border-color: #FF8A3D;
+
+    color: #FFB45E;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(255, 138, 61, 0.22),
+            transparent 68%
+        ),
+        #171F31;
+
+    box-shadow:
+        0 0 20px rgba(255, 138, 61, 0.20),
+        inset 0 0 20px rgba(255, 138, 61, 0.08);
+}
+
+
+/* =========================================================
+   UNLOCKED — MINT
+========================================================= */
+
+.achievement-badge.mint .achievement-circle {
+    border-color: #35E0C0;
+
+    color: #8AF5DF;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(53, 224, 192, 0.22),
+            transparent 68%
+        ),
+        #12252D;
+
+    box-shadow:
+        0 0 20px rgba(53, 224, 192, 0.20),
+        inset 0 0 20px rgba(53, 224, 192, 0.08);
+}
+
+
+/* =========================================================
+   UNLOCKED — BLUE
+========================================================= */
+
+.achievement-badge.blue .achievement-circle {
+    border-color: #5AA9FF;
+
+    color: #8CCBFF;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(90, 169, 255, 0.22),
+            transparent 68%
+        ),
+        #132440;
+
+    box-shadow:
+        0 0 20px rgba(90, 169, 255, 0.20),
+        inset 0 0 20px rgba(90, 169, 255, 0.08);
+}
+
+
+/* =========================================================
+   UNLOCKED — PURPLE
+========================================================= */
+
+.achievement-badge.purple .achievement-circle {
+    border-color: #B078FF;
+
+    color: #D2B0FF;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(176, 120, 255, 0.22),
+            transparent 68%
+        ),
+        #201A38;
+
+    box-shadow:
+        0 0 20px rgba(176, 120, 255, 0.20),
+        inset 0 0 20px rgba(176, 120, 255, 0.08);
+}
+
+
+/* =========================================================
+   LOCKED ACHIEVEMENTS
+   Grijs en donker
+========================================================= */
+
+.achievement-badge.locked .achievement-circle {
+    border-color: #3A4658;
+
+    background:
+        radial-gradient(
+            circle at 35% 25%,
+            rgba(255, 255, 255, 0.05),
+            transparent 35%
+        ),
+        #111927;
+
+    color: #4F5B6D;
+
+    box-shadow:
+        inset 0 0 15px rgba(0, 0, 0, 0.25);
+}
+
+
+/* Vergrendeld icoon */
+
+.achievement-badge.locked .locked-icon {
+    filter: grayscale(1);
+
+    opacity: 0.30;
+
+    font-size: 25px;
+}
+
+
+/* =========================================================
+   LOCK ICON
+   Klein slotje rechtsboven
+========================================================= */
+
+.achievement-badge.locked .lock {
+    position: absolute;
+
+    right: 1px;
+    bottom: 2px;
+
+    width: 24px;
+    height: 24px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: #202A39;
+
+    border: 2px solid #3A4658;
+
+    font-size: 12px;
+
+    filter: grayscale(1);
+
+    opacity: 0.95;
+
+    z-index: 3;
+}
+
+
+/* Naam van locked achievement */
+
+.achievement-badge.locked strong {
+    color: #687486;
+}
+
+/* =========================================================
+   FOCUS PAGE
+   Basis van de Focus-pagina
+========================================================= */
+
+.focus-page {
+    padding-top: 22px;
+    padding-bottom: 120px;
+}
+
+
+/* =========================================================
+   FOCUS HEADER
+   Zelfde titelstijl als Progress en Routines
+========================================================= */
+
+.focus-header {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+
+    padding: 8px 0 20px;
+
+    margin-bottom: 8px;
+}
+
+
+/* Titelgedeelte */
+
+.focus-title {
+    width: 100%;
+}
+
+
+/* YOUR FOCUS + Focus naast elkaar */
+
+.focus-title-row {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+}
+
+
+/* YOUR FOCUS */
+
+.focus-title .page-label {
+    color: #FF9A3D;
+
+    font-size: 12px;
+    font-weight: 800;
+
+    letter-spacing: 1.8px;
+
+    text-transform: uppercase;
+
+    line-height: 1;
+}
+
+
+/* Focus
+   Wit met dun oranje randje */
+
+.focus-title h1 {
+    margin: 0;
+
+    font-size: 30px;
+    line-height: 1;
+
+    font-weight: 800;
+
+    color: #F4F7F6;
+
+    -webkit-text-stroke: 0.7px #FF8A3D;
+
+    text-shadow:
+        0 0 4px rgba(255, 138, 61, 0.55),
+        0 0 10px rgba(255, 138, 61, 0.18);
+}
+
+
+/* Subtekst */
+
+.focus-title p {
+    margin: 7px 0 0;
+
+    color: var(--muted-gray);
+
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   FOCUS TIMER CARD
+   Hoofdonderdeel van de pagina
+========================================================= */
+
+.focus-timer-card {
+    position: relative;
+
+    padding: 27px 20px 21px;
+
+    text-align: center;
+
+    margin-bottom: 30px;
+
+    border-radius: 24px;
+
+    background:
+        radial-gradient(
+            circle at 50% 20%,
+            rgba(255, 138, 61, 0.12),
+            transparent 38%
+        ),
+        linear-gradient(
+            145deg,
+            #18243B,
+            #10192D
+        );
+
+    border: 1px solid rgba(255, 138, 61, 0.22);
+
+    box-shadow:
+        0 15px 35px rgba(0, 0, 0, 0.20),
+        0 0 28px rgba(255, 138, 61, 0.06);
+
+    overflow: hidden;
+}
+
+
+/* Kleine oranje lijn bovenaan */
+
+.focus-timer-card::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 28px;
+    right: 28px;
+
+    height: 2px;
+
+    border-radius: 999px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #FF8A3D,
+        #FFB347,
+        transparent
+    );
+
+    box-shadow:
+        0 0 10px rgba(255, 138, 61, 0.50);
+}
+
+
+/* =========================================================
+   FOCUS TIMER
+   00:00
+========================================================= */
+
+.focus-timer {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 3px;
+
+    margin: 20px 0 3px;
+
+    cursor: pointer;
+}
+
+
+/* Timer cijfers */
+
+.focus-timer span {
+    font-size: 62px;
+
+    line-height: 1;
+
+    font-weight: 800;
+
+    letter-spacing: -3px;
+
+    color: var(--off-white);
+
+    text-shadow:
+        0 0 18px rgba(255, 255, 255, 0.05);
+}
+
+
+/* Dubbele punt */
+
+.focus-timer small {
+    font-size: 44px;
+
+    font-weight: 700;
+
+    color: #FF9A3D;
+
+    line-height: 1;
+
+    text-shadow:
+        0 0 10px rgba(255, 138, 61, 0.55);
+}
+
+
+/* Timer beschrijving */
+
+.focus-timer-label {
+    margin: 10px 0 19px;
+
+    color: var(--muted-gray);
+
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   QUICK TIME BUTTONS
+   10 / 15 / 20 / 30 / 45 / 60
+========================================================= */
+
+.focus-times {
+    display: grid;
+
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 9px;
+
+    margin-bottom: 17px;
+}
+
+
+/* Eén tijdknop */
+
+.focus-time-button {
+    min-height: 54px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 8px;
+
+    border-radius: 15px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #1B2942,
+            #152238
+        );
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+
+    color: var(--off-white);
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.03);
+
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+/* Groot getal */
+
+.focus-time-button strong {
+    font-size: 16px;
+
+    line-height: 1;
+
+    color: #F4F7F6;
+}
+
+
+/* min */
+
+.focus-time-button span {
+    margin-top: 4px;
+
+    color: var(--muted-gray);
+
+    font-size: 9px;
+
+    font-weight: 600;
+}
+
+
+/* Hover */
+
+.focus-time-button:hover {
+    transform: translateY(-2px);
+
+    border-color: rgba(255, 138, 61, 0.40);
+
+    box-shadow:
+        0 0 18px rgba(255, 138, 61, 0.10);
+}
+
+
+
+/* =========================================================
+   START FOCUS BUTTON
+   Gecentreerde oranje hoofdknop
+========================================================= */
+
+.focus-start-button {
+    width: 78%;
+
+    min-height: 54px;
+
+    margin: 0 auto;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    border-radius: 16px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #FFB347,
+            #FF8A3D,
+            #FF6B35
+        );
+
+    color: #171B27;
+
+    font-size: 15px;
+
+    font-weight: 800;
+
+    box-shadow:
+        0 8px 22px rgba(255, 138, 61, 0.22),
+        0 0 18px rgba(255, 138, 61, 0.10);
+}
+
+/* Play-icoon */
+
+.focus-start-button span {
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   GENERAL FOCUS SECTIONS
+========================================================= */
+
+.focus-section {
+    margin-bottom: 30px;
+}
+
+
+/* Titel van sectie */
+
+.focus-section-header {
+    margin-bottom: 14px;
+}
+
+
+/* Sectietitel */
+
+.focus-section-header h2 {
+    margin: 4px 0 0;
+
+    font-size: 21px;
+
+    color: var(--off-white);
+}
+
+
+/* =========================================================
+   CURRENT TASK
+========================================================= */
+
+.focus-task-card {
+    display: flex;
+
+    align-items: center;
+
+    gap: 15px;
+
+    padding: 17px;
+
+    border-radius: 20px;
+
+    background:
+        radial-gradient(
+            circle at 100% 0%,
+            rgba(90, 169, 255, 0.10),
+            transparent 35%
+        ),
+        linear-gradient(
+            145deg,
+            #15243D,
+            #101A2E
+        );
+
+    border: 1px solid rgba(90, 169, 255, 0.22);
+
+    box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.15),
+        0 0 20px rgba(90, 169, 255, 0.05);
+}
+
+
+/* Current task icoon */
+
+.focus-task-icon {
+    width: 48px;
+    height: 48px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 15px;
+
+    background:
+        rgba(90, 169, 255, 0.12);
+
+    border: 1px solid rgba(90, 169, 255, 0.28);
+
+    color: #8CCBFF;
+
+    font-size: 20px;
+    font-weight: 800;
+
+    box-shadow:
+        0 0 16px rgba(90, 169, 255, 0.10);
+}
+
+
+/* Task inhoud */
+
+.focus-task-content {
+    min-width: 0;
+}
+
+
+.focus-task-content strong {
+    display: block;
+
+    color: var(--off-white);
+
+    font-size: 14px;
+
+    margin-bottom: 4px;
+}
+
+
+.focus-task-content span {
+    color: var(--muted-gray);
+
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   FOCUS STATS
+========================================================= */
+
+.focus-stats {
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 12px;
+}
+
+
+/* Basis statistiekkaart */
+
+.focus-stat-card {
+    position: relative;
+
+    min-height: 125px;
+
+    padding: 17px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: flex-end;
+
+    border-radius: 20px;
+
+    overflow: hidden;
+
+    background:
+        linear-gradient(
+            145deg,
+            #172640,
+            #111B2F
+        );
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+
+    box-shadow:
+        0 9px 24px rgba(0, 0, 0, 0.16);
+}
+
+
+/* =========================================================
+   ORANGE FOCUS STAT
+========================================================= */
+
+.focus-stat-card.orange {
+    border-color: rgba(255, 138, 61, 0.30);
+
+    background:
+        radial-gradient(
+            circle at 85% 10%,
+            rgba(255, 138, 61, 0.17),
+            transparent 38%
+        ),
+        linear-gradient(
+            145deg,
+            #201F31,
+            #151B2D
+        );
+
+    box-shadow:
+        0 10px 25px rgba(255, 138, 61, 0.07);
+}
+
+
+/* =========================================================
+   BLUE FOCUS STAT
+========================================================= */
+
+.focus-stat-card.blue {
+    border-color: rgba(90, 169, 255, 0.30);
+
+    background:
+        radial-gradient(
+            circle at 85% 10%,
+            rgba(90, 169, 255, 0.17),
+            transparent 38%
+        ),
+        linear-gradient(
+            145deg,
+            #16253E,
+            #111A2D
+        );
+
+    box-shadow:
+        0 10px 25px rgba(90, 169, 255, 0.07);
+}
+
+
+/* Stat icoon */
+
+.focus-stat-icon {
+    position: absolute;
+
+    top: 13px;
+    right: 13px;
+
+    width: 37px;
+    height: 37px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+
+    font-size: 19px;
+}
+
+
+/* Oranje icoon */
+
+.focus-stat-card.orange .focus-stat-icon {
+    color: #FFB45E;
+
+    background: rgba(255, 138, 61, 0.10);
+
+    box-shadow:
+        0 0 15px rgba(255, 138, 61, 0.10);
+}
+
+
+/* Blauw icoon */
+
+.focus-stat-card.blue .focus-stat-icon {
+    color: #8CCBFF;
+
+    background: rgba(90, 169, 255, 0.10);
+
+    box-shadow:
+        0 0 15px rgba(90, 169, 255, 0.10);
+}
+
+
+/* Stat getal */
+
+.focus-stat-card strong {
+    position: relative;
+
+    z-index: 1;
+
+    display: block;
+
+    color: var(--off-white);
+
+    font-size: 25px;
+
+    font-weight: 800;
+
+    margin-bottom: 7px;
+}
+
+
+/* Stat label */
+
+.focus-stat-card > span {
+    position: relative;
+
+    z-index: 1;
+
+    color: var(--muted-gray);
+
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   PANDA MESSAGE
+========================================================= */
+
+.focus-message-card {
+    display: flex;
+
+    align-items: center;
+
+    gap: 15px;
+
+    padding: 18px;
+
+    margin-bottom: 25px;
+
+    border-radius: 22px;
+
+    background:
+        radial-gradient(
+            circle at 0% 50%,
+            rgba(184, 120, 255, 0.10),
+            transparent 38%
+        ),
+        linear-gradient(
+            145deg,
+            #171F38,
+            #111A2D
+        );
+
+    border: 1px solid rgba(176, 120, 255, 0.20);
+
+    box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+
+/* Panda-vakje */
+
+.focus-message-icon {
+    width: 52px;
+    height: 52px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 17px;
+
+    background:
+        rgba(176, 120, 255, 0.10);
+
+    border: 1px solid rgba(176, 120, 255, 0.24);
+
+    font-size: 26px;
+
+    box-shadow:
+        0 0 18px rgba(176, 120, 255, 0.08);
+}
+
+
+/* Panda titel */
+
+.focus-message-card strong {
+    display: block;
+
+    color: var(--off-white);
+
+    font-size: 14px;
+
+    margin-bottom: 5px;
+}
+
+
+/* Panda tekst */
+
+.focus-message-card > div:last-child span {
+    color: var(--muted-gray);
+
+    font-size: 12px;
+
+    line-height: 1.45;
+}
+
+
+/* =========================================================
+   GOALS PAGE
+   Basisinstellingen van de Goals-pagina
+========================================================= */
+
+.goals-page {
+    padding-top: 22px;
+    padding-bottom: 120px;
+}
+
+
+/* =========================================================
+   GOALS HEADER
+   Zelfde titelstijl als Progress, Routines en Focus
+========================================================= */
+
+.goals-header {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    text-align: center;
+
+    padding: 8px 0 22px;
+
+    margin-bottom: 4px;
+}
+
+
+/* Titelgedeelte */
+
+.goals-title {
+    width: 100%;
+}
+
+
+/* YOUR AMBITION + Goals */
+
+.goals-title-row {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+}
+
+
+/* YOUR AMBITION */
+
+.goals-title .page-label {
+    color: #FF9A3D;
+
+    font-size: 12px;
+    font-weight: 800;
+
+    letter-spacing: 1.8px;
+
+    text-transform: uppercase;
+
+    line-height: 1;
+}
+
+
+/* Goals
+   Wit met oranje LED-rand */
+
+.goals-title h1 {
+    margin: 0;
+
+    font-size: 30px;
+    line-height: 1;
+
+    font-weight: 800;
+
+    color: #F4F7F6;
+
+    -webkit-text-stroke: 0.7px #FF8A3D;
+
+    text-shadow:
+        0 0 4px rgba(255, 138, 61, 0.55),
+        0 0 10px rgba(255, 138, 61, 0.18);
+}
+
+
+/* Ondertekst */
+
+.goals-title p {
+    margin: 7px 0 0;
+
+    color: var(--muted-gray);
+
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   NEW GOAL BUTTON
+========================================================= */
+
+.new-goal-button {
+    margin-top: 16px;
+
+    min-height: 52px;
+
+    padding: 0 22px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    border-radius: 16px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #FFB347,
+            #FF8A3D,
+            #FF6B35
+        );
+
+    border: none;
+
+    color: #171B27;
+
+    font-size: 14px;
+
+    font-weight: 800;
+
+    box-shadow:
+        0 8px 22px rgba(255, 138, 61, 0.22),
+        0 0 18px rgba(255, 138, 61, 0.10);
+}
+
+
+/* Plus */
+
+.new-goal-button span:first-child {
+    font-size: 20px;
+
+    line-height: 1;
+}
+
+
+/* =========================================================
+   GOALS SECTIONS
+========================================================= */
+
+.goals-section {
+    margin-bottom: 30px;
+}
+
+
+/* =========================================================
+   SECTION HEADER
+========================================================= */
+
+.goals-section-header {
+    display: flex;
+
+    align-items: flex-end;
+
+    justify-content: space-between;
+
+    margin-bottom: 14px;
+}
+
+
+/* Titel */
+
+.goals-section-header h2 {
+    margin: 4px 0 0;
+
+    font-size: 21px;
+
+    color: var(--off-white);
+}
+
+
+/* Aantal goals */
+
+.goal-count {
+    color: var(--muted-gray);
+
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   GOAL CARD
+   Algemene basis voor actieve goals
+========================================================= */
+
+.goal-card {
+    --goal-accent: #35E0C0;
+    --goal-glow: rgba(53, 224, 192, 0.12);
+    --goal-soft: rgba(53, 224, 192, 0.08);
+
+    position: relative;
+
+    padding: 18px;
+
+    margin-bottom: 11px;
+
+    border-radius: 21px;
+
+    background:
+        radial-gradient(
+            circle at 100% 0%,
+            var(--goal-soft),
+            transparent 35%
+        ),
+        linear-gradient(
+            145deg,
+            #16243D,
+            #101A2D
+        );
+
+    border: 1px solid rgba(255, 255, 255, 0.07);
+
+    border-left: 2px solid var(--goal-accent);
+
+    overflow: hidden;
+
+    box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.17),
+        0 0 22px var(--goal-glow);
+
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+/* Lichtlijn bovenaan */
+
+.goal-card::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 20px;
+    right: 20px;
+
+    height: 1px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--goal-accent),
+        transparent
+    );
+
+    opacity: 0.45;
+}
+
+
+/* Hover */
+
+.goal-card:hover {
+    transform: translateY(-2px);
+
+    border-color: var(--goal-accent);
+
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.20),
+        0 0 28px var(--goal-glow);
+}
+
+
+/* =========================================================
+   GOAL COLORS
+========================================================= */
+
+
+/* Running = oranje */
+
+.goal-card.running {
+    --goal-accent: #FF9A3D;
+    --goal-glow: rgba(255, 138, 61, 0.16);
+    --goal-soft: rgba(255, 138, 61, 0.10);
+}
+
+
+/* Fitness = rood/oranje */
+
+.goal-card.fitness {
+    --goal-accent: #FF6B5E;
+    --goal-glow: rgba(255, 107, 94, 0.15);
+    --goal-soft: rgba(255, 107, 94, 0.10);
+}
+
+
+/* Focus = paars */
+
+.goal-card.focus {
+    --goal-accent: #B078FF;
+    --goal-glow: rgba(176, 120, 255, 0.15);
+    --goal-soft: rgba(176, 120, 255, 0.10);
+}
+
+
+/* =========================================================
+   GOAL CARD TOP
+========================================================= */
+
+.goal-card-top {
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 14px;
+}
+
+
+/* =========================================================
+   GOAL ICON
+========================================================= */
+
+.goal-icon {
+    width: 50px;
+    height: 50px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 16px;
+
+    color: var(--goal-accent);
+
+    background:
+        radial-gradient(
+            circle at 30% 25%,
+            rgba(255, 255, 255, 0.10),
+            transparent 40%
+        ),
+        var(--goal-soft);
+
+    border: 1px solid var(--goal-glow);
+
+    font-size: 23px;
+
+    font-weight: 800;
+
+    box-shadow:
+        0 0 18px var(--goal-glow);
+}
+
+
+/* =========================================================
+   GOAL INFO
+========================================================= */
+
+.goal-info {
+    min-width: 0;
+}
+
+
+/* Categorie */
+
+.goal-category {
+    display: block;
+
+    color: var(--goal-accent);
+
+    font-size: 9px;
+
+    font-weight: 800;
+
+    letter-spacing: 1.3px;
+
+    margin-bottom: 4px;
+}
+
+
+/* Titel */
+
+.goal-info h3 {
+    margin: 0 0 4px;
+
+    color: var(--off-white);
+
+    font-size: 16px;
+}
+
+
+/* Beschrijving */
+
+.goal-info p {
+    margin: 0;
+
+    color: var(--muted-gray);
+
+    font-size: 12px;
+
+    line-height: 1.4;
+}
+
+
+/* =========================================================
+   GOAL PROGRESS INFO
+========================================================= */
+
+.goal-progress-info {
+    display: flex;
+
+    justify-content: space-between;
+
+    margin-top: 20px;
+
+    margin-bottom: 8px;
+
+    color: var(--off-white);
+
+    font-size: 12px;
+
+    font-weight: 700;
+}
+
+
+/* Maximum waarde */
+
+.goal-progress-info span:last-child {
+    color: var(--muted-gray);
+}
+
+
+/* =========================================================
+   GOAL PROGRESS BAR
+========================================================= */
+
+.goal-progress-bar {
+    width: 100%;
+
+    height: 8px;
+
+    background: #1C2A44;
+
+    border-radius: 999px;
+
+    overflow: hidden;
+
+    box-shadow:
+        inset 0 1px 3px rgba(0, 0, 0, 0.28);
+}
+
+
+/* Gekleurde voortgang */
+
+.goal-progress-fill {
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        var(--goal-accent),
+        #FFD166
+    );
+
+    border-radius: 999px;
+
+    box-shadow:
+        0 0 10px var(--goal-glow);
+
+    transition:
+        width 0.5s ease;
+}
+
+
+/* =========================================================
+   GOAL BOTTOM
+========================================================= */
+
+.goal-card-bottom {
+    display: flex;
+
+    justify-content: space-between;
+
+    gap: 10px;
+
+    margin-top: 9px;
+
+    color: var(--muted-gray);
+
+    font-size: 10px;
+}
+
+
+/* Completed percentage */
+
+.goal-card-bottom span:first-child {
+    color: var(--goal-accent);
+
+    font-weight: 700;
+
+    text-shadow:
+        0 0 7px var(--goal-glow);
+}
+
+
+
+/* =========================================================
+   GOAL SUMMARY
+========================================================= */
+
+.goal-summary-grid {
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 12px;
+}
+
+
+/* Basis summary kaart */
+
+.goal-summary-card {
+    position: relative;
+
+    min-height: 120px;
+
+    padding: 17px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: flex-end;
+
+    overflow: hidden;
+
+    border-radius: 20px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #172640,
+            #111A2E
+        );
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+
+    box-shadow:
+        0 9px 24px rgba(0, 0, 0, 0.16);
+}
+
+
+/* Klein icoon */
+
+.goal-summary-icon {
+    position: absolute;
+
+    top: 13px;
+    right: 13px;
+
+    width: 37px;
+    height: 37px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+
+    font-size: 19px;
+}
+
+
+/* ---------------------------------------------------------
+   ORANGE
+--------------------------------------------------------- */
+
+.goal-summary-card.orange {
+    border-color: rgba(255, 138, 61, 0.28);
+
+    background:
+        radial-gradient(
+            circle at 90% 10%,
+            rgba(255, 138, 61, 0.16),
+            transparent 38%
+        ),
+        #161F32;
+}
+
+.goal-summary-card.orange .goal-summary-icon {
+    color: #FFB45E;
+
+    background: rgba(255, 138, 61, 0.10);
+
+    box-shadow:
+        0 0 16px rgba(255, 138, 61, 0.10);
+}
+
+
+/* ---------------------------------------------------------
+   MINT
+--------------------------------------------------------- */
+
+.goal-summary-card.mint {
+    border-color: rgba(53, 224, 192, 0.28);
+
+    background:
+        radial-gradient(
+            circle at 90% 10%,
+            rgba(53, 224, 192, 0.16),
+            transparent 38%
+        ),
+        #12242E;
+}
+
+.goal-summary-card.mint .goal-summary-icon {
+    color: #8AF5DF;
+
+    background: rgba(53, 224, 192, 0.10);
+
+    box-shadow:
+        0 0 16px rgba(53, 224, 192, 0.10);
+}
+
+
+/* ---------------------------------------------------------
+   BLUE
+--------------------------------------------------------- */
+
+.goal-summary-card.blue {
+    border-color: rgba(90, 169, 255, 0.28);
+
+    background:
+        radial-gradient(
+            circle at 90% 10%,
+            rgba(90, 169, 255, 0.16),
+            transparent 38%
+        ),
+        #14233B;
+}
+
+.goal-summary-card.blue .goal-summary-icon {
+    color: #8CCBFF;
+
+    background: rgba(90, 169, 255, 0.10);
+
+    box-shadow:
+        0 0 16px rgba(90, 169, 255, 0.10);
+}
+
+
+/* ---------------------------------------------------------
+   PURPLE
+--------------------------------------------------------- */
+
+.goal-summary-card.purple {
+    border-color: rgba(176, 120, 255, 0.28);
+
+    background:
+        radial-gradient(
+            circle at 90% 10%,
+            rgba(176, 120, 255, 0.16),
+            transparent 38%
+        ),
+        #201A34;
+}
+
+.goal-summary-card.purple .goal-summary-icon {
+    color: #D2B0FF;
+
+    background: rgba(176, 120, 255, 0.10);
+
+    box-shadow:
+        0 0 16px rgba(176, 120, 255, 0.10);
+}
+
+
+/* Grote summary nummers */
+
+.goal-summary-card strong {
+    position: relative;
+
+    z-index: 1;
+
+    display: block;
+
+    color: var(--off-white);
+
+    font-size: 26px;
+
+    font-weight: 800;
+
+    margin-bottom: 7px;
+}
+
+
+/* Summary labels */
+
+.goal-summary-card span {
+    position: relative;
+
+    z-index: 1;
+
+    color: var(--muted-gray);
+
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   PANDA MESSAGE
+========================================================= */
+
+.goal-message-card {
+    display: flex;
+
+    align-items: center;
+
+    gap: 15px;
+
+    padding: 18px;
+
+    margin-bottom: 25px;
+
+    border-radius: 22px;
+
+    background:
+        radial-gradient(
+            circle at 0% 50%,
+            rgba(255, 138, 61, 0.12),
+            transparent 38%
+        ),
+        linear-gradient(
+            145deg,
+            #172039,
+            #111A2E
+        );
+
+    border: 1px solid rgba(255, 138, 61, 0.20);
+
+    box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+
+/* Panda vakje */
+
+.goal-message-icon {
+    width: 52px;
+    height: 52px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 17px;
+
+    background:
+        rgba(255, 138, 61, 0.10);
+
+    border: 1px solid rgba(255, 138, 61, 0.22);
+
+    font-size: 26px;
+
+    box-shadow:
+        0 0 18px rgba(255, 138, 61, 0.08);
+}
+
+
+/* Panda titel */
+
+.goal-message-card strong {
+    display: block;
+
+    color: var(--off-white);
+
+    font-size: 14px;
+
+    margin-bottom: 5px;
+}
+
+
+/* Panda tekst */
+
+.goal-message-card span {
+    color: var(--muted-gray);
+
+    font-size: 12px;
+
+    line-height: 1.45;
+}
+/* =========================================================
+   APP FRAME
+   Rand en afgeronde hoeken van de app op desktop/tablet
+========================================================= */
+
+@media (min-width: 700px) {
+
+    body {
+        padding: 30px 0;
+    }
+
+    .app {
+        min-height: calc(100vh - 60px);
+
+        border-radius: 28px;
+
+        border: 1px solid var(--border);
+
+        padding-left: 25px;
+        padding-right: 25px;
+
+        overflow: hidden;
+    }
+
+    .goals-page {
+        padding-top: 30px;
+        padding-bottom: 120px;
+    }
+
+}
+
+
+/* =========================================================
+   BOTTOM NAVIGATION
+   Zelfde navigatie op alle pagina's
+========================================================= */
+
+.bottom-navigation {
+    position: fixed;
+
+    left: 50%;
+    bottom: 0;
+
+    transform: translateX(-50%);
+
+    width: 100%;
+    max-width: 520px;
+
+    height: 82px;
+
+    display: grid;
+
+    grid-template-columns: repeat(5, 1fr);
+
+    padding: 8px 10px 7px;
+
+    background: rgba(17, 28, 50, 0.97);
+
+    border-top: 1px solid var(--border);
+
+    backdrop-filter: blur(15px);
+
+    z-index: 100;
+}
+
+
+/* =========================================================
+   NAVIGATION ITEM
+========================================================= */
+
+.nav-item {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 3px;
+
+    padding: 0;
+
+    background: none;
+
+    border: none;
+
+    color: var(--muted-gray);
+
+    font-size: 9px;
+
+    font-weight: 500;
+
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   NAVIGATION ICON
+   Alle eigen iconen krijgen dezelfde ruimte
+========================================================= */
+
+.nav-icon {
+    width: 45px;
+    height: 45px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+
+/* Eigen afbeeldingen */
+
+.nav-icon img {
+    width: 45px;
+    height: 45px;
+
+    display: block;
+
+    object-fit: contain;
+
+    border-radius: 10px;
+}
+
+
+/* =========================================================
+   ACTIVE PAGE
+========================================================= */
+
+.nav-item.active {
+    color: var(--mint);
+}
+
+
+/* Achtergrond achter actief icoon */
+
+.nav-item.active .nav-icon {
+    background: rgba(53, 224, 192, 0.08);
+
+    box-shadow:
+        0 0 16px rgba(53, 224, 192, 0.05);
+}
+
+
+/* =========================================================
+   DESKTOP NAVIGATION
+========================================================= */
+
+@media (min-width: 700px) {
+
+    .bottom-navigation {
+        bottom: 30px;
+
+        border: 1px solid var(--border);
+
+        border-radius: 20px;
+    }
+
+}
+/* =====================================================
+   HOME PAGE FIX / FINAL STYLING
+===================================================== */
+
+
+/* =========================
+   HOME TOP BAR
+========================= */
+
+.home-top-bar {
+    height: 78px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 2px;
+}
+
+
+/* PROFILE */
+
+.profile-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.profile-button {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--midnight-blue);
+    border: 1px solid var(--border);
+
+    border-radius: 13px;
+
+    color: var(--off-white);
+}
+
+.profile-icon {
+    width: 27px;
+    height: 27px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--mint);
+    color: var(--deep-navy);
+
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.profile-name {
+    color: var(--off-white);
+
+    font-size: 15px;
+    font-weight: 700;
+}
+
+
+/* STREAK */
+
+.streak-area {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 7px 11px;
+
+    background: rgba(255, 92, 64, 0.07);
+
+    border: 1px solid rgba(255, 92, 64, 0.13);
+
+    border-radius: 14px;
+}
+
+.streak-flame {
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(255, 92, 64, 0.10);
+
+    border-radius: 10px;
+
+    font-size: 20px;
+}
+
+.streak-number {
+    display: block;
+
+    color: var(--off-white);
+
+    font-size: 15px;
+    font-weight: 800;
+
+    line-height: 1;
+}
+
+.streak-label {
+    display: block;
+
+    margin-top: 3px;
+
+    color: #8996A8;
+
+    font-size: 8px;
+    font-weight: 700;
+
+    letter-spacing: 1px;
+}
+
+
+/* =========================
+   PANDA SECTION
+========================= */
+
+.panda-section {
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+.panda {
+    width: 105px;
+    height: 105px;
+
+    margin-bottom: 13px;
+}
+
+.panda-message h1 {
+    font-size: 25px;
+    line-height: 1.15;
+}
+
+.panda-message p {
+    max-width: 310px;
+
+    margin-left: auto;
+    margin-right: auto;
+
+    color: var(--muted-gray);
+
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+
+/* =========================
+   HOME SECTIONS
+========================= */
+
+.section {
+    margin-top: 27px;
+}
+
+.section-header {
+    margin-bottom: 12px;
+}
+
+.section-header h2 {
+    color: var(--off-white);
+
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.see-all {
+    color: var(--mint);
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+
+/* =========================
+   ROUTINE CARD
+========================= */
+
+.routine-card {
+    display: block;
+
+    width: 100%;
+
+    padding: 16px;
+
+    margin-bottom: 11px;
+
+    background: var(--midnight-blue);
+
+    border: 1px solid var(--border);
+
+    border-radius: 18px;
+}
+
+
+/* belangrijk:
+   .routine-open mag NIET op de hele kaart staan */
+
+.routine-card.routine-open {
+    display: block;
+
+    background: var(--midnight-blue);
+
+    color: var(--off-white);
+
+    font-size: inherit;
+
+    gap: 0;
+}
+
+
+/* =========================
+   ROUTINE TASKS
+========================= */
+
+.routine-tasks {
+    margin-top: 17px;
+
+    padding-top: 4px;
+
+    border-top: 1px solid rgba(137, 150, 168, 0.10);
+}
+
+.routine-task {
+    min-height: 38px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    color: var(--off-white);
+
+    font-size: 11px;
+}
+
+.task-checkbox {
+    width: 20px;
+    height: 20px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    background: transparent;
+
+    border: 1px solid #46546A;
+
+    border-radius: 6px;
+
+    color: transparent;
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.task-checkbox.checked {
+    background: var(--mint);
+
+    border-color: var(--mint);
+
+    color: var(--deep-navy);
+}
+
+.routine-task.completed span {
+    color: var(--muted-gray);
+
+    text-decoration: line-through;
+}
+
+
+/* =========================
+   WORKOUT TASK
+========================= */
+
+.workout-task {
+    margin: 0;
+}
+
+.workout-task summary {
+    list-style: none;
+
+    cursor: pointer;
+}
+
+.workout-task summary::-webkit-details-marker {
+    display: none;
+}
+
+.workout-task summary .routine-task {
+    position: relative;
+}
+
+.task-arrow {
+    margin-left: auto;
+
+    color: var(--muted-gray);
+
+    font-size: 20px;
+
+    transition: transform 0.2s ease;
+}
+
+.workout-task[open] .task-arrow {
+    transform: rotate(90deg);
+}
+
+
+/* =========================
+   EXERCISES
+========================= */
+
+.exercise-list {
+    margin: 2px 0 8px 30px;
+
+    padding-left: 12px;
+
+    border-left: 1px solid rgba(53, 224, 192, 0.22);
+}
+
+.exercise-item {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    min-height: 30px;
+}
+
+.exercise-item span {
+    color: var(--mint);
+
+    font-size: 8px;
+    font-weight: 800;
+}
+
+.exercise-item p {
+    color: var(--muted-gray);
+
+    font-size: 10px;
+}
+
+
+/* =========================
+   ROUTINE FOOTER
+========================= */
+
+.routine-bottom {
+    margin-top: 14px;
+
+    padding-top: 12px;
+
+    border-top: 1px solid rgba(137, 150, 168, 0.08);
+}
+
+.status {
+    color: var(--off-white);
+}
+
+.status.in-progress {
+    color: var(--mint);
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+
+    background: var(--mint);
+
+    border-radius: 50%;
+
+    box-shadow: 0 0 8px rgba(53, 224, 192, 0.45);
+}
+
+.open-routine {
+    display: flex;
+    align-items: center;
+
+    gap: 4px;
+
+    padding: 4px 0;
+
+    background: none;
+
+    color: var(--mint);
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.open-routine span {
+    font-size: 18px;
+    line-height: 10px;
+}
+
+
+/* =========================
+   HOME PROGRESS
+========================= */
+
+.progress-card {
+    padding: 18px;
+
+    background: var(--midnight-blue);
+
+    border: 1px solid var(--border);
+
+    border-radius: 18px;
+}
+
+.progress-main {
+    display: flex;
+    align-items: center;
+
+    gap: 15px;
+}
+
+.progress-percentage {
+    color: var(--mint);
+
+    font-size: 29px;
+    font-weight: 800;
+}
+
+.progress-main strong {
+    color: var(--off-white);
+
+    font-size: 12px;
+}
+
+.progress-main p {
+    margin-top: 5px;
+
+    color: var(--muted-gray);
+
+    font-size: 10px;
+}
+
+
+/* =========================
+   QUICK ACTIONS
+========================= */
+
+.quick-actions {
+    display: grid;
+
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 9px;
+}
+
+.quick-action {
+    min-height: 82px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 12px 5px;
+
+    background: var(--midnight-blue);
+
+    border: 1px solid var(--border);
+
+    border-radius: 16px;
+
+    color: var(--off-white);
+
+    font-size: 9px;
+}
+
+.quick-icon {
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(53, 224, 192, 0.09);
+
+    border-radius: 10px;
+
+    color: var(--mint);
+}
+
+.quick-icon > span {
+    font-size: 22px;
+}
+
+
+/* =========================
+   PANDA MOTIVATION
+========================= */
+
+.panda-card {
+    margin-top: 27px;
+    margin-bottom: 5px;
+
+    padding: 16px;
+
+    background: linear-gradient(
+        135deg,
+        #111C32,
+        #14233A
+    );
+
+    border: 1px solid rgba(53, 224, 192, 0.15);
+
+    border-radius: 20px;
+}
+
+
+/* =========================
+   MOBILE SPACING
+========================= */
+
+@media (max-width: 699px) {
+
+    .app {
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-bottom: 105px;
+    }
+
+    .home-top-bar {
+        height: 72px;
+    }
+
+    .panda-section {
+        padding-top: 12px;
+        padding-bottom: 15px;
+    }
+
+    .panda {
+        transform: scale(0.92);
+        margin-bottom: 7px;
+    }
+
+    .panda-message h1 {
+        font-size: 24px;
+    }
+
+    .section {
+        margin-top: 24px;
+    }
+
+}
+
+
+/* =========================
+   DESKTOP
+========================= */
+
+@media (min-width: 700px) {
+
+    .home-top-bar {
+        height: 82px;
+    }
+
+    .panda-section {
+        padding-top: 25px;
+        padding-bottom: 25px;
+    }
+
+}
+/* =========================================================
+   EMPTY STATES
+========================================================= */
+
+.empty-state {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 32px 22px;
+    margin-top: 12px;
+
+    background: var(--card-blue);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.empty-state-icon {
+    width: 52px;
+    height: 52px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 14px;
+
+    border-radius: 16px;
+
+    background: var(--soft-blue);
+    color: var(--soft-mint);
+
+    font-size: 26px;
+}
+
+.empty-state-content h3 {
+    margin: 0 0 7px;
+    color: var(--off-white);
+    font-size: 18px;
+}
+
+.empty-state-content p {
+    margin: 0;
+    max-width: 330px;
+
+    color: var(--muted-gray);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.empty-state-button {
+    margin-top: 20px;
+
+    border: none;
+    border-radius: 12px;
+
+    padding: 11px 18px;
+
+    background: var(--mint);
+    color: var(--deep-navy);
+
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   APP MODALS
+========================================================= */
+
+.app-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(5, 10, 18, 0.72);
+    backdrop-filter: blur(8px);
+}
+
+.app-modal {
+    width: min(100%, 460px);
+    max-height: 90vh;
+
+    overflow-y: auto;
+
+    background: var(--midnight-blue);
+
+    border: 1px solid var(--border);
+    border-radius: 22px;
+
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.app-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 20px 20px 14px;
+}
+
+.app-modal-header h2 {
+    margin: 0;
+
+    color: var(--off-white);
+    font-size: 20px;
+}
+
+.app-modal-close {
+    width: 36px;
+    height: 36px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: var(--soft-blue);
+    color: var(--off-white);
+
+    font-size: 24px;
+    line-height: 1;
+
+    cursor: pointer;
+}
+
+.app-modal-body {
+    padding: 6px 20px 20px;
+}
+
+
+/* =========================================================
+   FORMS
+========================================================= */
+
+.app-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.form-label {
+    color: var(--off-white);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 12px 13px;
+
+    border: 1px solid var(--border);
+    border-radius: 11px;
+
+    outline: none;
+
+    background: var(--card-blue);
+    color: var(--off-white);
+
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: rgba(53, 224, 192, 0.45);
+}
+
+.form-hint {
+    margin: -7px 0 0;
+
+    color: var(--muted-gray);
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   MODAL TASKS
+========================================================= */
+
+.modal-task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.modal-task-input {
+    display: flex;
+    gap: 8px;
+}
+
+.modal-task-input input {
+    flex: 1;
+
+    box-sizing: border-box;
+
+    padding: 11px 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    background: var(--card-blue);
+    color: var(--off-white);
+
+    outline: none;
+}
+
+.remove-task-button {
+    width: 40px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: var(--soft-blue);
+    color: var(--muted-gray);
+
+    font-size: 20px;
+
+    cursor: pointer;
+}
+
+.secondary-form-button {
+    align-self: flex-start;
+
+    border: none;
+    background: transparent;
+
+    color: var(--soft-mint);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+
+    margin-top: 4px;
+}
+
+.modal-cancel,
+.modal-submit {
+    padding: 11px 17px;
+
+    border-radius: 11px;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.modal-cancel {
+    border: 1px solid var(--border);
+
+    background: var(--soft-blue);
+    color: var(--off-white);
+}
+
+.modal-submit {
+    border: none;
+
+    background: var(--mint);
+    color: var(--deep-navy);
+}
+
+
+/* =========================================================
+   ROUTINE DETAIL
+========================================================= */
+
+.routine-detail-intro {
+    margin: 0 0 15px;
+
+    color: var(--muted-gray);
+    font-size: 14px;
+}
+
+.modal-detail-task {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    padding: 12px 0;
+
+    border-bottom: 1px solid var(--border);
+
+    color: var(--off-white);
+    font-size: 14px;
+}

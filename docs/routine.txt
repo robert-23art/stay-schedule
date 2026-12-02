@@ -1,0 +1,615 @@
+STAY SCHEDULED — ROUTINES PAGE SPECIFICATION
+
+1. DOEL VAN DE ROUTINES-PAGINA
+
+De Routines-pagina is de centrale plek waar gebruikers al hun routines kunnen bekijken, activeren, uitschakelen, aanpassen en nieuwe routines kunnen maken.
+
+Een routine bestaat uit meerdere taken/activiteiten die op een bepaald moment of volgens een bepaald schema uitgevoerd moeten worden.
+
+Voorbeelden:
+- Morning Routine
+- Gym Routine
+- School Routine
+- Homework Routine
+- Cleaning Routine
+- Bedtime Routine
+
+De pagina moet overzichtelijk blijven, ook wanneer een gebruiker veel routines heeft.
+
+--------------------------------------------------
+
+2. VISUELE STIJL
+
+De Routines-pagina gebruikt dezelfde algemene stijl als de Home-pagina.
+
+Stijl:
+- Modern
+- Premium
+- Rustig
+- Vriendelijk
+- Niet kinderachtig
+- Niet overdreven kleurrijk
+- Veel ruimte tussen elementen
+- Ronde kaarten en knoppen
+- Subtiele animaties
+- Duidelijke hiërarchie
+
+Kleuren:
+
+Deep Navy:
+#0B1220
+
+Midnight Blue:
+#111C32
+
+Mint:
+#35E0C0
+
+Soft Mint:
+#8AF5DF
+
+Off White:
+#F4F7F6
+
+Muted Gray:
+#8996A8
+
+Mint wordt vooral gebruikt voor belangrijke acties, actieve onderdelen en voortgang.
+
+--------------------------------------------------
+
+3. PAGINA-INDELING
+
+Bovenaan:
+
+Titel:
+"Routines"
+
+Daaronder een korte uitleg:
+
+"Build routines that keep your day on track."
+
+Rechts/bovenaan kan een knop staan:
+
+"+ New Routine"
+
+De pagina bestaat vervolgens uit twee hoofdsecties:
+
+A. CURRENTLY ACTIVE
+
+B. ALL ROUTINES
+
+--------------------------------------------------
+
+4. CURRENTLY ACTIVE
+
+Deze sectie toont routines die momenteel actief zijn.
+
+Een actieve routine is een routine die volgens het ingestelde schema gebruikt wordt.
+
+Voorbeeld:
+
+CURRENTLY ACTIVE
+
+Morning Routine
+Weekdays · 07:00
+?????????? 80%
+
+Gym Routine
+Mon · Wed · Fri · 17:30
+?????????? 60%
+
+Homework
+Mon · Tue · Wed · Thu · Fri
+?????????? 100%
+
+Als een routine tijdelijk wordt uitgeschakeld, verdwijnt deze uit "Currently Active".
+
+--------------------------------------------------
+
+5. ALL ROUTINES
+
+Hier worden alle routines van de gebruiker weergegeven.
+
+Ook uitgeschakelde routines blijven hier zichtbaar.
+
+Voorbeeld:
+
+ALL ROUTINES
+
+Morning Routine
+Morning · Weekdays
+ON
+
+Gym Routine
+Fitness · 3 days/week
+ON
+
+Homework
+School · Weekdays
+OFF
+
+Clean Room
+Household · Sunday
+ON
+
+Elke routine krijgt een eigen kaart.
+
+--------------------------------------------------
+
+6. ROUTINE CARD
+
+Iedere routine-card bevat:
+
+- Custom icon
+- Routine name
+- Category
+- Schedule
+- Start time
+- Progress van vandaag
+- ON/OFF toggle
+
+Voorbeeld:
+
+[ICON]
+
+Morning Routine
+Morning
+Weekdays · 07:00
+
+??????????
+4 / 5 tasks
+
+[ ON ]
+
+De kaart moet in één oogopslag duidelijk maken:
+- Wat is de routine?
+- Wanneer gebeurt hij?
+- Hoe ver ben ik?
+- Staat hij aan?
+
+--------------------------------------------------
+
+7. ON/OFF TOGGLE
+
+Iedere routine heeft een ON/OFF-schakelaar.
+
+ON:
+De routine is actief en wordt meegenomen in de planning.
+
+OFF:
+De routine is tijdelijk uitgeschakeld.
+
+OFF betekent NIET dat de routine verwijderd wordt.
+
+Dit is belangrijk omdat gebruikers bijvoorbeeld tijdelijk geen schoolroutine nodig kunnen hebben tijdens een vakantie.
+
+De gebruiker kan de routine later weer aanzetten.
+
+--------------------------------------------------
+
+8. ROUTINE OPENEN
+
+Wanneer de gebruiker op een routine-card klikt, opent de detailpagina van die routine.
+
+Hier kan de gebruiker de routine bekijken en aanpassen.
+
+De detailpagina bevat:
+
+- Routine name
+- Category
+- Icon
+- Tasks
+- Schedule
+- Start time
+- Notifications
+- Active/Inactive
+- Delete routine
+
+--------------------------------------------------
+
+9. EEN NIEUWE ROUTINE MAKEN
+
+Onderaan of bovenaan staat:
+
+"+ New Routine"
+
+Wanneer de gebruiker daarop klikt, begint het maken van een nieuwe routine.
+
+STAP 1 — NAME
+
+Voorbeeld:
+
+"What should we call your routine?"
+
+[ Morning Routine ]
+
+STAP 2 — CATEGORY
+
+De gebruiker kiest een categorie.
+
+Voorbeelden:
+
+Fitness
+School
+Morning
+Evening
+Household
+Self Care
+Work
+Other
+
+Categorieën kunnen later uitgebreid worden.
+
+STAP 3 — TASKS
+
+De gebruiker voegt activiteiten/taken toe.
+
+Voorbeeld:
+
+Morning Routine
+
+? Wake up
+? Brush teeth
+? Get dressed
+? Eat breakfast
+? Pack school bag
+
+De gebruiker kan taken toevoegen, verwijderen en opnieuw ordenen.
+
+STAP 4 — SCHEDULE
+
+De gebruiker kiest wanneer de routine uitgevoerd moet worden.
+
+Opties:
+
+Every day
+Weekdays
+Weekends
+Specific days
+
+Voorbeeld:
+
+Monday
+Tuesday
+Wednesday
+Thursday
+Friday
+
+STAP 5 — START TIME
+
+De gebruiker kan een starttijd instellen.
+
+Voorbeeld:
+
+07:00
+
+STAP 6 — NOTIFICATIONS
+
+De gebruiker kan herinneringen instellen.
+
+Voorbeeld:
+
+"Remind me when my routine starts."
+
+Later kunnen meerdere herinneringen mogelijk zijn.
+
+STAP 7 — ICON & APPEARANCE
+
+De gebruiker kan een custom icon kiezen.
+
+De iconen moeten allemaal dezelfde Stay Scheduled-iconstijl hebben.
+
+De gebruiker kan eventueel een accentkleur kiezen binnen de beschikbare opties.
+
+STAP 8 — ACTIVE
+
+Aan het einde kan de gebruiker bepalen of de routine direct actief moet zijn.
+
+[ ON ]
+
+Daarna:
+
+"Create Routine"
+
+--------------------------------------------------
+
+10. ROUTINE UITVOEREN
+
+Wanneer een gebruiker een actieve routine start, wordt de routine geopend.
+
+De gebruiker ziet:
+
+Routine name
+
+Current task
+
+Task list
+
+Progress
+
+Timer indien nodig
+
+Voorbeeld:
+
+Morning Routine
+
+Get dressed
+
+2 / 5 tasks
+
+??????????
+
+[ Complete ]
+
+Daarna gaat de gebruiker automatisch of handmatig naar de volgende taak.
+
+--------------------------------------------------
+
+11. TASKS AFVINKEN
+
+Iedere taak kan worden afgevinkt.
+
+Voorbeeld:
+
+? Wake up
+? Brush teeth
+? Get dressed
+? Eat breakfast
+? Pack school bag
+
+De voortgang wordt automatisch aangepast.
+
+Wanneer alle taken klaar zijn:
+
+"Routine completed!"
+
+De gebruiker krijgt voortgang voor die dag.
+
+De completion kan meetellen voor:
+- Daily progress
+- Streak
+- Achievements
+- Statistics
+- Goals wanneer relevant
+
+--------------------------------------------------
+
+12. ROUTINE PROGRESS
+
+Iedere routine houdt voortgang bij.
+
+Voorbeelden:
+
+Today's progress:
+4 / 5 tasks
+
+Weekly completion:
+86%
+
+Current streak:
+6 days
+
+Best streak:
+14 days
+
+Deze gegevens kunnen ook worden gebruikt op de Progress-pagina.
+
+--------------------------------------------------
+
+13. PANDA
+
+De panda speelt ook op de Routines-pagina een rol.
+
+De panda kan kleine berichten geven wanneer dat nuttig is.
+
+Voorbeelden:
+
+"Ready to start?"
+
+"Nice! One more task!"
+
+"You're doing great!"
+
+"Almost there!"
+
+"Routine completed!"
+
+Wanneer een gebruiker een routine meerdere dagen achter elkaar voltooit:
+
+"You're on fire!"
+
+De panda mag de gebruiker nooit gemeen of negatief behandelen wanneer een routine wordt gemist.
+
+--------------------------------------------------
+
+14. ANIMATIES
+
+Animaties moeten subtiel en premium zijn.
+
+Voorbeelden:
+
+- Toggle beweegt soepel tussen ON en OFF
+- Task checkbox krijgt een korte animatie
+- Progress bar vult vloeiend
+- Voltooide taak krijgt een subtiele overgang
+- Bij complete routine kan de panda kort reageren
+- Nieuwe routine-card verschijnt vloeiend
+
+Geen overdreven animaties.
+
+--------------------------------------------------
+
+15. EMPTY STATE
+
+Wanneer de gebruiker nog geen routines heeft:
+
+Panda staat centraal.
+
+Tekst:
+
+"Let's build your first routine!"
+
+Daaronder:
+
+"Create a routine to start organizing your day."
+
+Knop:
+
+"+ Create Routine"
+
+Dit moet vriendelijk voelen en niet alsof er iets fout is.
+
+--------------------------------------------------
+
+16. UITGESCHAKELDE ROUTINES
+
+Een OFF-routine blijft opgeslagen.
+
+De kaart kan visueel iets minder prominent zijn.
+
+Bijvoorbeeld:
+
+Clean Room
+Household · Sunday
+
+OFF
+
+Disabled routines:
+- verschijnen niet bij actieve routines
+- worden niet meegenomen in de dagelijkse planning
+- verwijderen geen oude voortgang
+- kunnen op ieder moment weer worden aangezet
+
+--------------------------------------------------
+
+17. DELETE ROUTINE
+
+Een routine kan verwijderd worden via de instellingen van de routine.
+
+Omdat verwijderen definitief kan zijn, moet er een bevestiging komen.
+
+Voorbeeld:
+
+"Delete this routine?"
+
+"This will permanently remove the routine."
+
+[ Cancel ] [ Delete ]
+
+--------------------------------------------------
+
+18. FREE VS PLUS
+
+FREE:
+
+- Routines maken
+- Routines aanpassen
+- Routines aan/uit zetten
+- Tasks toevoegen
+- Schedules instellen
+- Basis reminders
+- Basis progress
+- Basis routine statistics
+
+PLUS:
+
+- Meer/ongelimiteerde routines indien Free een limiet krijgt
+- Geavanceerde reminders
+- Geavanceerde routine statistics
+- Extra customization
+- Extra iconen
+- Extra thema's
+- Geavanceerde planning
+- Extra panda-reacties
+- Meer automatisering
+
+De Free-versie moet op zichzelf goed bruikbaar zijn.
+
+Er komen geen irritante advertenties of constante Plus-pop-ups.
+
+--------------------------------------------------
+
+19. CONNECTION MET ANDERE PAGINA'S
+
+Routines is verbonden met de rest van Stay Scheduled.
+
+ROUTINES
+?
+DAILY ACTIVITY
+?
+PROGRESS
+?
+ACHIEVEMENTS
+
+Routines kunnen ook bijdragen aan:
+
+Goals
+Streaks
+Focus
+Statistics
+Activity History
+
+Voorbeeld:
+
+User creates:
+"Running Routine"
+
+Running activity
+?
+Distance recorded
+?
+Goal: "Run 100 km this month"
+?
+Goal progress increases
+
+--------------------------------------------------
+
+20. BOTTOM NAVIGATION
+
+De vaste navigatie blijft:
+
+Home
+Routines
+Progress
+Focus
+Goals
+
+De Routines-knop is actief wanneer de gebruiker op deze pagina zit.
+
+De iconen zijn custom Stay Scheduled-iconen.
+
+Geen standaard emoji-iconen.
+
+--------------------------------------------------
+
+21. RESPONSIVE DESIGN
+
+De pagina moet goed werken op:
+
+- Desktop
+- Laptop
+- Tablet
+- Mobile
+
+Op grotere schermen kunnen routine-cards eventueel in meerdere kolommen staan.
+
+Op mobile worden ze onder elkaar weergegeven.
+
+De belangrijkste informatie moet altijd goed leesbaar blijven.
+
+--------------------------------------------------
+
+22. HOOFDREGEL
+
+De Routines-pagina moet ervoor zorgen dat een gebruiker in enkele seconden begrijpt:
+
+1. Welke routines actief zijn.
+2. Welke routines bestaan.
+3. Welke routine vandaag uitgevoerd moet worden.
+4. Hoe ver de gebruiker is.
+5. Hoe een nieuwe routine gemaakt kan worden.
+
+De pagina moet georganiseerd voelen zonder ingewikkeld te worden.
+
+STAY SCHEDULED = BUILD ROUTINES ? STAY CONSISTENT ? STAY SCHEDULED

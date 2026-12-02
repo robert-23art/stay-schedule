@@ -1,0 +1,846 @@
+STAY SCHEDULED — DESIGN SYSTEM
+
+1. DESIGN GOAL
+
+Stay Scheduled moet voelen als:
+
+- Modern
+- Premium
+- Clean
+- Friendly
+- Motivating
+- Professional
+- Easy to use
+
+De app mag niet voelen als een standaard schoolplanner.
+
+De panda zorgt voor persoonlijkheid en herkenbaarheid.
+
+--------------------------------------------------
+
+2. CORE VISUAL STYLE
+
+De belangrijkste stijl:
+
+MIDNIGHT MINT
+
+De interface gebruikt voornamelijk donkere blauwtinten.
+
+Mint wordt gebruikt als accentkleur voor belangrijke acties,
+progress bars, highlights en interactieve elementen.
+
+Niet overal mint gebruiken.
+
+Mint moet speciaal blijven.
+
+--------------------------------------------------
+
+3. COLOR PALETTE
+
+PRIMARY BACKGROUND
+
+Deep Navy
+#0B1220
+
+Gebruik voor:
+- Main background
+- Darkest surfaces
+- Focus Mode
+
+--------------------------------------------------
+
+SECONDARY BACKGROUND
+
+Midnight Blue
+#111C32
+
+Gebruik voor:
+- Cards
+- Panels
+- Navigation
+- Secondary surfaces
+
+--------------------------------------------------
+
+PRIMARY ACCENT
+
+Mint
+#35E0C0
+
+Gebruik voor:
+- Buttons
+- Progress
+- Active states
+- Important icons
+- Highlights
+- Success states
+
+--------------------------------------------------
+
+SECONDARY ACCENT
+
+Soft Mint
+#8AF5DF
+
+Gebruik voor:
+- Subtle highlights
+- Secondary progress
+- Panda details
+- Hover states
+
+--------------------------------------------------
+
+PRIMARY TEXT
+
+Off White
+#F4F7F6
+
+Gebruik voor:
+- Headings
+- Important text
+- Main information
+
+--------------------------------------------------
+
+SECONDARY TEXT
+
+Muted Gray
+#8996A8
+
+Gebruik voor:
+- Descriptions
+- Secondary information
+- Disabled elements
+- Metadata
+
+--------------------------------------------------
+
+4. TYPOGRAPHY
+
+Primary font:
+
+PLUS JAKARTA SANS
+
+Headings:
+Bold
+
+Buttons:
+Semi-Bold
+
+Body:
+Regular
+
+Small information:
+Medium
+
+--------------------------------------------------
+
+5. HEADINGS
+
+Headings moeten duidelijk zijn.
+
+Voorbeeld:
+
+Good morning!
+
+Today's Schedule
+
+My Routines
+
+Your Progress
+
+Goals
+
+Focus
+
+Geen overdreven grote headings.
+
+--------------------------------------------------
+
+6. BUTTONS
+
+Buttons hebben:
+
+- Rounded corners
+- Clear text
+- Comfortable padding
+- Strong contrast
+- Subtle interaction animation
+
+Primary button:
+
+Mint background
+Dark text
+
+Secondary button:
+
+Midnight Blue background
+Off-white text
+
+Outline button:
+
+Transparent background
+Mint border
+
+--------------------------------------------------
+
+7. BUTTON SHAPE
+
+Buttons mogen duidelijk afgerond zijn.
+
+Gebruik geen extreem ronde "pill" buttons voor alles.
+
+Pill-shaped buttons mogen worden gebruikt voor:
+
+- Filters
+- Small controls
+- Statuses
+- Tags
+
+Normale acties gebruiken een afgeronde rechthoek.
+
+--------------------------------------------------
+
+8. CARDS
+
+Cards zijn een belangrijk onderdeel van Stay Scheduled.
+
+Cards gebruiken:
+
+- Midnight Blue
+- Rounded corners
+- Subtle shadow
+- Comfortable spacing
+- Clear hierarchy
+
+Cards mogen niet te veel informatie bevatten.
+
+Elke card moet één duidelijk doel hebben.
+
+--------------------------------------------------
+
+9. CORNERS
+
+De interface gebruikt zachte afgeronde hoeken.
+
+Voorbeeld:
+
+Large cards:
+16–20px
+
+Buttons:
+10–14px
+
+Small elements:
+8–12px
+
+De exacte waarden kunnen later worden aangepast tijdens development.
+
+--------------------------------------------------
+
+10. SHADOWS
+
+Shadows moeten subtiel zijn.
+
+Geen zware zwarte schaduwen.
+
+Gebruik vooral:
+
+- Soft depth
+- Slight elevation
+- Subtle separation
+
+De app moet modern blijven zonder overal "floating" elementen.
+
+--------------------------------------------------
+
+11. ICON SYSTEM
+
+Stay Scheduled gebruikt GEEN standaard emoji's als interface-iconen.
+
+Er wordt een eigen iconenset gebruikt.
+
+Alle iconen moeten dezelfde visuele taal hebben.
+
+Kenmerken:
+
+- Rounded geometry
+- Thick lines
+- Clean shapes
+- Few details
+- Dark navy
+- Mint accents
+- Sharp and recognizable
+- Modern
+- Premium
+
+--------------------------------------------------
+
+12. MAIN NAVIGATION ICONS
+
+HOME
+
+Een moderne woningvorm waarbij een checkmark subtiel
+in het ontwerp verwerkt kan zijn.
+
+ROUTINES
+
+Twee duidelijke ronde pijlen die een herhalende cyclus vormen.
+
+PROGRESS
+
+Drie oplopende stappen die eindigen in een duidelijke
+progress-arrow.
+
+FOCUS
+
+Een ronde timer met duidelijke wijzer.
+
+GOALS
+
+Een target met een checkmark in het midden.
+
+--------------------------------------------------
+
+13. ICON CONSISTENCY
+
+Alle iconen moeten eruitzien alsof ze uit dezelfde iconenfamilie komen.
+
+Niet:
+
+- Eén icoon met dikke lijnen
+- Eén icoon met dunne lijnen
+- Eén icoon als 3D-object
+- Eén icoon als emoji
+
+Alles moet visueel bij elkaar passen.
+
+--------------------------------------------------
+
+14. PANDA STYLE
+
+De panda is het herkenbare karakter van Stay Scheduled.
+
+De panda moet:
+
+- Cute zijn
+- Modern zijn
+- Expressief zijn
+- Niet kinderachtig zijn
+- Premium blijven
+- Herkenbaar blijven
+
+Dezelfde basispanda moet worden gebruikt in verschillende emoties
+en poses.
+
+--------------------------------------------------
+
+15. PANDA COLORS
+
+Panda:
+
+- Black
+- White
+
+Kleding:
+
+- Dark Navy
+- Midnight Blue
+
+Accent:
+
+- Stay Scheduled Mint
+
+De panda mag later verschillende outfits krijgen.
+
+--------------------------------------------------
+
+16. PANDA EXPRESSIONS
+
+Mogelijke emoties:
+
+- Happy
+- Excited
+- Proud
+- Motivated
+- Thinking
+- Surprised
+- Tired
+- Sleepy
+- Determined
+- Celebrating
+- Slightly sad
+
+De panda mag nooit gemeen of extreem teleurgesteld reageren
+wanneer een gebruiker een taak mist.
+
+--------------------------------------------------
+
+17. PANDA ANIMATIONS
+
+Mogelijke animaties:
+
+- Small wave
+- Blink
+- Bounce
+- Jump
+- Clap
+- Celebrate
+- Think
+- Sleep
+- Point
+- Thumbs up
+
+Animaties moeten subtiel blijven.
+
+Geen constante beweging.
+
+--------------------------------------------------
+
+18. PROGRESS BARS
+
+Progress bars moeten:
+
+- Rounded zijn
+- Clean zijn
+- Easy to understand zijn
+
+Voorbeeld:
+
+?????????? 80%
+
+Maar in de echte UI wordt een moderne grafische progress bar gebruikt.
+
+Mint = completed progress.
+
+Muted colors = remaining progress.
+
+--------------------------------------------------
+
+19. STATUS SYSTEM
+
+Possible statuses:
+
+ACTIVE
+Completed / active state
+
+UPCOMING
+Nog niet gestart
+
+COMPLETED
+Afgerond
+
+PAUSED
+Tijdelijk gepauzeerd
+
+DISABLED
+Routine staat uit
+
+OVERDUE
+Niet op tijd afgerond
+
+Statuses krijgen kleine badges/chips.
+
+--------------------------------------------------
+
+20. SUCCESS STATES
+
+Wanneer iets succesvol is afgerond:
+
+- Subtle mint highlight
+- Small animation
+- Panda reaction
+- Optional sound
+
+Bijvoorbeeld:
+
+"Routine completed!"
+
+Panda:
+
+"Nice work! ??"
+
+In de interface zelf worden geen standaard emoji-icons gebruikt.
+
+--------------------------------------------------
+
+21. ERROR STATES
+
+Errors moeten rustig en duidelijk zijn.
+
+Geen agressieve rode schermen.
+
+Voorbeeld:
+
+"Something went wrong."
+
+"Please try again."
+
+Errors krijgen een duidelijke uitleg en actie.
+
+--------------------------------------------------
+
+22. EMPTY STATES
+
+Wanneer er nog niets is gemaakt:
+
+Gebruik:
+
+- Panda
+- Korte uitleg
+- Eén duidelijke actie
+
+Voorbeeld:
+
+"No routines yet."
+
+"Let's create your first routine."
+
+[ + New Routine ]
+
+--------------------------------------------------
+
+23. LOADING STATES
+
+Gebruik geen lege witte/donkere schermen.
+
+Gebruik subtiele loading animations.
+
+Bijvoorbeeld:
+
+- Skeleton cards
+- Small spinner
+- Panda loading animation
+
+--------------------------------------------------
+
+24. FOCUS MODE
+
+Focus Mode moet visueel anders zijn dan de rest van de app.
+
+Doel:
+
+MINIMUM DISTRACTION
+
+Tijdens Focus:
+
+- Very little UI
+- Large timer
+- Current task
+- Minimal panda
+- Pause button
+- Stop button
+
+Geen onnodige informatie.
+
+--------------------------------------------------
+
+25. FOCUS COLORS
+
+Focus Mode gebruikt voornamelijk:
+
+Deep Navy
+#0B1220
+
+Mint wordt alleen gebruikt voor:
+
+- Timer progress
+- Important buttons
+- Completion
+
+--------------------------------------------------
+
+26. HOME DESIGN
+
+Home is het belangrijkste dashboard.
+
+Structuur:
+
+TOP
+
+Profile
+Panda
+Streak
+
+MIDDLE
+
+Today's Schedule
+
+Routine cards
+
+LOWER
+
+Daily Progress
+Goals
+Quick Actions
+Achievements
+Panda motivation
+
+Home moet overzichtelijk blijven.
+
+--------------------------------------------------
+
+27. NAVIGATION
+
+Mobile:
+
+Bottom navigation
+
+Desktop:
+
+Possibly sidebar navigation
+
+Main sections:
+
+Home
+Routines
+Progress
+Focus
+Goals
+
+Profile/Settings staat apart.
+
+--------------------------------------------------
+
+28. RESPONSIVE DESIGN
+
+Stay Scheduled moet goed werken op:
+
+- Phone
+- Tablet
+- Laptop
+- Desktop
+
+De layout mag veranderen per schermgrootte.
+
+Mobile:
+
+Bottom navigation
+
+Desktop:
+
+Sidebar mogelijk
+
+--------------------------------------------------
+
+29. SPACING
+
+Gebruik veel ruimte tussen elementen.
+
+De interface mag niet volgepropt voelen.
+
+Belangrijke informatie krijgt meer ruimte.
+
+Related information wordt gegroepeerd.
+
+--------------------------------------------------
+
+30. ANIMATIONS
+
+Animaties moeten:
+
+- Smooth
+- Short
+- Subtle
+- Useful
+
+zijn.
+
+Voorbeelden:
+
+Button hover:
+kleine verandering
+
+Card interaction:
+lichte beweging
+
+Task completion:
+check animation
+
+Goal completion:
+small celebration
+
+Panda:
+reaction animation
+
+Geen overdreven animaties.
+
+--------------------------------------------------
+
+31. HOVER STATES
+
+Op desktop krijgen interactieve elementen duidelijke hover states.
+
+Bijvoorbeeld:
+
+- Slight brightness change
+- Small movement
+- Mint highlight
+
+Op mobile worden hover states vervangen door touch feedback.
+
+--------------------------------------------------
+
+32. DARK MODE
+
+Dark Mode is de belangrijkste visuele ervaring.
+
+Basis:
+
+Deep Navy background
+Midnight Blue cards
+Off White text
+Mint accents
+
+--------------------------------------------------
+
+33. LIGHT MODE
+
+Light Mode moet dezelfde identiteit behouden.
+
+Niet veranderen naar een standaard witte productivity app.
+
+Dezelfde:
+
+- Mint accent
+- Icon style
+- Typography
+- Panda
+- Rounded cards
+
+blijven behouden.
+
+--------------------------------------------------
+
+34. PLUS CUSTOMIZATION
+
+Plus-gebruikers kunnen later meer aanpassen.
+
+Mogelijkheden:
+
+- Themes
+- Accent colors
+- Backgrounds
+- Icon styles
+- Home layouts
+- Panda outfits
+- Panda accessories
+- Animations
+
+De standaard Stay Scheduled identity blijft beschikbaar.
+
+--------------------------------------------------
+
+35. DESIGN RULE — LESS IS MORE
+
+Niet ieder onderdeel hoeft een kleur, icon, animation of shadow te hebben.
+
+Als alles opvallend is,
+is niets meer opvallend.
+
+Prioriteit:
+
+1. Clarity
+2. Usability
+3. Consistency
+4. Personality
+5. Decoration
+
+--------------------------------------------------
+
+36. DESIGN RULE — PANDA IS THE PERSONALITY
+
+De interface zelf blijft clean.
+
+De panda zorgt voor:
+
+- Emotion
+- Humor
+- Motivation
+- Personality
+- Brand recognition
+
+Daardoor hoeft de UI niet vol decoraties te staan.
+
+--------------------------------------------------
+
+37. DESIGN RULE — PREMIUM
+
+Stay Scheduled moet eruitzien alsof het een echte,
+professionele app is.
+
+Vermijd:
+
+- Cheap gradients
+- Excessive neon
+- Random colors
+- Emoji interfaces
+- Clutter
+- Huge text everywhere
+- Excessive animations
+- Childish UI
+
+--------------------------------------------------
+
+38. DESIGN RULE — CONSISTENCY
+
+Een gebruiker moet onmiddellijk herkennen:
+
+"Dit is Stay Scheduled."
+
+Dezelfde:
+
+- Colors
+- Typography
+- Icons
+- Panda
+- Card style
+- Buttons
+- Animations
+- Spacing
+
+worden overal gebruikt.
+
+--------------------------------------------------
+
+39. BRAND IDENTITY
+
+Stay Scheduled bestaat visueel uit drie hoofdonderdelen:
+
+1. MIDNIGHT MINT
+De kleuren en interface.
+
+2. CUSTOM ICON SYSTEM
+De herkenbare iconen.
+
+3. PANDA
+Het karakter en gezicht van de app.
+
+Deze drie onderdelen vormen samen de identiteit
+van Stay Scheduled.
+
+--------------------------------------------------
+
+40. FINAL DESIGN PRINCIPLE
+
+Stay Scheduled should feel like:
+
+A premium productivity app
+with a personality.
+
+Not a childish panda app.
+
+Not a boring planner.
+
+Not a generic productivity dashboard.
+
+It should feel:
+
+SMART
+CLEAN
+MOTIVATING
+PERSONAL
+PREMIUM
+
+STAY SCHEDULED
+— Make time work for you.

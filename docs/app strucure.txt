@@ -1,0 +1,953 @@
+STAY SCHEDULED — APP STRUCTURE
+
+1. APP OVERVIEW
+
+Stay Scheduled is een productivity and routine app.
+
+Main navigation:
+
+HOME
+ROUTINES
+PROGRESS
+FOCUS
+GOALS
+
+Additional:
+
+PROFILE
+SETTINGS
+
+--------------------------------------------------
+
+2. MAIN APP STRUCTURE
+
+/
+
+??? Home
+?
+??? Routines
+?   ??? All Routines
+?   ??? Active Routines
+?   ??? Routine Details
+?   ??? Edit Routine
+?   ??? New Routine
+?
+??? Progress
+?   ??? Overview
+?   ??? Achievements
+?   ??? Streak
+?   ??? Statistics
+?   ??? Activity History
+?   ??? Personal Records
+?
+??? Focus
+?   ??? Focus Timer
+?   ??? Active Session
+?   ??? Session Complete
+?   ??? Focus History
+?
+??? Goals
+?   ??? All Goals
+?   ??? Active Goals
+?   ??? Goal Details
+?   ??? Edit Goal
+?   ??? New Goal
+?
+??? Profile
+?
+??? Settings
+    ??? Account
+    ??? Appearance
+    ??? Notifications
+    ??? Panda
+    ??? Privacy
+    ??? Plus
+    ??? Data
+    ??? Account Actions
+
+--------------------------------------------------
+
+3. HOME
+
+Home is the main dashboard.
+
+Main sections:
+
+- Header
+- Panda
+- Streak
+- Today's Schedule
+- Daily Progress
+- Goals Preview
+- Quick Actions
+- Achievements Preview
+- Panda Motivation
+
+Main actions:
+
+[New Routine]
+[New Goal]
+[Start Focus]
+
+--------------------------------------------------
+
+4. ROUTINES
+
+Routines contains everything related to recurring routines.
+
+Sections:
+
+CURRENTLY ACTIVE
+
+Shows routines that are currently ON.
+
+ALL ROUTINES
+
+Shows every routine created by the user.
+
+Each routine contains:
+
+- Name
+- Category
+- Icon
+- Schedule
+- Start time
+- Tasks
+- Progress
+- ON/OFF status
+
+Bottom action:
+
+[+ New Routine]
+
+--------------------------------------------------
+
+5. ROUTINE DETAILS
+
+Clicking a routine opens its details.
+
+Information:
+
+- Routine name
+- Category
+- Icon
+- Schedule
+- Start time
+- Notifications
+- Tasks
+- Progress
+- Active status
+
+Actions:
+
+[Start Routine]
+[Edit]
+[Turn Off]
+[Delete]
+
+--------------------------------------------------
+
+6. ROUTINE EXECUTION
+
+When a routine starts:
+
+Display:
+
+- Routine name
+- Current task
+- Task list
+- Current progress
+- Complete task button
+- Next task
+
+Example:
+
+Morning Routine
+
+1. Wake up ?
+2. Brush teeth ?
+3. Get dressed
+4. Eat breakfast
+5. Pack bag
+
+Progress:
+
+2 / 5
+
+The user can complete tasks individually.
+
+--------------------------------------------------
+
+7. PROGRESS
+
+Progress shows how the user is doing over time.
+
+Main sections:
+
+OVERVIEW
+
+- Overall completion
+- Current streak
+- Best streak
+- Weekly progress
+
+ACHIEVEMENTS
+
+- Earned badges
+- Locked badges
+
+STATISTICS
+
+- Weekly
+- Monthly
+- All-time
+
+CATEGORY PROGRESS
+
+- Fitness
+- School
+- Household
+- Personal
+- Other
+
+ACTIVITY HISTORY
+
+Shows completed activities.
+
+PERSONAL RECORDS
+
+Examples:
+
+- Longest streak
+- Most tasks completed in one day
+- Most routines completed in one week
+- Longest Focus session
+
+--------------------------------------------------
+
+8. FUTURE ACTIVITY TRACKING
+
+A future version can include:
+
+MY ROUTES
+
+Users can see activities such as:
+
+- Walking
+- Running
+- Cycling
+
+Possible information:
+
+- Distance
+- Time
+- Date
+- Average speed
+- Route map
+
+This data can connect to:
+
+- Goals
+- Progress
+- Achievements
+
+Example:
+
+Goal:
+Run 100 km this month.
+
+Running activity:
+
+5.2 km
+
+Goal automatically updates:
+
+5.2 / 100 km
+
+--------------------------------------------------
+
+9. FOCUS
+
+Focus is a distraction-free timer.
+
+Main screen:
+
+- Task name
+- Timer
+- Progress
+- Pause
+- Stop
+
+Available times:
+
+15 min
+25 min
+45 min
+60 min
+90 min
+Custom
+
+Optional future features:
+
+- Breaks
+- Sounds
+- Website blocking
+- App blocking
+- Advanced Focus Mode
+
+--------------------------------------------------
+
+10. FOCUS SESSION
+
+Example:
+
+FOCUS
+
+Homework — Mathematics
+
+24:32
+
+[Pause]
+
+The interface becomes minimal.
+
+No unnecessary navigation.
+
+--------------------------------------------------
+
+11. FOCUS COMPLETION
+
+After finishing:
+
+"Focus session complete!"
+
+Show:
+
+- Duration
+- Task
+- Date
+- Focus statistics
+
+Actions:
+
+[Done]
+[Start Again]
+
+Panda can react positively.
+
+--------------------------------------------------
+
+12. GOALS
+
+Goals are larger objectives.
+
+Main sections:
+
+ACTIVE GOALS
+
+Shows current goals.
+
+COMPLETED GOALS
+
+Shows achieved goals.
+
+Each goal contains:
+
+- Name
+- Category
+- Target
+- Current value
+- Progress
+- Deadline
+- Icon
+
+Action:
+
+[+ New Goal]
+
+--------------------------------------------------
+
+13. GOAL DETAILS
+
+Shows:
+
+Goal name
+
+Current progress
+
+Target
+
+Deadline
+
+Progress history
+
+Connected routines
+
+Connected activities
+
+Milestones
+
+Example:
+
+RUN 100 KM
+
+57 / 100 km
+
+57%
+
+Deadline:
+September 30
+
+Milestones:
+
+25% ?
+50% ?
+75%
+100%
+
+--------------------------------------------------
+
+14. PROFILE
+
+Profile contains:
+
+- Avatar
+- Display name
+- Username
+- Basic profile information
+- Current streak
+- Basic statistics
+
+Possible future additions:
+
+- Profile achievements
+- Public profile
+- Friends
+
+--------------------------------------------------
+
+15. SETTINGS
+
+Settings contains:
+
+ACCOUNT
+
+- Email
+- Password
+- Account information
+
+APPEARANCE
+
+- Light
+- Dark
+- System
+- Theme customization
+
+NOTIFICATIONS
+
+- Routine reminders
+- Goal reminders
+- Focus notifications
+- Achievement notifications
+- Panda messages
+
+PANDA
+
+- Panda messages ON/OFF
+- Panda reactions ON/OFF
+- Panda notifications ON/OFF
+- Future customization
+
+PRIVACY
+
+- Sharing settings
+- Friends visibility
+- Goal visibility
+- Achievement visibility
+- Progress visibility
+
+PLUS
+
+- Plus information
+- Subscription
+- Plus features
+
+DATA
+
+- Export data
+- Import data
+- Reset data
+
+ACCOUNT ACTIONS
+
+- Log out
+- Delete account
+
+--------------------------------------------------
+
+16. DATA STRUCTURE
+
+The app will need several main data types.
+
+USER
+
+Contains:
+
+- id
+- name
+- email
+- avatar
+- settings
+- subscription
+
+ROUTINE
+
+Contains:
+
+- id
+- userId
+- name
+- category
+- icon
+- tasks
+- schedule
+- startTime
+- notifications
+- active
+
+TASK
+
+Contains:
+
+- id
+- routineId
+- name
+- completed
+- order
+
+GOAL
+
+Contains:
+
+- id
+- userId
+- name
+- type
+- category
+- currentValue
+- targetValue
+- deadline
+- icon
+- completed
+
+FOCUS SESSION
+
+Contains:
+
+- id
+- userId
+- task
+- duration
+- date
+- completed
+
+ACHIEVEMENT
+
+Contains:
+
+- id
+- name
+- description
+- requirement
+- unlocked
+- unlockedDate
+
+ACTIVITY
+
+Contains:
+
+- id
+- userId
+- type
+- value
+- date
+- duration
+
+--------------------------------------------------
+
+17. DATA RELATIONSHIPS
+
+USER
+?
+??? ROUTINES
+?    ??? TASKS
+?
+??? GOALS
+?
+??? FOCUS SESSIONS
+?
+??? ACHIEVEMENTS
+?
+??? ACTIVITIES
+
+This allows the different parts of the app
+to work together.
+
+--------------------------------------------------
+
+18. EXAMPLE CONNECTION
+
+User completes a running routine.
+
+?
+
+Running activity is recorded.
+
+?
+
+Progress updates.
+
+?
+
+Running Goal updates.
+
+?
+
+Achievement requirement is checked.
+
+?
+
+Streak is updated.
+
+?
+
+Daily progress updates.
+
+?
+
+Panda reacts.
+
+One action can therefore update multiple
+parts of Stay Scheduled.
+
+--------------------------------------------------
+
+19. NOTIFICATIONS
+
+Notification system can handle:
+
+Routine:
+"Your Morning Routine starts in 10 minutes."
+
+Goal:
+"You're 5 km away from your monthly goal."
+
+Focus:
+"Focus session complete."
+
+Achievement:
+"New achievement unlocked!"
+
+Panda:
+"You're on a 7-day streak!"
+
+Users can control each notification type.
+
+--------------------------------------------------
+
+20. AUTHENTICATION
+
+Users will eventually have accounts.
+
+Account system should support:
+
+- Sign up
+- Log in
+- Log out
+- Password reset
+- Email verification
+- Account deletion
+
+User data must belong to the correct account.
+
+--------------------------------------------------
+
+21. DATABASE
+
+The exact database technology will be decided
+before development.
+
+Possible technology:
+
+Supabase
+
+Potential database tables:
+
+users
+profiles
+routines
+tasks
+goals
+focus_sessions
+activities
+achievements
+user_achievements
+notifications
+settings
+
+The final database structure will be designed
+before production.
+
+--------------------------------------------------
+
+22. FREE / PLUS DATA
+
+Every user has a subscription status.
+
+Possible values:
+
+FREE
+
+PLUS
+
+This allows the app to determine which
+features are available.
+
+Example:
+
+if subscription == PLUS:
+
+    advanced statistics available
+
+else:
+
+    show Plus information
+
+Important:
+
+The server/database must control important
+Plus permissions.
+
+The client should not be trusted to decide
+whether a user is Plus.
+
+--------------------------------------------------
+
+23. SECURITY
+
+Important rules:
+
+- Never store passwords manually.
+- Never expose private user data.
+- Users can only access their own private data.
+- Database permissions must be configured.
+- Plus permissions must be validated securely.
+- Sensitive information should never be placed
+  directly into frontend code.
+
+--------------------------------------------------
+
+24. MOBILE-FIRST DESIGN
+
+The first interface should be designed
+mobile-first.
+
+Main priority:
+
+Phone
+
+Then:
+
+Tablet
+Desktop
+
+Desktop can use:
+
+Sidebar navigation
+
+Mobile can use:
+
+Bottom navigation
+
+--------------------------------------------------
+
+25. COMPONENT SYSTEM
+
+The app should use reusable components.
+
+Examples:
+
+Button
+Card
+ProgressBar
+RoutineCard
+GoalCard
+AchievementBadge
+PandaMessage
+NavigationBar
+Sidebar
+Modal
+Toggle
+Input
+Timer
+Notification
+StatCard
+
+This prevents the codebase from becoming messy.
+
+--------------------------------------------------
+
+26. REUSABLE DESIGN
+
+If multiple pages use the same component,
+the component should be created once.
+
+Example:
+
+RoutineCard
+
+Instead of creating a completely different
+routine card for:
+
+Home
+Routines
+Progress
+
+The same base component can be reused
+with different information.
+
+--------------------------------------------------
+
+27. PAGE STRUCTURE
+
+Every page should follow a similar hierarchy:
+
+App Shell
+
+?
+
+Navigation
+
+?
+
+Page Header
+
+?
+
+Main Content
+
+?
+
+Actions
+
+?
+
+Optional Panda / Information
+
+This keeps the app predictable.
+
+--------------------------------------------------
+
+28. APP SHELL
+
+The App Shell contains:
+
+- Navigation
+- Global background
+- Main content area
+- Global notifications
+- Panda system
+- Modal system
+
+Pages are displayed inside the App Shell.
+
+--------------------------------------------------
+
+29. FUTURE INTEGRATIONS
+
+Possible future integrations:
+
+- Calendar
+- Health/activity data
+- Smartwatch data
+- Phone notifications
+- Widgets
+- Social features
+
+These are NOT required for version 1.
+
+--------------------------------------------------
+
+30. VERSION 1 PRIORITY
+
+The first working version should focus on:
+
+1. Account system
+2. Home
+3. Routines
+4. Tasks
+5. Progress
+6. Goals
+7. Focus timer
+8. Panda
+9. Settings
+10. Basic Free/Plus structure
+
+Do not build every future feature immediately.
+
+--------------------------------------------------
+
+31. FUTURE VERSION FEATURES
+
+Later:
+
+- Route tracking
+- Friends
+- Social features
+- Calendar integration
+- Advanced analytics
+- AI planning
+- Smart Panda
+- Website blocking
+- Widgets
+- Advanced automation
+- Health integrations
+
+--------------------------------------------------
+
+32. FINAL ARCHITECTURE PRINCIPLE
+
+Stay Scheduled should be built modularly.
+
+Each major feature should be independent
+but able to communicate with the other systems.
+
+ROUTINES
+      ?
+PROGRESS
+      ?
+GOALS
+      ?
+ACHIEVEMENTS
+      ?
+PANDA
+
+FOCUS
+      ?
+PROGRESS
+
+ACTIVITIES
+      ?
+GOALS
+      ?
+PROGRESS
+
+Everything works together while remaining
+separate enough to develop and maintain easily.
+
+STAY SCHEDULED
+
+BUILD YOUR ROUTINE.
+TRACK YOUR PROGRESS.
+REACH YOUR GOALS.
+STAY ON SCHEDULE.

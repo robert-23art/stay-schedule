@@ -1,0 +1,559 @@
+STAY SCHEDULED — FREE VS PLUS SPECIFICATION
+
+1. DOEL VAN FREE & PLUS
+
+Stay Scheduled moet een goede gratis versie hebben én een aantrekkelijke Plus-versie.
+
+FREE moet voelen als:
+
+"A complete productivity app you can actually use."
+
+PLUS moet voelen als:
+
+"More customization, deeper insights and advanced tools."
+
+De gratis versie mag niet expres slecht of irritant worden gemaakt om gebruikers naar Plus te dwingen.
+
+--------------------------------------------------
+
+2. BELANGRIJKSTE REGEL
+
+Geen agressieve advertenties.
+
+Stay Scheduled gebruikt:
+
+- Geen externe advertenties
+- Geen grote reclamebanners
+- Geen constante Plus-pop-ups
+- Geen advertenties die de gebruiker tijdens een taak onderbreken
+
+Plus mag subtiel worden gepromoot binnen de app.
+
+Voorbeeld:
+
+"Want to see even more of your progress?"
+"Explore Stay Scheduled Plus"
+
+--------------------------------------------------
+
+3. FREE VERSION
+
+De Free-versie bevat de belangrijkste functies van Stay Scheduled.
+
+FREE bevat:
+
+HOME
+- Volledige Home-dashboard
+- Today's Schedule
+- Routine overview
+- Basis progress
+- Goals preview
+- Quick actions
+- Panda messages
+
+ROUTINES
+- Routines maken
+- Routines aanpassen
+- Routines verwijderen
+- ON/OFF
+- Tasks
+- Categories
+- Schedules
+- Start times
+- Basis notifications
+
+PROGRESS
+- Overall progress
+- Current streak
+- Best streak
+- Basis statistics
+- Weekly progress
+- Category progress
+- Achievements
+- Activity history
+
+FOCUS
+- Focus timer
+- 15 min
+- 25 min
+- 45 min
+- 60 min
+- Custom timer
+- Pause/resume
+- Focus history
+- Basis statistics
+
+GOALS
+- Goals maken
+- Basis goal types
+- Targets
+- Deadlines
+- Milestones
+- Basis progress
+- Completed goals
+
+PANDA
+- Basis panda
+- Basis emotions
+- Basis reactions
+- Basis tips
+
+APPEARANCE
+- Light
+- Dark
+- System
+- Standard Midnight Mint theme
+
+--------------------------------------------------
+
+4. PLUS VERSION
+
+Plus voegt vooral extra diepte, customization en geavanceerde functies toe.
+
+PLUS bevat bijvoorbeeld:
+
+- Advanced statistics
+- Advanced analytics
+- Extra achievements
+- Advanced goal tracking
+- Extra customization
+- Extra themes
+- Custom accent colors
+- Panda outfits
+- Extra panda reactions
+- Advanced Focus features
+- Focus sounds
+- Website/app blocking
+- Advanced reminders
+- Extra planning options
+- Advanced automation
+
+--------------------------------------------------
+
+5. ROUTINES — FREE VS PLUS
+
+FREE:
+
+- Routines maken
+- Tasks
+- Schedule
+- Notifications
+- ON/OFF
+- Basis routine progress
+
+PLUS:
+
+- Advanced recurring schedules
+- Advanced reminders
+- Extra customization
+- Advanced routine statistics
+- More automation
+- Extra routine options
+
+Een eventuele limiet op het aantal Free-routines moet ruim genoeg zijn voor normaal gebruik.
+
+De app mag niet onbruikbaar worden zonder Plus.
+
+--------------------------------------------------
+
+6. PROGRESS — FREE VS PLUS
+
+FREE:
+
+- Overall progress
+- Weekly progress
+- Basic statistics
+- Streak
+- Best streak
+- Category progress
+- Achievements
+- Activity history
+
+PLUS:
+
+- Advanced graphs
+- Monthly analytics
+- Yearly analytics
+- Long-term trends
+- Advanced category analysis
+- More personal records
+- Advanced insights
+- Extra achievements
+
+Voorbeeld Plus-insight:
+
+"Your routine completion is 14% higher on weekdays than weekends."
+
+--------------------------------------------------
+
+7. FOCUS — FREE VS PLUS
+
+FREE:
+
+- Basic Focus timer
+- Multiple durations
+- Custom duration
+- Pause
+- Resume
+- Focus history
+- Basic statistics
+
+PLUS:
+
+- Focus sounds
+- Advanced Focus modes
+- Website blocking
+- App blocking where supported
+- Advanced Focus statistics
+- Focus automation
+- More customization
+
+De normale Focus-timer blijft gratis.
+
+--------------------------------------------------
+
+8. GOALS — FREE VS PLUS
+
+FREE:
+
+- Create Goals
+- Basic goal types
+- Targets
+- Deadlines
+- Milestones
+- Basic progress
+- Completed Goals
+
+PLUS:
+
+- Advanced goal types
+- Advanced analytics
+- More detailed graphs
+- Advanced milestones
+- Goal insights
+- Advanced Goal ? Routine connections
+- Extra Goal achievements
+
+--------------------------------------------------
+
+9. PANDA — FREE VS PLUS
+
+FREE:
+
+- Master Panda
+- Basic expressions
+- Basic motivation
+- Basic reactions
+- Onboarding
+
+PLUS:
+
+- Extra outfits
+- Extra expressions
+- Special animations
+- Seasonal outfits
+- More reactions
+- More personalization
+- Special celebration animations
+
+De basispanda blijft altijd gratis.
+
+--------------------------------------------------
+
+10. CUSTOMIZATION
+
+FREE:
+
+- Light
+- Dark
+- System
+- Midnight Mint
+- Standard Stay Scheduled icons
+- Standard Home layout
+
+PLUS:
+
+- Extra themes
+- Custom accent colors
+- Additional backgrounds
+- Extra icon styles
+- Home layout customization
+- Panda outfits
+- Panda accessories
+- Animation options
+
+Customization moet een belangrijke Plus-feature worden zonder de Free-versie lelijk te maken.
+
+--------------------------------------------------
+
+11. THEMES
+
+De standaard Stay Scheduled-theme:
+
+MIDNIGHT MINT
+
+Deep Navy:
+#0B1220
+
+Midnight Blue:
+#111C32
+
+Mint:
+#35E0C0
+
+Soft Mint:
+#8AF5DF
+
+Off White:
+#F4F7F6
+
+Muted Gray:
+#8996A8
+
+Plus kan later extra thema's krijgen.
+
+Voorbeelden:
+
+Ocean
+Forest
+Sunset
+Minimal
+Midnight
+
+De exacte thema's worden later ontworpen.
+
+--------------------------------------------------
+
+12. PLUS BADGE
+
+Plus-gebruikers kunnen subtiel een Plus-indicator krijgen.
+
+Bijvoorbeeld:
+
+PLUS
+
+Deze moet klein en premium zijn.
+
+Geen grote opvallende labels overal in de app.
+
+--------------------------------------------------
+
+13. PLUS PROMOTION
+
+Plus wordt alleen op logische momenten gepromoot.
+
+Voorbeelden:
+
+Na het bekijken van uitgebreide statistieken:
+
+"Unlock Advanced Statistics with Plus."
+
+Bij customization:
+
+"More ways to make Stay Scheduled yours."
+
+Bij Focus:
+
+"Block distractions with Plus."
+
+De gebruiker kan de promotie sluiten.
+
+--------------------------------------------------
+
+14. GEEN PAYWALLS OP BASISFUNCTIES
+
+De volgende functies moeten niet volledig achter Plus verdwijnen:
+
+- Home
+- Basis Routines
+- Basis Progress
+- Basis Focus
+- Basis Goals
+- Basis Achievements
+- Basis Panda
+- Basis Appearance
+
+De gebruiker moet de kern van Stay Scheduled kunnen ervaren zonder te betalen.
+
+--------------------------------------------------
+
+15. PLUS TRIAL
+
+Een toekomstige Plus-proefperiode kan worden toegevoegd.
+
+Bijvoorbeeld:
+
+"Try Plus free for 7 days."
+
+De exacte trialduur wordt later bepaald.
+
+De gebruiker moet duidelijk kunnen zien wanneer een eventuele betaalde periode begint.
+
+--------------------------------------------------
+
+16. PLUS PRICING
+
+De prijs wordt nog niet definitief vastgelegd tijdens de eerste ontwerp-fase.
+
+Mogelijke prijsstructuur:
+
+Monthly
+€X.XX / month
+
+Yearly
+€XX.XX / year
+
+De jaarlijkse optie kan goedkoper zijn dan twaalf losse maandbetalingen.
+
+De definitieve prijs wordt later bepaald op basis van:
+- Platform
+- Kosten
+- Markt
+- Functies
+- Leeftijds-/betalingsregels
+- App store voorwaarden
+
+--------------------------------------------------
+
+17. BETALINGEN
+
+Betalingen moeten via officiële platformen/payment providers verlopen.
+
+Geen zelfbedachte of onveilige betaalmethode.
+
+Omdat de maker van Stay Scheduled mogelijk minderjarig is, moet voor echte betalingen rekening worden gehouden met leeftijds- en platformregels.
+
+Er mag nooit een valse leeftijd of identiteit worden gebruikt om betalingsregels te omzeilen.
+
+--------------------------------------------------
+
+18. PLUS FAMILY / SHARING
+
+Een mogelijke toekomstige functie:
+
+Family / Household Plus
+
+Hiermee kunnen meerdere gebruikers eventueel binnen één abonnement gebruikmaken van bepaalde Plus-functies.
+
+Dit is een optioneel toekomstidee en hoeft niet in de eerste versie.
+
+--------------------------------------------------
+
+19. SOCIAL FEATURES
+
+Wanneer Friends/Social later wordt toegevoegd, kunnen bepaalde geavanceerde functies eventueel Plus worden.
+
+FREE:
+
+- Basis friends
+- Basic sharing
+
+PLUS:
+
+- Advanced social statistics
+- Extra sharing customization
+- More social insights
+
+Privacy blijft altijd beschikbaar voor alle gebruikers.
+
+--------------------------------------------------
+
+20. FUTURE PLUS FEATURES
+
+Mogelijke toekomstige Plus-functies:
+
+- AI-powered planning
+- Smart routine suggestions
+- Smart goal suggestions
+- Advanced Panda assistant
+- Advanced schedule optimization
+- Advanced activity analysis
+- Widgets
+- More automation
+- Calendar integrations
+- Advanced reminders
+- More customization
+
+Deze functies worden pas toegevoegd wanneer de basisapp goed werkt.
+
+--------------------------------------------------
+
+21. PLUS SHOULD FEEL PREMIUM
+
+Plus moet niet voelen als:
+
+"Pay to remove annoying restrictions."
+
+Het moet voelen als:
+
+"Pay because you want more."
+
+De gebruiker krijgt:
+
+More insight
+More customization
+More control
+More advanced tools
+
+--------------------------------------------------
+
+22. FREE USER EXPERIENCE
+
+Een Free-gebruiker moet na lange tijd nog steeds het gevoel hebben:
+
+"I can use Stay Scheduled every day without paying."
+
+Dit is belangrijk voor vertrouwen en gebruikersgroei.
+
+Plus moet een upgrade zijn, geen noodzakelijke aankoop.
+
+--------------------------------------------------
+
+23. PLUS USER EXPERIENCE
+
+Een Plus-gebruiker moet vooral merken:
+
+- Meer controle
+- Meer personalisatie
+- Meer statistieken
+- Meer mogelijkheden
+- Minder beperkingen
+
+De basiservaring blijft hetzelfde.
+
+--------------------------------------------------
+
+24. HOOFDVERDELING
+
+FREE:
+
+BUILD
+TRACK
+FOCUS
+ACHIEVE
+
+PLUS:
+
+CUSTOMIZE
+ANALYZE
+AUTOMATE
+ADVANCE
+
+--------------------------------------------------
+
+25. HOOFDREGEL
+
+Stay Scheduled moet geld verdienen zonder zijn eigen gebruikerservaring kapot te maken.
+
+Geen spam.
+Geen irritante advertenties.
+Geen agressieve paywalls.
+Geen belangrijke basisfuncties achter een betaalmuur.
+
+Free = Complete
+
+Plus = More
+
+STAY SCHEDULED FREE ? EVERYTHING YOU NEED
+
+STAY SCHEDULED PLUS ? EVERYTHING YOU WANT

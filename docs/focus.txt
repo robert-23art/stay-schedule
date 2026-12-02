@@ -1,0 +1,551 @@
+STAY SCHEDULED — FOCUS PAGE SPECIFICATION
+
+1. DOEL VAN DE FOCUS-PAGINA
+
+De Focus-pagina is bedoeld om de gebruiker tijdelijk volledig te laten focussen op één taak of activiteit, zonder afleiding.
+
+Focus moet vooral helpen bij:
+- Schoolwerk
+- Huiswerk
+- Lezen
+- Werken
+- Studeren
+- Een persoonlijke taak
+- Andere activiteiten waarbij concentratie belangrijk is
+
+De belangrijkste gedachte achter Focus is:
+
+"Choose a task. Start focusing. Get it done."
+
+De Focus-pagina moet rustig en minimalistisch zijn. In tegenstelling tot Home en Progress hoeft hier niet veel informatie tegelijk zichtbaar te zijn.
+
+--------------------------------------------------
+
+2. VISUELE STIJL
+
+Focus gebruikt dezelfde Midnight Mint-stijl als de rest van Stay Scheduled, maar de pagina is rustiger.
+
+De interface moet:
+- Minimalistisch zijn
+- Rustig aanvoelen
+- Weinig afleiding bevatten
+- Modern en premium zijn
+- Duidelijk zijn
+- Niet te veel knoppen tegelijk tonen
+
+Deep Navy:
+#0B1220
+
+Midnight Blue:
+#111C32
+
+Mint:
+#35E0C0
+
+Soft Mint:
+#8AF5DF
+
+Off White:
+#F4F7F6
+
+Muted Gray:
+#8996A8
+
+Tijdens een actieve Focus-sessie moet de interface vooral donker en rustig blijven.
+
+--------------------------------------------------
+
+3. STARTSCHERM
+
+Wanneer er geen Focus-sessie actief is, ziet de gebruiker een eenvoudig startscherm.
+
+Bovenaan:
+
+"Focus"
+
+Daaronder:
+
+"Make time for what matters."
+
+In het midden staat een grote timer.
+
+Voorbeeld:
+
+25:00
+
+Daaronder kan de gebruiker kiezen wat hij/zij wil doen.
+
+Bijvoorbeeld:
+
+"What are you focusing on?"
+
+[ Homework ]
+
+of:
+
+[ + Add task ]
+
+Daaronder staat een grote knop:
+
+"Start Focus"
+
+--------------------------------------------------
+
+4. FOCUS-DUUR
+
+De gebruiker kan bepalen hoe lang de Focus-sessie duurt.
+
+Voorbeelden:
+
+15 min
+25 min
+45 min
+60 min
+90 min
+
+Er kan ook een optie zijn:
+
+Custom
+
+waarbij de gebruiker zelf een tijd kiest.
+
+De standaardinstelling kan bijvoorbeeld 25 minuten zijn.
+
+--------------------------------------------------
+
+5. FOCUS MODES
+
+Later kunnen verschillende Focus-modi worden toegevoegd.
+
+Bijvoorbeeld:
+
+QUICK FOCUS
+15 minuten
+
+STANDARD
+25 minuten
+
+DEEP FOCUS
+45 minuten
+
+LONG FOCUS
+60 minuten
+
+CUSTOM
+Eigen tijd
+
+Deze modi zijn bedoeld om het kiezen van een sessie snel en makkelijk te maken.
+
+--------------------------------------------------
+
+6. ACTIEVE FOCUS-SESSIE
+
+Wanneer de gebruiker op "Start Focus" drukt, verandert de pagina naar een zeer rustige Focus-weergave.
+
+In het midden:
+
+Homework
+
+24:32
+
+Daaronder:
+
+Focus session
+
+Een grote cirkel rond de timer kan langzaam aflopen.
+
+De belangrijkste informatie is alleen:
+- Taaknaam
+- Resterende tijd
+- Pauze/stop mogelijkheid
+
+Er moeten zo weinig mogelijk afleidende elementen zichtbaar zijn.
+
+--------------------------------------------------
+
+7. TIMER
+
+De timer telt automatisch af.
+
+Voorbeeld:
+
+25:00
+24:59
+24:58
+...
+
+Wanneer de timer 00:00 bereikt, is de Focus-sessie voltooid.
+
+De gebruiker krijgt vervolgens een korte melding:
+
+"Focus session complete!"
+
+De panda kan hierbij reageren.
+
+Bijvoorbeeld:
+
+"Great focus! You did it."
+
+--------------------------------------------------
+
+8. PAUSE
+
+De gebruiker moet een Focus-sessie kunnen pauzeren.
+
+Knop:
+
+"Pause"
+
+Wanneer gepauzeerd:
+
+"Resume"
+
+De timer gaat pas verder wanneer de gebruiker Resume kiest.
+
+--------------------------------------------------
+
+9. STOPPEN
+
+De gebruiker kan een Focus-sessie voortijdig stoppen.
+
+Omdat dit per ongeluk kan gebeuren, kan er een kleine bevestiging komen:
+
+"Stop this focus session?"
+
+[ Continue ] [ Stop ]
+
+Het stoppen van een sessie moet niet voelen als een mislukking.
+
+De panda kan bijvoorbeeld zeggen:
+
+"That's okay. You can try again whenever you're ready."
+
+--------------------------------------------------
+
+10. FOCUS BREAKS
+
+Na een voltooide Focus-sessie kan de gebruiker een pauze nemen.
+
+Bijvoorbeeld:
+
+Focus complete!
+
+"Time for a break."
+
+Mogelijke pauzeduur:
+
+5 min
+10 min
+15 min
+
+De gebruiker kan de pauze overslaan.
+
+--------------------------------------------------
+
+11. AUTOMATISCHE FOCUS-MODUS
+
+Een toekomstige functie kan ervoor zorgen dat de telefoon of bepaalde apps tijdelijk worden geblokkeerd tijdens Focus.
+
+Doel:
+
+"Remove distractions."
+
+Bijvoorbeeld:
+
+Tijdens een Focus-sessie kunnen bepaalde afleidende apps tijdelijk worden beperkt.
+
+Dit is afhankelijk van wat technisch mogelijk is op het apparaat.
+
+De gebruiker moet altijd zelf toestemming geven voor deze functie.
+
+--------------------------------------------------
+
+12. WEBSITE / APP BLOCKING
+
+Een geavanceerdere versie van Focus kan bepaalde websites of apps tijdelijk blokkeren.
+
+Voorbeeld:
+
+Focus session:
+45 min
+
+Blocked:
+- Social media
+- Games
+- Entertainment
+
+De gebruiker kan zelf kiezen wat geblokkeerd moet worden.
+
+Deze functie is vooral geschikt als Plus-feature.
+
+--------------------------------------------------
+
+13. PANDA TIJDENS FOCUS
+
+Tijdens een actieve Focus-sessie moet de panda minder aanwezig zijn dan op Home.
+
+Hij mag bijvoorbeeld klein op de achtergrond staan.
+
+Bij het starten:
+
+"Ready? Let's focus."
+
+Halverwege:
+
+"Keep going."
+
+Wanneer er nog maar weinig tijd over is:
+
+"Almost there!"
+
+Na afloop:
+
+"Great focus! You did it."
+
+De panda mag tijdens een actieve sessie nooit onnodig meldingen geven.
+
+--------------------------------------------------
+
+14. FOCUS SCORE
+
+Na een Focus-sessie kan de gebruiker een eenvoudige samenvatting krijgen.
+
+Bijvoorbeeld:
+
+FOCUS COMPLETE
+
+25 minutes
+Homework
+
++25 Focus minutes
+
+Deze sessie wordt automatisch opgeslagen in Progress.
+
+--------------------------------------------------
+
+15. FOCUS STATISTICS
+
+Focus-sessies worden opgeslagen.
+
+Progress kan bijvoorbeeld tonen:
+
+Total focus time:
+18h 42m
+
+Focus sessions:
+46
+
+Longest session:
+90 min
+
+This week:
+3h 20m
+
+Best day:
+Tuesday
+
+Deze informatie hoort voornamelijk op Progress, niet op het actieve Focus-scherm.
+
+--------------------------------------------------
+
+16. FOCUS STREAK
+
+Focus kan eventueel een aparte Focus-streak hebben.
+
+Voorbeeld:
+
+5 days of focused work
+
+Deze streak kan gekoppeld worden aan achievements.
+
+Voorbeeld:
+
+FOCUSED
+
+Complete Focus sessions on 7 different days.
+
+--------------------------------------------------
+
+17. ROUTINE CONNECTION
+
+Focus kan gekoppeld worden aan routines.
+
+Voorbeeld:
+
+School Routine
+
+Task:
+"Math homework"
+
+[ Start Focus ]
+
+De gebruiker kan vanuit een taak direct een Focus-sessie starten.
+
+Wanneer de Focus-sessie klaar is, wordt de taak niet automatisch voltooid tenzij de gebruiker dat bevestigt.
+
+--------------------------------------------------
+
+18. GOAL CONNECTION
+
+Focus kan bijdragen aan bepaalde doelen.
+
+Voorbeeld:
+
+Goal:
+"Study 20 hours this month"
+
+Focus session:
+45 minutes
+
+Goal progress:
+
+12h 30m ? 13h 15m
+
+Dit werkt alleen bij doelen waarbij tijd relevant is.
+
+--------------------------------------------------
+
+19. QUICK FOCUS
+
+De gebruiker moet ook snel een Focus-sessie kunnen starten zonder eerst een taak in te vullen.
+
+Bijvoorbeeld:
+
+[ Start 25 min Focus ]
+
+Daarna kan de gebruiker optioneel een naam toevoegen.
+
+Dit is handig wanneer iemand direct wil beginnen.
+
+--------------------------------------------------
+
+20. FOCUS SOUND
+
+Een toekomstige optie kan achtergrondgeluid bieden tijdens een Focus-sessie.
+
+Mogelijkheden:
+
+- Rain
+- White noise
+- Forest
+- Café
+- Ocean
+- Silence
+
+De gebruiker kan dit aan- of uitzetten.
+
+Deze functie kan eventueel onderdeel worden van Plus.
+
+--------------------------------------------------
+
+21. NOTIFICATIONS
+
+De gebruiker kan instellen of hij/zij een melding krijgt wanneer de Focus-sessie klaar is.
+
+Bijvoorbeeld:
+
+"Focus session complete."
+
+Ook kan de gebruiker ervoor kiezen om tijdens de sessie geen andere Stay Scheduled-meldingen te ontvangen.
+
+--------------------------------------------------
+
+22. FREE VS PLUS
+
+FREE:
+
+- Basis Focus timer
+- Verschillende standaard tijden
+- Custom timer
+- Pause/resume
+- Focus history
+- Basis Focus statistics
+- Focus gekoppeld aan routines
+
+PLUS:
+
+- Website/app blocking
+- Geavanceerde Focus-modi
+- Focus sounds
+- Extra timerinstellingen
+- Geavanceerde Focus statistics
+- Meer personalisatie
+- Extra Focus achievements
+- Geavanceerde planning
+- Meer automatisering
+
+De Free-versie moet een goede en volledig bruikbare Focus-timer blijven.
+
+--------------------------------------------------
+
+23. FOCUS COMPLETION
+
+Wanneer een Focus-sessie succesvol is afgerond:
+
+FOCUS COMPLETE
+
+25 minutes focused
+
++25 Focus minutes
+
+De gebruiker kan daarna:
+
+[ Start another session ]
+
+of
+
+[ Done ]
+
+De panda kan een korte positieve reactie geven.
+
+--------------------------------------------------
+
+24. RESPONSIVE DESIGN
+
+Focus moet goed werken op:
+
+- Mobile
+- Tablet
+- Desktop
+
+Op mobile moet de timer groot en centraal staan.
+
+Op desktop kan de timer groter worden weergegeven met extra ruimte eromheen.
+
+Tijdens Focus moet de interface op ieder scherm rustig blijven.
+
+--------------------------------------------------
+
+25. BOTTOM NAVIGATION
+
+De navigatie blijft:
+
+Home
+Routines
+Progress
+Focus
+Goals
+
+Focus is geselecteerd wanneer de gebruiker op deze pagina zit.
+
+Het Focus-icoon is het eerder ontworpen custom Stay Scheduled-icoon.
+
+Geen standaard emoji's.
+
+--------------------------------------------------
+
+26. BELANGRIJKSTE ONTWERPREGEL
+
+Focus moet de minst afleidende pagina van Stay Scheduled zijn.
+
+Home geeft overzicht.
+Routines organiseert.
+Progress laat groei zien.
+Goals geven richting.
+Focus helpt de gebruiker daadwerkelijk aan het werk te gaan.
+
+De Focus-pagina moet daarom vooral één ding doen:
+
+HELP THE USER FOCUS.
+
+STAY SCHEDULED = REMOVE DISTRACTIONS ? FOCUS ? GET IT DONE

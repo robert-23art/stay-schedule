@@ -1,0 +1,735 @@
+STAY SCHEDULED — GOALS PAGE SPECIFICATION
+
+1. DOEL VAN DE GOALS-PAGINA
+
+De Goals-pagina is de plek waar gebruikers grotere persoonlijke doelen kunnen maken, bekijken en bijhouden.
+
+Een Goal is een duidelijk resultaat waar de gebruiker naartoe werkt.
+
+Voorbeelden:
+
+- Run 100 km this month
+- Run a marathon
+- Do 50 push-ups
+- Run 5K under 25 minutes
+- Cycle 500 km
+- Study 20 hours
+- Save €500
+- Meditate for 30 days
+- Complete 10 workouts
+
+Goals zijn anders dan Routines.
+
+ROUTINE:
+"What do I regularly do?"
+
+GOAL:
+"What do I want to achieve?"
+
+--------------------------------------------------
+
+2. VISUELE STIJL
+
+De Goals-pagina gebruikt dezelfde Stay Scheduled-designstijl.
+
+Stijl:
+
+- Modern
+- Premium
+- Overzichtelijk
+- Motiverend
+- Niet kinderachtig
+- Geen onnodige druk
+- Duidelijke progressie
+
+Kleuren:
+
+Deep Navy:
+#0B1220
+
+Midnight Blue:
+#111C32
+
+Mint:
+#35E0C0
+
+Soft Mint:
+#8AF5DF
+
+Off White:
+#F4F7F6
+
+Muted Gray:
+#8996A8
+
+Mint wordt gebruikt voor progressie, belangrijke acties en behaalde doelen.
+
+--------------------------------------------------
+
+3. PAGINA-INDELING
+
+Bovenaan:
+
+Titel:
+"Goals"
+
+Daaronder:
+
+"Set your goals. Track your progress. Make them happen."
+
+Daarna:
+
+ACTIVE GOALS
+
+Hier staan alle doelen waar de gebruiker momenteel aan werkt.
+
+Daaronder:
+
+COMPLETED
+
+Hier staan doelen die al zijn behaald.
+
+Onderaan of rechtsboven:
+
+"+ New Goal"
+
+--------------------------------------------------
+
+4. ACTIVE GOAL CARD
+
+Iedere actieve Goal krijgt een eigen kaart.
+
+Voorbeeld:
+
+RUN 100 KM
+
+Running
+
+67 / 100 km
+
+??????????
+
+67%
+
+12 days left
+
+De kaart moet in één oogopslag laten zien:
+
+- Wat het doel is
+- Hoe ver de gebruiker is
+- Hoeveel nog nodig is
+- Deadline indien ingesteld
+
+--------------------------------------------------
+
+5. GOAL TYPES
+
+Bij het maken van een Goal kan de gebruiker een type kiezen.
+
+Mogelijke types:
+
+DISTANCE
+Voor bijvoorbeeld:
+- Run 100 km
+- Cycle 500 km
+
+AMOUNT
+Voor bijvoorbeeld:
+- Save €500
+
+TIME
+Voor bijvoorbeeld:
+- Study 20 hours
+
+CONSISTENCY
+Voor bijvoorbeeld:
+- Meditate for 30 days
+
+ACHIEVEMENT
+Voor bijvoorbeeld:
+- Complete a marathon
+
+REDUCE
+Voor doelen waarbij een hoeveelheid omlaag moet.
+
+Bijvoorbeeld:
+- Reduce a certain measurable value
+
+Het systeem moet het juiste type gebruiken om de voortgang automatisch te berekenen.
+
+--------------------------------------------------
+
+6. NIEUWE GOAL MAKEN
+
+Wanneer de gebruiker op:
+
+"+ New Goal"
+
+klikt, begint het maken van een nieuw doel.
+
+STAP 1 — GOAL NAME
+
+"What do you want to achieve?"
+
+Voorbeeld:
+
+Run 100 km
+
+--------------------------------------------------
+
+7. GOAL TYPE KIEZEN
+
+De gebruiker kiest het soort doel.
+
+Voorbeeld:
+
+Distance
+Amount
+Time
+Consistency
+Achievement
+
+Het gekozen type bepaalt welke informatie daarna nodig is.
+
+--------------------------------------------------
+
+8. TARGET
+
+De gebruiker stelt een target in.
+
+Voorbeeld:
+
+100 km
+
+Of:
+
+€500
+
+Of:
+
+20 hours
+
+Of:
+
+30 days
+
+--------------------------------------------------
+
+9. CURRENT VALUE
+
+Wanneer relevant kan de gebruiker een huidige waarde instellen.
+
+Voorbeeld:
+
+Target:
+100 km
+
+Already completed:
+25 km
+
+Progress:
+
+25 / 100 km
+
+Dit is vooral handig wanneer de gebruiker al vóór het aanmaken van de Goal bezig was.
+
+--------------------------------------------------
+
+10. DEADLINE
+
+Een Goal kan een deadline hebben.
+
+Voorbeeld:
+
+"By September 30"
+
+De gebruiker kan eventueel kiezen voor:
+
+No deadline
+
+Wanneer een deadline bestaat, wordt deze op de Goal Card weergegeven.
+
+--------------------------------------------------
+
+11. GOAL ICON
+
+Iedere Goal krijgt een custom icon.
+
+De iconen moeten passen bij de Stay Scheduled-icon language.
+
+Voorbeelden:
+
+Running ? running symbol
+Cycling ? bicycle symbol
+Saving ? money-related symbol
+Study ? book-related symbol
+Fitness ? fitness symbol
+
+De iconen moeten dezelfde visuele stijl hebben als de andere app-iconen.
+
+Geen standaard emoji-iconen.
+
+--------------------------------------------------
+
+12. GOAL COLOR
+
+Een Goal kan eventueel een accentkleur krijgen.
+
+De standaard Stay Scheduled-kleur blijft Mint.
+
+Meer uitgebreide customization kan onderdeel zijn van Plus.
+
+--------------------------------------------------
+
+13. GOAL DETAILS
+
+Wanneer een gebruiker op een Goal klikt, opent de detailpagina.
+
+Daar staan bijvoorbeeld:
+
+Goal name
+Category
+Current progress
+Target
+Deadline
+Progress history
+Connected routines
+Related activities
+
+Voorbeeld:
+
+RUN 100 KM
+
+67 / 100 km
+
+67%
+
+Deadline:
+September 30
+
+Connected routine:
+Running Routine
+
+--------------------------------------------------
+
+14. AUTOMATISCHE PROGRESS
+
+Waar mogelijk wordt Goal-progress automatisch bijgewerkt.
+
+Voorbeeld:
+
+Goal:
+Run 100 km
+
+User completes:
+5 km run
+
+Goal:
+
+62 km ? 67 km
+
+De gebruiker hoeft de voortgang dus niet altijd handmatig in te voeren.
+
+--------------------------------------------------
+
+15. ROUTINE ? GOAL
+
+Goals kunnen verbonden worden met Routines.
+
+Voorbeeld:
+
+Goal:
+Run 100 km this month
+
+Routine:
+Running Routine
+
+Wanneer een Running Routine een geregistreerde hardloopactiviteit bevat:
+
+Activity
+?
+Routine
+?
+Goal progress
+?
+Progress page
+
+Dit maakt de verschillende onderdelen van Stay Scheduled één systeem.
+
+--------------------------------------------------
+
+16. ACTIVITY ? GOAL
+
+Bepaalde activiteiten kunnen rechtstreeks bijdragen aan een Goal.
+
+Voorbeeld:
+
+Run:
+5.2 km
+
+Goal:
+100 km
+
+Progress:
+67.0 km ? 72.2 km
+
+Dit kan later gekoppeld worden aan Activity History en My Routes.
+
+--------------------------------------------------
+
+17. GOAL PROGRESS
+
+De gebruiker moet duidelijk kunnen zien hoe ver het doel is.
+
+Voorbeeld:
+
+67 / 100 km
+
+??????????
+
+67%
+
+Remaining:
+
+33 km
+
+Bij tijdsdoelen:
+
+13h 20m / 20h
+
+??????????
+
+67%
+
+--------------------------------------------------
+
+18. GOAL DEADLINE
+
+Wanneer een deadline is ingesteld, wordt de resterende tijd weergegeven.
+
+Voorbeeld:
+
+12 days left
+
+Bij een bijna verlopen doel kan de interface subtiel aangeven dat de deadline dichterbij komt.
+
+Dit mag niet agressief of stressvol worden.
+
+--------------------------------------------------
+
+19. COMPLETED GOALS
+
+Wanneer een Goal wordt gehaald, verhuist deze naar:
+
+COMPLETED
+
+Voorbeeld:
+
+? Run 100 km
+
+Completed:
+September 28
+
+De gebruiker kan voltooide doelen blijven bekijken.
+
+Een voltooid doel wordt niet zomaar verwijderd.
+
+--------------------------------------------------
+
+20. GOAL COMPLETION
+
+Wanneer een doel wordt gehaald:
+
+GOAL COMPLETED
+
+[Goal emblem]
+
+"Run 100 km"
+
+"You did it!"
+
+De panda reageert enthousiast.
+
+Bijvoorbeeld:
+
+"YES! You reached your goal!"
+
+De gebruiker kan hierdoor ook een Achievement verdienen.
+
+--------------------------------------------------
+
+21. PANDA
+
+De panda speelt ook bij Goals een motiverende rol.
+
+Voorbeelden:
+
+Bij een nieuw doel:
+
+"Let's make it happen!"
+
+Bij 25%:
+
+"You're getting started!"
+
+Bij 50%:
+
+"Halfway there!"
+
+Bij 75%:
+
+"You're so close!"
+
+Bij 100%:
+
+"YOU DID IT!"
+
+De panda mag nooit iemand beschamen wanneer een doel niet wordt gehaald.
+
+--------------------------------------------------
+
+22. GOAL MILESTONES
+
+Een Goal kan tussentijdse milestones hebben.
+
+Voorbeeld:
+
+100 km Goal
+
+25 km ?
+50 km ?
+75 km
+100 km
+
+Bij het bereiken van een milestone kan een korte melding verschijnen.
+
+Bijvoorbeeld:
+
+"50% complete!"
+
+Dit maakt grote doelen minder overweldigend.
+
+--------------------------------------------------
+
+23. GOAL HISTORY
+
+De gebruiker kan eerdere doelen bekijken.
+
+Voorbeeld:
+
+COMPLETED GOALS
+
+? Run 50 km
+? Study 20 hours
+? Complete 10 workouts
+
+Dit kan later worden gebruikt voor statistieken en achievements.
+
+--------------------------------------------------
+
+24. FREE VS PLUS
+
+FREE:
+
+- Goals maken
+- Basis goal types
+- Basis progress
+- Deadlines
+- Goal milestones
+- Goals koppelen aan routines waar mogelijk
+- Completed goals bekijken
+
+PLUS:
+
+- Meer geavanceerde goal types
+- Advanced goal statistics
+- Uitgebreidere progress graphs
+- Extra customization
+- Geavanceerde milestones
+- Meer goal insights
+- Extra goal achievements
+- Geavanceerde Goal ? Routine automatisering
+
+De Free-versie moet voldoende zijn om echte doelen te kunnen stellen en behalen.
+
+--------------------------------------------------
+
+25. GOALS & PROGRESS
+
+Goals zijn sterk verbonden met de Progress-pagina.
+
+Voorbeeld:
+
+GOAL:
+Run 100 km
+
+?
+
+Current:
+67 km
+
+?
+
+Progress:
+67%
+
+?
+
+Achievement:
+67% milestone
+
+?
+
+Completed:
+100 km
+
+?
+
+Achievement unlocked
+
+Hierdoor voelt de app als één geheel.
+
+--------------------------------------------------
+
+26. GOALS & ACHIEVEMENTS
+
+Bepaalde doelen kunnen achievements activeren.
+
+Voorbeelden:
+
+First Goal
+Complete your first goal.
+
+Goal Getter
+Complete 5 goals.
+
+Big Achievement
+Complete a difficult goal.
+
+Consistent
+Complete a consistency goal.
+
+De achievement-systemen worden verder uitgewerkt in de Progress-specificatie.
+
+--------------------------------------------------
+
+27. GOAL CATEGORIES
+
+Goals kunnen categorieën hebben.
+
+Voorbeelden:
+
+Fitness
+School
+Finance
+Health
+Personal
+Work
+Other
+
+Categorieën kunnen later worden uitgebreid.
+
+De categorie kan gebruikt worden voor Progress-statistieken.
+
+--------------------------------------------------
+
+28. EMPTY STATE
+
+Wanneer de gebruiker nog geen Goals heeft:
+
+Panda staat centraal.
+
+Tekst:
+
+"Ready to set your first goal?"
+
+Daaronder:
+
+"Choose something you want to achieve and let's work toward it."
+
+Knop:
+
+"+ Create Goal"
+
+--------------------------------------------------
+
+29. GEEN NEGATIEVE DRUK
+
+Stay Scheduled moet doelen motiverend maken.
+
+De app moet niet zeggen:
+
+"You failed."
+
+of:
+
+"You didn't reach your goal."
+
+In plaats daarvan:
+
+"Your goal wasn't completed this time."
+
+"That's okay. You can try again."
+
+De gebruiker kan een doel eventueel opnieuw instellen of aanpassen.
+
+--------------------------------------------------
+
+30. RESPONSIVE DESIGN
+
+De Goals-pagina moet goed werken op:
+
+- Mobile
+- Tablet
+- Desktop
+
+Op desktop kunnen meerdere Goal Cards naast elkaar staan.
+
+Op mobile staan ze onder elkaar.
+
+Progress bars en belangrijke cijfers moeten altijd goed leesbaar blijven.
+
+--------------------------------------------------
+
+31. BOTTOM NAVIGATION
+
+De navigatie blijft:
+
+Home
+Routines
+Progress
+Focus
+Goals
+
+Goals is geselecteerd wanneer de gebruiker op deze pagina zit.
+
+Het Goals-icoon is een custom Stay Scheduled-icon.
+
+Geen standaard emoji-iconen.
+
+--------------------------------------------------
+
+32. HOOFDREGEL
+
+Goals gaat niet over wat je vandaag moet doen.
+
+Goals gaat over waar je naartoe wilt.
+
+ROUTINES
+"What do I do consistently?"
+
+GOALS
+"What do I want to achieve?"
+
+PROGRESS
+"How far have I come?"
+
+FOCUS
+"What am I doing right now?"
+
+HOME
+"What should I do next?"
+
+Samen vormen deze onderdelen de kern van Stay Scheduled.
+
+STAY SCHEDULED = SET GOALS ? BUILD ROUTINES ? FOCUS ? TRACK ? ACHIEVE
