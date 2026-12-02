@@ -422,13 +422,14 @@ button:focus-visible {
 .routine-title {
     margin-left: 12px;
     flex: 1;
+    overflow-wrap: anywhere;
 }
 
 .routine-title h3 {
     font-size: 14px;
 }
 
-.routine-title span {
+.routine-title + p {
     display: block;
 
     margin-top: 5px;
@@ -436,6 +437,8 @@ button:focus-visible {
     color: var(--muted-gray);
 
     font-size: 11px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
 }
 
 .more-button {
@@ -892,20 +895,22 @@ button:focus-visible {
 ========================================================= */
 
 .panda-image {
-    width: 150px;
-    height: 150px;
+    width: 96px;
+    height: 96px;
 
-    object-fit: cover;
+    object-fit: contain;
 
     display: block;
 
-    margin: 0 auto 18px;
+    margin: 0 auto 14px;
 
-    border-radius: 24px;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background: var(--midnight-blue);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 }
 
 
-```css
 /* =========================================================
    BOTTOM NAVIGATION
 ========================================================= */
@@ -1016,7 +1021,6 @@ button:focus-visible {
 .nav-item.active .nav-icon {
     background: transparent;
 }
-```
 
 
 /* =========================================================
@@ -1543,12 +1547,13 @@ button:focus-visible {
 
     font-size: 14px;
     font-weight: 700;
+    overflow-wrap: anywhere;
 }
 
 
 /* Tijd + categorie */
 
-.routine-page-title span {
+.routine-page-title p {
     display: block;
 
     margin-top: 5px;
@@ -1556,6 +1561,8 @@ button:focus-visible {
     color: var(--muted-gray);
 
     font-size: 10px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
 }
 
 
@@ -4579,21 +4586,6 @@ button:focus-visible {
 }
 
 
-/* =========================================================
-   DESKTOP NAVIGATION
-========================================================= */
-
-@media (min-width: 700px) {
-
-    .bottom-navigation {
-        bottom: 30px;
-
-        border: 1px solid var(--border);
-
-        border-radius: 20px;
-    }
-
-}
 /* =====================================================
    HOME PAGE FIX / FINAL STYLING
 ===================================================== */
@@ -4840,6 +4832,11 @@ button:focus-visible {
     color: var(--off-white);
 
     font-size: 11px;
+}
+
+.routine-task > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .task-checkbox {
@@ -5790,5 +5787,56 @@ button:focus-visible {
 
     .focus-custom-button {
         width: 100%;
+    }
+}
+
+
+/* =========================================================
+   SHARED APP FRAME AND FLOATING NAVIGATION
+========================================================= */
+
+.app,
+.app.routines-page,
+.app.focus-page,
+.app.progress-page,
+.app.goals-page {
+    padding-bottom: 124px;
+}
+
+.bottom-navigation {
+    position: fixed;
+    left: 50%;
+    bottom: 0 !important;
+    z-index: 1000;
+
+    width: 100%;
+    max-width: 520px;
+    height: 82px;
+
+    transform: translateX(-50%);
+
+    margin-bottom: 0;
+    border: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--midnight-blue);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.3);
+}
+
+@media (min-width: 700px) {
+    html {
+        background: #090e18;
+    }
+
+    body {
+        padding: 0;
+        background: radial-gradient(ellipse at top, #17243b 0%, #090e18 75%);
+    }
+
+    .app {
+        min-height: 100vh;
+        overflow: visible;
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28);
     }
 }

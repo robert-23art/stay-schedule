@@ -270,6 +270,18 @@ function getRoutineStatusText(routine) {
 }
 
 
+function getRoutineMetaText(routine) {
+    const category = String(routine.category || "Custom")
+        .replace(/["'`]/g, "")
+        .trim() || "Custom";
+    const time = String(routine.time || "")
+        .replace(/["'`]/g, "")
+        .trim();
+
+    return `${category}${time ? " • " + time : ""}`;
+}
+
+
 function getTodayTaskStats() {
     let total = 0;
     let completed = 0;
@@ -668,7 +680,7 @@ function createHomeRoutineCard(routine) {
     const category = createElement(
         "p",
         "",
-        `${routine.category || "Custom"}${routine.time ? " • " + routine.time : ""}`
+        getRoutineMetaText(routine)
     );
 
     titleArea.appendChild(title);
@@ -1155,7 +1167,7 @@ function createRoutinePageCard(routine) {
     const meta = createElement(
         "p",
         "",
-        `${routine.category || "Custom"}${routine.time ? " • " + routine.time : ""}`
+        getRoutineMetaText(routine)
     );
 
     titleArea.appendChild(title);
