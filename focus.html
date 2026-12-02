@@ -52,6 +52,9 @@
             FOCUS SESSION
         </span>
 
+        <p class="focus-session-task" data-focus-session-task>
+            Choose a task below.
+        </p>
 
         <div class="focus-timer">
             00:00
@@ -69,6 +72,7 @@
 
             <button
                 class="focus-time-button"
+                data-minutes="10"
                 type="button">
 
                 <strong>10</strong>
@@ -79,6 +83,7 @@
 
             <button
                 class="focus-time-button"
+                data-minutes="15"
                 type="button">
 
                 <strong>15</strong>
@@ -89,6 +94,7 @@
 
             <button
                 class="focus-time-button"
+                data-minutes="20"
                 type="button">
 
                 <strong>20</strong>
@@ -99,6 +105,18 @@
 
             <button
                 class="focus-time-button"
+                data-minutes="25"
+                type="button">
+
+                <strong>25</strong>
+                <span>min</span>
+
+            </button>
+
+
+            <button
+                class="focus-time-button"
+                data-minutes="30"
                 type="button">
 
                 <strong>30</strong>
@@ -109,6 +127,7 @@
 
             <button
                 class="focus-time-button"
+                data-minutes="45"
                 type="button">
 
                 <strong>45</strong>
@@ -119,6 +138,7 @@
 
             <button
                 class="focus-time-button"
+                data-minutes="60"
                 type="button">
 
                 <strong>60</strong>
@@ -126,6 +146,25 @@
 
             </button>
 
+        </div>
+
+        <div class="focus-custom-time">
+            <label for="focus-custom-minutes">Custom duration</label>
+            <div class="focus-custom-controls">
+                <input
+                    id="focus-custom-minutes"
+                    type="number"
+                    min="1"
+                    step="1"
+                    inputmode="numeric"
+                    placeholder="Minutes">
+                <button
+                    class="focus-custom-button"
+                    type="button">
+                    Set time
+                </button>
+            </div>
+            <p class="focus-custom-error" role="status"></p>
         </div>
 
 
@@ -169,11 +208,16 @@
 
             <div class="focus-task-content">
 
-                <strong>No active task</strong>
-
-                <span>
-                    Create a routine and add tasks to begin.
-                </span>
+                <label for="focus-task-input">What are you focusing on?</label>
+                <input
+                    id="focus-task-input"
+                    type="text"
+                    maxlength="120"
+                    placeholder="e.g. Mathematics homework"
+                    autocomplete="off">
+                <p class="focus-task-hint">
+                    Your task is saved automatically and shown during your session.
+                </p>
 
             </div>
 

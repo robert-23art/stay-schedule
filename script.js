@@ -18,6 +18,7 @@ const STORAGE_KEY = "stayScheduledDataV2";
 const DEFAULT_DATA = {
     routines: [],
     goals: [],
+    focusSessions: [],
 
     stats: {
         focusMinutesToday: 0,
@@ -30,7 +31,10 @@ const DEFAULT_DATA = {
         selectedMinutes: 25,
         remainingSeconds: 0,
         running: false,
-        startedAt: null
+        startedAt: null,
+        sessionStartedAt: null,
+        lastCompletedAt: null,
+        task: ""
     }
 };
 
@@ -60,6 +64,15 @@ function loadData() {
         return {
             ...structuredClone(DEFAULT_DATA),
             ...parsed,
+            routines: Array.isArray(parsed.routines)
+                ? parsed.routines
+                : [],
+            goals: Array.isArray(parsed.goals)
+                ? parsed.goals
+                : [],
+            focusSessions: Array.isArray(parsed.focusSessions)
+                ? parsed.focusSessions
+                : [],
             stats: {
                 ...DEFAULT_DATA.stats,
                 ...(parsed.stats || {})
@@ -110,6 +123,78 @@ function getDateKey(date) {
     const day = String(date.getDate()).padStart(2, "0");
 
     return `${year}-${month}-${day}`;
+}
+
+
+function getFocusSessionDateKey(session) {
+    if (session.dateKey) {
+        return session.dateKey;
+    }
+
+    const completedAt = new Date(session.completedAt);
+
+    return Number.isNaN(completedAt.getTime())
+        ? ""
+        : getDateKey(completedAt);
+}
+
+
+function getFocusSessionsThisWeek() {
+    const today = new Date();
+    const monday = new Date(today);
+    const mondayOffset = today.getDay() === 0
+        ? -6
+        : 1 - today.getDay();
+
+    monday.setDate(today.getDate() + mondayOffset);
+    monday.setHours(0, 0, 0, 0);
+
+    const mondayKey = getDateKey(monday);
+    const currentDateKey = todayKey();
+
+    return appData.focusSessions.filter(session => {
+        const dateKey = getFocusSessionDateKey(session);
+
+        return dateKey >= mondayKey && dateKey <= currentDateKey;
+    });
+}
+
+
+function getFocusSessionCountThisWeek() {
+    const sessions = getFocusSessionsThisWeek();
+
+    return appData.focusSessions.length === 0
+        ? appData.stats.focusSessionsThisWeek
+        : sessions.length;
+}
+
+
+function getFocusMinutesThisWeek() {
+    const sessions = getFocusSessionsThisWeek();
+
+    if (appData.focusSessions.length === 0) {
+        return appData.stats.focusMinutesToday;
+    }
+
+    return sessions.reduce(
+        (total, session) => total + (Number(session.durationMinutes) || 0),
+        0
+    );
+}
+
+
+function formatFocusDuration(minutes) {
+    const totalMinutes = Math.max(0, Math.floor(minutes));
+    const hours = Math.floor(totalMinutes / 60);
+    const remainingMinutes = totalMinutes % 60;
+
+    if (hours === 0) {
+        return `${totalMinutes} min`;
+    }
+
+    return remainingMinutes === 0
+        ? `${hours} hr`
+        : `${hours} hr ${remainingMinutes} min`;
 }
 
 
@@ -465,6 +550,7 @@ function renderHome() {
     renderHomeSchedule();
     renderHomeProgress();
     renderHomeGoals();
+    renderHomeFocusSummary();
     renderHomeStreak();
 }
 
@@ -755,6 +841,28 @@ function renderHomeProgress() {
                 `${stats.completed} of ${stats.total} tasks completed today`;
         }
     });
+}
+
+
+function renderHomeFocusSummary() {
+    const summary = document.querySelector(".home-focus-summary");
+
+    if (!summary) {
+        return;
+    }
+
+    const minutes = summary.querySelector("[data-focus-minutes]");
+    const sessions = summary.querySelector("[data-focus-sessions]");
+
+    if (minutes) {
+        minutes.textContent = formatFocusDuration(
+            appData.stats.focusMinutesToday
+        );
+    }
+
+    if (sessions) {
+        sessions.textContent = getFocusSessionCountThisWeek();
+    }
 }
 
 
@@ -1218,6 +1326,78 @@ function renderProgressPage() {
     updateWeekGraph();
     updateCategoryProgress();
     updateAchievements();
+    updateFocusProgress();
+}
+
+
+function updateFocusProgress() {
+    const minutes = document.querySelector("[data-focus-week-minutes]");
+    const sessions = document.querySelector("[data-focus-week-sessions]");
+    const historyList = document.querySelector("[data-focus-history-list]");
+
+    if (minutes) {
+        minutes.textContent = formatFocusDuration(getFocusMinutesThisWeek());
+    }
+
+    if (sessions) {
+        sessions.textContent = getFocusSessionCountThisWeek();
+    }
+
+    if (!historyList) {
+        return;
+    }
+
+    clearElement(historyList);
+
+    const recentSessions = [...appData.focusSessions]
+        .sort((left, right) =>
+            new Date(right.completedAt) - new Date(left.completedAt)
+        )
+        .slice(0, 5);
+
+    if (recentSessions.length === 0) {
+        historyList.appendChild(
+            createElement(
+                "p",
+                "focus-history-empty",
+                "Complete a Focus session to start your history."
+            )
+        );
+        return;
+    }
+
+    recentSessions.forEach(session => {
+        const item = createElement("div", "focus-history-item");
+        const details = createElement("div", "focus-history-details");
+        const task = createElement(
+            "strong",
+            "",
+            session.task || "Focus session"
+        );
+        const date = new Date(session.completedAt);
+        const dateLabel = Number.isNaN(date.getTime())
+            ? ""
+            : date.toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric"
+            });
+        const metadata = createElement(
+            "span",
+            "",
+            dateLabel ? `Completed ${dateLabel}` : "Completed"
+        );
+        const duration = createElement(
+            "strong",
+            "focus-history-duration",
+            formatFocusDuration(Number(session.durationMinutes) || 0)
+        );
+
+        details.appendChild(task);
+        details.appendChild(metadata);
+        item.appendChild(details);
+        item.appendChild(duration);
+        historyList.appendChild(item);
+    });
 }
 
 
@@ -1955,6 +2135,13 @@ function renderGoalsPage() {
         }
     }
 
+    const goalCount = page.querySelector(".goal-count");
+
+    if (goalCount) {
+        const count = appData.goals.length;
+        goalCount.textContent = `${count} goal${count === 1 ? "" : "s"}`;
+    }
+
     updateGoalSummary(page);
 }
 
@@ -1966,6 +2153,7 @@ function createGoalPageCard(goal) {
         "article",
         `goal-card ${normalizeCategory(goal.category)}`
     );
+    card.dataset.goalId = goal.id;
 
     const top = createElement(
         "div",
@@ -2080,6 +2268,7 @@ function createGoalPageCard(goal) {
     update.type = "button";
     update.dataset.action = "update-goal";
     update.dataset.id = goal.id;
+    update.setAttribute("aria-label", `Update progress for ${goal.name}`);
 
     bottom.appendChild(update);
 
@@ -2097,12 +2286,15 @@ function updateGoalSummary(page) {
         ".goal-summary-card"
     );
 
-    const active = appData.goals.length;
+    const completed = appData.goals.filter(
+        goal => getGoalProgress(goal) >= 100
+    ).length;
+    const active = appData.goals.length - completed;
     const average = getAverageGoalProgress();
 
     const values = [
         active,
-        0,
+        completed,
         average,
         getGoalAchievements()
     ];
@@ -2130,6 +2322,150 @@ function getGoalAchievements() {
 }
 
 
+function openUpdateGoalModal(id) {
+    const goal = appData.goals.find(item => item.id === id);
+
+    if (!goal) {
+        return;
+    }
+
+    const modal = createModal("Update goal progress");
+    const form = createElement("form", "app-form goal-update-form");
+    const goalName = createElement("p", "goal-update-name", goal.name);
+    const group = createElement("div", "form-group");
+    const label = createElement("label", "form-label", "Current value");
+    const input = createElement("input", "goal-update-input");
+
+    label.htmlFor = "goal-current-value";
+    input.id = "goal-current-value";
+    input.name = "current";
+    input.type = "number";
+    input.min = "0";
+    input.step = "any";
+    input.required = true;
+    input.value = goal.current;
+    input.inputMode = "decimal";
+
+    group.appendChild(label);
+
+    const valueControls = createElement("div", "goal-value-controls");
+    const decrease = createElement("button", "goal-value-step", "−");
+    decrease.type = "button";
+    decrease.setAttribute("aria-label", "Decrease current value");
+
+    const increase = createElement("button", "goal-value-step", "+");
+    increase.type = "button";
+    increase.setAttribute("aria-label", "Increase current value");
+
+    valueControls.appendChild(decrease);
+    valueControls.appendChild(input);
+    valueControls.appendChild(increase);
+    group.appendChild(valueControls);
+
+    const preview = createElement("div", "goal-update-preview");
+    const previewDetails = createElement("div", "goal-update-preview-details");
+    const previewValue = createElement("span", "goal-update-preview-value");
+    const previewPercentage = createElement("strong", "goal-update-preview-percentage");
+    const previewBar = createElement("div", "goal-update-preview-bar");
+    const previewFill = createElement("div", "goal-update-preview-fill");
+    const feedback = createElement("p", "goal-update-feedback");
+
+    previewBar.appendChild(previewFill);
+    previewDetails.appendChild(previewValue);
+    previewDetails.appendChild(previewPercentage);
+    preview.appendChild(previewDetails);
+    preview.appendChild(previewBar);
+    preview.appendChild(feedback);
+
+    const actions = createElement("div", "modal-actions");
+    const cancel = createElement("button", "modal-cancel", "Cancel");
+    cancel.type = "button";
+    cancel.addEventListener("click", closeModal);
+
+    const save = createElement("button", "modal-submit", "Save Progress");
+    save.type = "submit";
+    actions.appendChild(cancel);
+    actions.appendChild(save);
+
+    function updatePreview() {
+        const value = Number(input.value);
+
+        if (!input.value || !Number.isFinite(value) || value < 0) {
+            previewValue.textContent = `— / ${getGoalUnitText(goal, goal.target)}`;
+            previewPercentage.textContent = "0%";
+            previewFill.style.width = "0%";
+            feedback.textContent = "";
+            return;
+        }
+
+        const previewGoal = {
+            ...goal,
+            current: value
+        };
+        const percentage = getGoalProgress(previewGoal);
+
+        previewValue.textContent =
+            `${getGoalUnitText(goal, value)} / ${getGoalUnitText(goal, goal.target)}`;
+        previewPercentage.textContent = `${percentage}%`;
+        previewFill.style.width = `${percentage}%`;
+        feedback.textContent = percentage >= 100
+            ? "Goal reached — nice work!"
+            : `${getGoalUnitText(goal, getGoalRemaining(previewGoal))} to go`;
+    }
+
+    decrease.addEventListener("click", () => {
+        const value = Number(input.value) || 0;
+        input.value = String(Math.max(0, value - 1));
+        updatePreview();
+    });
+
+    increase.addEventListener("click", () => {
+        const value = Number(input.value) || 0;
+        input.value = String(value + 1);
+        updatePreview();
+    });
+
+    input.addEventListener("input", updatePreview);
+
+    form.appendChild(goalName);
+    form.appendChild(group);
+    form.appendChild(preview);
+    form.appendChild(actions);
+
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+
+        const current = Number(input.value);
+
+        if (!Number.isFinite(current) || current < 0) {
+            input.focus();
+            return;
+        }
+
+        const wasComplete = getGoalProgress(goal) >= 100;
+        goal.current = current;
+
+        if (getGoalProgress(goal) >= 100) {
+            goal.completedAt = goal.completedAt || new Date().toISOString();
+        } else {
+            delete goal.completedAt;
+        }
+
+        saveData();
+        closeModal();
+        renderAll();
+
+        if (!wasComplete && getGoalProgress(goal) >= 100) {
+            showToast("Goal reached — nice work!");
+        }
+    });
+
+    modal.body.appendChild(form);
+    updatePreview();
+    input.focus();
+}
+
+
 /* =========================================================
    FOCUS PAGE
 ========================================================= */
@@ -2141,42 +2477,14 @@ function renderFocusPage() {
         return;
     }
 
-    updateFocusTimerDisplay();
+    const taskInput = page.querySelector("#focus-task-input");
 
-    const taskCard = page.querySelector(".focus-task-card");
-
-    if (taskCard) {
-        const activeTask = findNextIncompleteTask();
-
-        const title =
-            taskCard.querySelector("h3");
-
-        const description =
-            taskCard.querySelector("p");
-
-        if (activeTask) {
-            if (title) {
-                title.textContent = activeTask.task.name;
-            }
-
-            if (description) {
-                description.textContent =
-                    activeTask.routine.name +
-                    (activeTask.routine.time
-                        ? ` • ${activeTask.routine.time}`
-                        : "");
-            }
-        } else {
-            if (title) {
-                title.textContent = "No active task";
-            }
-
-            if (description) {
-                description.textContent =
-                    "Create a routine and add tasks to start focusing.";
-            }
-        }
+    if (taskInput && taskInput.value !== appData.focus.task) {
+        taskInput.value = appData.focus.task;
     }
+
+    updateFocusSessionTask();
+    updateFocusTimerDisplay();
 
     const statCards = page.querySelectorAll(
         ".focus-stat-card"
@@ -2198,25 +2506,23 @@ function renderFocusPage() {
 
         if (number) {
             number.textContent =
-                appData.stats.focusSessionsThisWeek;
+                getFocusSessionCountThisWeek();
         }
     }
 }
 
 
-function findNextIncompleteTask() {
-    for (const routine of appData.routines) {
-        for (const task of routine.tasks) {
-            if (!task.completed) {
-                return {
-                    routine,
-                    task
-                };
-            }
-        }
+function updateFocusSessionTask() {
+    const task = document.querySelector("[data-focus-session-task]");
+
+    if (!task) {
+        return;
     }
 
-    return null;
+    task.textContent = appData.focus.task.trim()
+        || (appData.focus.running || appData.focus.sessionStartedAt
+            ? "Quick Focus Session"
+            : "Choose a task below.");
 }
 
 
@@ -2227,58 +2533,124 @@ function findNextIncompleteTask() {
 function setupFocusTimer() {
     const page = document.querySelector(".focus-page");
 
-    if (!page) {
-        return;
-    }
+    if (page) {
+        const durationButtons =
+            page.querySelectorAll(".focus-time-button");
 
-    const durationButtons =
-        document.querySelectorAll(".focus-time-button");
+        durationButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                if (!appData.focus.running) {
+                    setFocusDuration(Number(button.dataset.minutes));
+                }
+            });
 
-    durationButtons.forEach(button => {
-        button.addEventListener("click", () => {
-            if (appData.focus.running) {
-                return;
-            }
-
-            durationButtons.forEach(item =>
-                item.classList.remove("active")
+            button.classList.toggle(
+                "active",
+                Number(button.dataset.minutes) === appData.focus.selectedMinutes
             );
+        });
 
-            button.classList.add("active");
+        const taskInput = page.querySelector("#focus-task-input");
 
-            const minutes = parseInt(
-                button.textContent
-            );
-
-            if (!Number.isNaN(minutes)) {
-                appData.focus.selectedMinutes = minutes;
-                appData.focus.remainingSeconds =
-                    minutes * 60;
-
+        if (taskInput) {
+            taskInput.value = appData.focus.task;
+            taskInput.addEventListener("input", () => {
+                appData.focus.task = taskInput.value;
                 saveData();
-                updateFocusTimerDisplay();
-            }
-        });
-    });
+                updateFocusSessionTask();
+            });
+        }
 
-    const startButton =
-        document.querySelector(".focus-start-button");
+        const customInput = page.querySelector("#focus-custom-minutes");
+        const customButton = page.querySelector(".focus-custom-button");
 
-    if (startButton) {
-        startButton.addEventListener("click", () => {
-            toggleFocusTimer();
-        });
+        if (customButton && customInput) {
+            customButton.addEventListener("click", () => {
+                const minutes = Number(customInput.value);
+                const error = page.querySelector(".focus-custom-error");
+
+                if (
+                    !Number.isSafeInteger(minutes) ||
+                    minutes <= 0 ||
+                    !Number.isSafeInteger(minutes * 60)
+                ) {
+                    if (error) {
+                        error.textContent =
+                            "Enter a whole number greater than zero.";
+                    }
+
+                    customInput.focus();
+                    return;
+                }
+
+                if (error) {
+                    error.textContent = "";
+                }
+
+                setFocusDuration(minutes);
+            });
+        }
+
+        const startButton = page.querySelector(".focus-start-button");
+
+        if (startButton) {
+            startButton.addEventListener("click", toggleFocusTimer);
+        }
     }
 
     if (appData.focus.running) {
+        if (!appData.focus.startedAt) {
+            appData.focus.startedAt = Date.now();
+        }
+
+        if (!appData.focus.sessionStartedAt) {
+            appData.focus.sessionStartedAt = appData.focus.startedAt;
+            saveData();
+        }
+
         startFocusInterval();
     }
+
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && appData.focus.running) {
+            updateFocusTimer();
+        }
+    });
+}
+
+
+function setFocusDuration(minutes) {
+    if (
+        appData.focus.running ||
+        !Number.isSafeInteger(minutes) ||
+        minutes <= 0 ||
+        !Number.isSafeInteger(minutes * 60)
+    ) {
+        return;
+    }
+
+    appData.focus.selectedMinutes = minutes;
+    appData.focus.remainingSeconds = minutes * 60;
+    appData.focus.startedAt = null;
+    appData.focus.sessionStartedAt = null;
+    appData.focus.lastCompletedAt = null;
+
+    document.querySelectorAll(".focus-time-button").forEach(button => {
+        button.classList.toggle(
+            "active",
+            Number(button.dataset.minutes) === minutes
+        );
+    });
+
+    saveData();
+    updateFocusTimerDisplay();
+    updateFocusSessionTask();
 }
 
 
 function toggleFocusTimer() {
     if (appData.focus.running) {
-        stopFocusTimer(false);
+        stopFocusTimer();
     } else {
         startFocusTimer();
     }
@@ -2294,8 +2666,13 @@ function startFocusTimer() {
             appData.focus.selectedMinutes * 60;
     }
 
+    const now = Date.now();
+
     appData.focus.running = true;
-    appData.focus.startedAt = Date.now();
+    appData.focus.startedAt = now;
+    appData.focus.sessionStartedAt =
+        appData.focus.sessionStartedAt || now;
+    appData.focus.lastCompletedAt = null;
 
     saveData();
 
@@ -2307,57 +2684,100 @@ function startFocusTimer() {
 function startFocusInterval() {
     clearInterval(focusInterval);
 
-    focusInterval = setInterval(() => {
-        if (!appData.focus.running) {
-            clearInterval(focusInterval);
-            return;
-        }
+    updateFocusTimer();
 
-        appData.focus.remainingSeconds--;
-
-        updateFocusTimerDisplay();
-
-        if (appData.focus.remainingSeconds <= 0) {
-            finishFocusTimer();
-        }
-    }, 1000);
+    if (appData.focus.running) {
+        focusInterval = setInterval(updateFocusTimer, 250);
+    }
 }
 
 
-function stopFocusTimer(save = true) {
-    appData.focus.running = false;
-    appData.focus.startedAt = null;
+function getFocusRemainingSeconds() {
+    if (
+        !appData.focus.running ||
+        !Number.isFinite(Number(appData.focus.startedAt))
+    ) {
+        return Math.max(0, Number(appData.focus.remainingSeconds) || 0);
+    }
 
-    clearInterval(focusInterval);
-    focusInterval = null;
+    const elapsedSeconds = Math.max(
+        0,
+        (Date.now() - Number(appData.focus.startedAt)) / 1000
+    );
 
-    if (save) {
-        saveData();
+    return Math.max(
+        0,
+        Math.ceil(appData.focus.remainingSeconds - elapsedSeconds)
+    );
+}
+
+
+function updateFocusTimer() {
+    if (!appData.focus.running) {
+        return;
+    }
+
+    if (getFocusRemainingSeconds() <= 0) {
+        finishFocusTimer();
+        return;
     }
 
     updateFocusTimerDisplay();
 }
 
 
-function finishFocusTimer() {
+function stopFocusTimer() {
+    if (!appData.focus.running) {
+        return;
+    }
+
+    appData.focus.remainingSeconds = getFocusRemainingSeconds();
     appData.focus.running = false;
-    appData.focus.remainingSeconds = 0;
     appData.focus.startedAt = null;
-
-    appData.stats.focusMinutesToday +=
-        appData.focus.selectedMinutes;
-
-    appData.stats.focusSessionsThisWeek++;
-
-    saveData();
 
     clearInterval(focusInterval);
     focusInterval = null;
 
+    saveData();
     updateFocusTimerDisplay();
-    renderFocusPage();
+}
 
-    alert("Focus session complete. Nice work!");
+
+function finishFocusTimer() {
+    if (!appData.focus.running) {
+        return;
+    }
+
+    const completedAt = new Date();
+    const durationMinutes = appData.focus.selectedMinutes;
+    const startedAt = Number(appData.focus.sessionStartedAt)
+        || completedAt.getTime() - durationMinutes * 60 * 1000;
+
+    appData.focusSessions.push({
+        id: generateId("focus"),
+        task: appData.focus.task.trim() || "Quick Focus Session",
+        durationMinutes,
+        startedAt: new Date(startedAt).toISOString(),
+        completedAt: completedAt.toISOString(),
+        dateKey: getDateKey(completedAt)
+    });
+
+    appData.stats.focusMinutesToday += durationMinutes;
+    appData.stats.focusSessionsThisWeek =
+        getFocusSessionsThisWeek().length;
+
+    appData.focus.running = false;
+    appData.focus.remainingSeconds = 0;
+    appData.focus.startedAt = null;
+    appData.focus.sessionStartedAt = null;
+    appData.focus.lastCompletedAt = completedAt.toISOString();
+
+    clearInterval(focusInterval);
+    focusInterval = null;
+
+    saveData();
+    renderAll();
+    showToast("Focus session complete — great work!");
 }
 
 
@@ -2368,8 +2788,23 @@ function updateFocusTimerDisplay() {
         return;
     }
 
-    const totalSeconds =
-        Math.max(0, appData.focus.remainingSeconds);
+    document.querySelectorAll(
+        ".focus-time-button, #focus-custom-minutes, .focus-custom-button"
+    ).forEach(control => {
+        control.disabled = appData.focus.running;
+    });
+
+    let totalSeconds;
+
+    if (appData.focus.running) {
+        totalSeconds = getFocusRemainingSeconds();
+    } else if (appData.focus.remainingSeconds > 0) {
+        totalSeconds = appData.focus.remainingSeconds;
+    } else if (appData.focus.lastCompletedAt) {
+        totalSeconds = 0;
+    } else {
+        totalSeconds = appData.focus.selectedMinutes * 60;
+    }
 
     const minutes = Math.floor(
         totalSeconds / 60
@@ -2387,7 +2822,21 @@ function updateFocusTimerDisplay() {
         button.textContent =
             appData.focus.running
                 ? "Pause Focus"
-                : "Start Focus";
+                : appData.focus.sessionStartedAt
+                    ? "Resume Focus"
+                    : "Start Focus";
+    }
+
+    const label = document.querySelector(".focus-timer-label");
+
+    if (label) {
+        label.textContent = appData.focus.running
+            ? "Your focus session is in progress."
+            : appData.focus.sessionStartedAt
+                ? "Your session is paused."
+                : appData.focus.lastCompletedAt
+                    ? "Focus session complete."
+                    : "Choose a session to get started.";
     }
 }
 
@@ -2459,6 +2908,24 @@ function closeModal() {
     if (modal) {
         modal.remove();
     }
+}
+
+
+function showToast(message) {
+    const previousToast = document.querySelector(".app-toast");
+
+    if (previousToast) {
+        previousToast.remove();
+    }
+
+    const toast = createElement("div", "app-toast", message);
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    document.body.appendChild(toast);
+
+    window.setTimeout(() => {
+        toast.remove();
+    }, 3500);
 }
 
 
