@@ -10,8 +10,11 @@
 const STORAGE_KEY = "stayScheduledDataV2";
 const ONBOARDING_STORAGE_KEY = "ss_onboarding_done";
 const EXPERIENCE_STORAGE_KEY = "ss_app_experience";
-const APP_VERSION = "1.0.0";
+const NOTIFICATION_HISTORY_KEY = "ss_notification_history";
+const NOTIFICATION_LAST_CHECK_KEY = "ss_notification_last_check";
+const APP_VERSION = "1.1.0";
 const DEFAULT_ROUTINE_TASK_MINUTES = 5;
+const DEFAULT_STREAK_REMINDER_TIME = "19:30";
 const DEFAULT_THEME_ID = "midnight-navy";
 const ROUTINE_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const FREE_WEEKLY_STREAK_FREEZES = 1;
@@ -45,6 +48,11 @@ const APP_FEATURES = [
         id: "routine-scheduling",
         title: "Routine scheduling",
         description: "Choose the days each routine appears and run tasks in order with automatic timers."
+    },
+    {
+        id: "routine-notifications",
+        title: "Routine Notifications",
+        description: "Set routine reminders and an optional daily Streak reminder. Browser notifications require permission."
     }
 ];
 
@@ -104,6 +112,10 @@ const DEFAULT_DATA = {
     activityDates: [],
     dailyEnergyCheckIns: {},
     streakFreezeUses: [],
+    notifications: {
+        dailyStreakReminderEnabled: false,
+        dailyStreakReminderTime: DEFAULT_STREAK_REMINDER_TIME
+    },
 
     stats: {
         focusMinutesToday: 0,
@@ -149,6 +161,8 @@ let focusAudioActiveSound = null;
 let focusAudioGeneration = 0;
 let focusAudioPending = false;
 let focusClockTimeout = null;
+let serviceWorkerRegistration = null;
+let notificationPollHandle = null;
 
 
 /* =========================================================
@@ -171,7 +185,11 @@ function loadData() {
             routines: Array.isArray(parsed.routines)
                 ? parsed.routines.map(routine => ({
                     ...routine,
-                    days: normalizeRoutineDays(routine?.days)
+                    days: normalizeRoutineDays(routine?.days),
+                    reminderEnabled: routine?.reminderEnabled === true,
+                    reminderTime: isValidReminderTime(routine?.reminderTime)
+                        ? routine.reminderTime
+                        : ""
                 }))
                 : [],
             goals: Array.isArray(parsed.goals)
@@ -194,6 +212,14 @@ function loadData() {
                 ...DEFAULT_DATA.stats,
                 ...(parsed.stats || {})
             },
+            history: parsed.history &&
+                typeof parsed.history === "object" &&
+                !Array.isArray(parsed.history)
+                ? parsed.history
+                : {},
+            notifications: normalizeNotificationSettings(
+                parsed.notifications
+            ),
             routineRun:
                 parsed.routineRun &&
                 typeof parsed.routineRun === "object"
@@ -382,6 +408,27 @@ function normalizeFocusSettings(settings) {
         || (focus.sessionStartedAt ? focus.goalId : null);
 
     return focus;
+}
+
+
+function isValidReminderTime(value) {
+    return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(String(value || ""));
+}
+
+
+function normalizeNotificationSettings(settings) {
+    const saved = settings && typeof settings === "object"
+        ? settings
+        : {};
+
+    return {
+        dailyStreakReminderEnabled:
+            saved.dailyStreakReminderEnabled === true,
+        dailyStreakReminderTime:
+            isValidReminderTime(saved.dailyStreakReminderTime)
+                ? saved.dailyStreakReminderTime
+                : DEFAULT_STREAK_REMINDER_TIME
+    };
 }
 
 
@@ -1600,6 +1647,10 @@ function createHomeRoutineCard(routine) {
 
     titleArea.appendChild(title);
     titleArea.appendChild(category);
+    const reminderBadge = createRoutineReminderBadge(routine);
+    if (reminderBadge) {
+        titleArea.appendChild(reminderBadge);
+    }
 
     const menu = createRoutineMenu(routine, "more-button");
 
@@ -2086,6 +2137,10 @@ function createRoutinePageCard(routine) {
             `Scheduled: ${getRoutineDaysLabel(routine.days)}`
         )
     );
+    const reminderBadge = createRoutineReminderBadge(routine);
+    if (reminderBadge) {
+        titleArea.appendChild(reminderBadge);
+    }
 
     const menu = createRoutineMenu(routine, "routine-more");
 
@@ -2201,6 +2256,26 @@ function createRoutinePageCard(routine) {
     card.appendChild(bottom);
 
     return card;
+}
+
+
+function createRoutineReminderBadge(routine) {
+    if (
+        routine.reminderEnabled !== true ||
+        !isValidReminderTime(routine.reminderTime)
+    ) {
+        return null;
+    }
+
+    const badge = createElement("span", "routine-reminder-badge");
+    badge.setAttribute("aria-label", `Reminder at ${routine.reminderTime}`);
+    const bell = createElement("span", "", "🔔");
+    bell.setAttribute("aria-hidden", "true");
+    badge.appendChild(bell);
+    badge.appendChild(
+        createElement("time", "", routine.reminderTime)
+    );
+    return badge;
 }
 
 
@@ -4451,6 +4526,116 @@ function openProfileModal() {
 
     appearance.appendChild(themeGrid);
 
+    const notifications = createElement(
+        "section",
+        "profile-notifications"
+    );
+    notifications.appendChild(
+        createElement(
+            "h3",
+            "profile-section-title",
+            "Routine Notifications"
+        )
+    );
+    notifications.appendChild(
+        createElement(
+            "p",
+            "profile-section-description",
+            "Manage routine reminders and daily streak prompts."
+        )
+    );
+
+    const permissionRow = createElement(
+        "div",
+        "notification-permission-row"
+    );
+    permissionRow.appendChild(
+        createElement("span", "", "Notification status")
+    );
+    const permissionStatus = createElement(
+        "strong",
+        "notification-permission-status"
+    );
+    permissionStatus.dataset.notificationPermissionStatus = "true";
+    permissionRow.appendChild(permissionStatus);
+    notifications.appendChild(permissionRow);
+
+    const notificationActions = createElement(
+        "div",
+        "notification-actions"
+    );
+    const enableNotifications = createElement(
+        "button",
+        "secondary-form-button",
+        "Enable Notifications"
+    );
+    enableNotifications.type = "button";
+    enableNotifications.dataset.action = "enable-notifications";
+    const testNotification = createElement(
+        "button",
+        "secondary-form-button",
+        "Send Test Notification"
+    );
+    testNotification.type = "button";
+    testNotification.dataset.action = "send-test-notification";
+    notificationActions.appendChild(enableNotifications);
+    notificationActions.appendChild(testNotification);
+    notifications.appendChild(notificationActions);
+    notifications.appendChild(
+        createElement(
+            "p",
+            "notification-platform-hint",
+            "On iPhone, add Stay Scheduled to your Home Screen first. On Android, allow notifications in your browser settings."
+        )
+    );
+
+    const streakReminderToggle = createElement(
+        "label",
+        "notification-setting-toggle"
+    );
+    const streakReminderEnabled = createElement("input");
+    streakReminderEnabled.type = "checkbox";
+    streakReminderEnabled.id = "daily-streak-reminder-enabled";
+    streakReminderEnabled.checked =
+        appData.notifications.dailyStreakReminderEnabled;
+    streakReminderToggle.appendChild(streakReminderEnabled);
+    streakReminderToggle.appendChild(
+        createElement("span", "", "Daily Streak Reminder")
+    );
+    const streakReminderTimeGroup = createFormGroup(
+        "Reminder time",
+        "time",
+        "daily-streak-reminder-time",
+        "",
+        false
+    );
+    const streakReminderTime =
+        streakReminderTimeGroup.querySelector("input");
+    streakReminderTime.value =
+        appData.notifications.dailyStreakReminderTime;
+    streakReminderTime.disabled = !streakReminderEnabled.checked;
+
+    streakReminderEnabled.addEventListener("change", () => {
+        appData.notifications.dailyStreakReminderEnabled =
+            streakReminderEnabled.checked;
+        streakReminderTime.disabled = !streakReminderEnabled.checked;
+        saveData();
+    });
+    streakReminderTime.addEventListener("change", () => {
+        if (!isValidReminderTime(streakReminderTime.value)) {
+            streakReminderTime.value =
+                appData.notifications.dailyStreakReminderTime;
+            showToast("Choose a valid reminder time.");
+            return;
+        }
+
+        appData.notifications.dailyStreakReminderTime =
+            streakReminderTime.value;
+        saveData();
+    });
+    notifications.appendChild(streakReminderToggle);
+    notifications.appendChild(streakReminderTimeGroup);
+
     const plusPreview = createElement("aside", "plus-preview");
     plusPreview.appendChild(
         createElement("span", "plus-preview-label", "STAY SCHEDULED PLUS")
@@ -4502,6 +4687,7 @@ function openProfileModal() {
     form.appendChild(nameGroup);
     form.appendChild(preview);
     form.appendChild(appearance);
+    form.appendChild(notifications);
     form.appendChild(plusPreview);
     form.appendChild(guideActions);
     form.appendChild(actions);
@@ -4526,6 +4712,7 @@ function openProfileModal() {
 
     modal.body.appendChild(form);
     updateThemeSelection();
+    updateNotificationPermissionStatus();
     nameInput.focus();
 }
 
@@ -5037,6 +5224,412 @@ function showToast(message) {
 }
 
 
+function getNotificationPermissionLabel() {
+    if (!("Notification" in window)) {
+        return "Not enabled yet";
+    }
+
+    if (Notification.permission === "granted") {
+        return "Allowed";
+    }
+
+    if (Notification.permission === "denied") {
+        return "Blocked";
+    }
+
+    return "Not enabled yet";
+}
+
+
+function updateNotificationPermissionStatus() {
+    document
+        .querySelectorAll("[data-notification-permission-status]")
+        .forEach(status => {
+            status.textContent = getNotificationPermissionLabel();
+            status.dataset.permission = getNotificationPermissionLabel()
+                .toLowerCase()
+                .replace(/\s+/g, "-");
+        });
+}
+
+
+async function registerServiceWorker() {
+    const isLocalhost =
+        window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1";
+    const supportedProtocol = window.location.protocol === "https:" ||
+        (window.location.protocol === "http:" && isLocalhost);
+
+    if (
+        !window.isSecureContext ||
+        !supportedProtocol ||
+        !("serviceWorker" in navigator)
+    ) {
+        return null;
+    }
+
+    try {
+        serviceWorkerRegistration = await navigator.serviceWorker.register(
+            "./service-worker.js"
+        );
+        return serviceWorkerRegistration;
+    } catch (error) {
+        console.error("Could not register the Stay Scheduled service worker:", error);
+        return null;
+    }
+}
+
+
+async function enableBrowserNotifications() {
+    if (!("Notification" in window)) {
+        updateNotificationPermissionStatus();
+        showToast("Notifications aren't supported by this browser.");
+        return;
+    }
+
+    if (!window.isSecureContext) {
+        showToast("Notifications require HTTPS or localhost.");
+        return;
+    }
+
+    if (Notification.permission === "denied") {
+        updateNotificationPermissionStatus();
+        showToast("Notifications are blocked. Change this in browser settings.");
+        return;
+    }
+
+    try {
+        const permission = Notification.permission === "granted"
+            ? "granted"
+            : await Notification.requestPermission();
+        updateNotificationPermissionStatus();
+
+        if (permission === "granted") {
+            await registerServiceWorker();
+            showToast("Notifications are allowed.");
+        } else if (permission === "denied") {
+            showToast("Notifications are blocked. Change this in browser settings.");
+        } else {
+            showToast("Notifications haven't been enabled yet.");
+        }
+    } catch (error) {
+        console.error("Could not request notification permission:", error);
+        updateNotificationPermissionStatus();
+        showToast("Could not enable notifications.");
+    }
+}
+
+
+async function showSystemNotification(title, body, notificationKey, url) {
+    if (!("Notification" in window) || Notification.permission !== "granted") {
+        return false;
+    }
+
+    const iconUrl = new URL("images/panda.png", window.location.href).href;
+    const options = {
+        body,
+        icon: iconUrl,
+        badge: iconUrl,
+        tag: `stay-scheduled-${notificationKey}`,
+        renotify: false,
+        data: { url }
+    };
+
+    try {
+        const registration = serviceWorkerRegistration ||
+            await registerServiceWorker();
+
+        if (registration) {
+            await registration.showNotification(title, options);
+            return true;
+        }
+
+        const notification = new Notification(title, options);
+        notification.onclick = () => {
+            window.focus();
+            window.location.href = url;
+            notification.close();
+        };
+        return true;
+    } catch (error) {
+        console.error("Could not show a system notification:", error);
+        return false;
+    }
+}
+
+
+async function sendTestNotification() {
+    if (!("Notification" in window) || Notification.permission !== "granted") {
+        updateNotificationPermissionStatus();
+        showToast("Enable notifications before sending a test.");
+        return;
+    }
+
+    const sent = await showSystemNotification(
+        "Stay Scheduled",
+        "Notifications are ready.",
+        `test-${Date.now()}`,
+        "./index.html"
+    );
+
+    if (sent) {
+        showToast("Test notification sent.");
+    } else {
+        showToast("Could not send the test notification.");
+    }
+}
+
+
+function showInAppReminderBanner(notificationKey, title, body, url) {
+    const duplicate = [...document.querySelectorAll(
+        ".routine-reminder-banner"
+    )].some(banner => banner.dataset.notificationKey === notificationKey);
+
+    if (duplicate) {
+        return;
+    }
+
+    const banner = createElement("aside", "routine-reminder-banner");
+    banner.dataset.notificationKey = notificationKey;
+    banner.setAttribute("role", "status");
+    banner.setAttribute("aria-live", "polite");
+
+    const copy = createElement("div", "routine-reminder-copy");
+    copy.appendChild(createElement("strong", "", title));
+    copy.appendChild(createElement("span", "", body));
+
+    const open = createElement(
+        "button",
+        "routine-reminder-open",
+        url === "./routines.html" ? "View routines" : "Open Focus"
+    );
+    open.type = "button";
+    open.dataset.action = url === "./routines.html"
+        ? "open-routines"
+        : "open-focus";
+
+    const dismiss = createElement(
+        "button",
+        "routine-reminder-dismiss",
+        "×"
+    );
+    dismiss.type = "button";
+    dismiss.dataset.action = "dismiss-reminder-banner";
+    dismiss.setAttribute("aria-label", "Dismiss reminder");
+
+    banner.appendChild(copy);
+    banner.appendChild(open);
+    banner.appendChild(dismiss);
+    document.body.appendChild(banner);
+
+    window.setTimeout(() => banner.remove(), 15000);
+}
+
+
+function claimNotificationForToday(notificationKey) {
+    let history = [];
+
+    try {
+        const saved = localStorage.getItem(NOTIFICATION_HISTORY_KEY);
+        const parsed = saved ? JSON.parse(saved) : [];
+        history = Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+        console.error("Could not read notification history:", error);
+    }
+
+    if (history.includes(notificationKey)) {
+        return false;
+    }
+
+    history.push(notificationKey);
+    localStorage.setItem(
+        NOTIFICATION_HISTORY_KEY,
+        JSON.stringify(history.slice(-500))
+    );
+    return true;
+}
+
+
+async function dispatchScheduledReminder(
+    notificationKey,
+    title,
+    body,
+    url
+) {
+    if (!claimNotificationForToday(notificationKey)) {
+        return;
+    }
+
+    if ("Notification" in window && Notification.permission === "granted") {
+        const sent = await showSystemNotification(
+            title,
+            body,
+            notificationKey,
+            url
+        );
+
+        if (!sent) {
+            showInAppReminderBanner(notificationKey, title, body, url);
+        }
+        return;
+    }
+
+    showInAppReminderBanner(notificationKey, title, body, url);
+}
+
+
+function getLocalTimeString(date) {
+    return `${String(date.getHours()).padStart(2, "0")}:${
+        String(date.getMinutes()).padStart(2, "0")
+    }`;
+}
+
+
+function reminderTimeWasReached(reminderTime, now, previousCheck) {
+    const currentTime = getLocalTimeString(now);
+
+    if (currentTime === reminderTime) {
+        return true;
+    }
+
+    if (!previousCheck || getDateKey(previousCheck) !== getDateKey(now)) {
+        return false;
+    }
+
+    const elapsed = now.getTime() - previousCheck.getTime();
+    return elapsed >= 0 &&
+        elapsed <= 5 * 60 * 1000 &&
+        getLocalTimeString(previousCheck) < reminderTime &&
+        currentTime >= reminderTime;
+}
+
+
+function hasTaskOrFocusActivityToday() {
+    const today = todayKey();
+    const completedTasks = Number(
+        appData.history?.[today]?.completedTasks
+    ) || 0;
+    const completedFocus = appData.focusSessions.some(session => {
+        return getFocusSessionDateKey(session) === today &&
+            Number(session.durationMinutes) > 0;
+    });
+
+    return completedTasks > 0 || completedFocus;
+}
+
+
+function checkScheduledNotifications() {
+    const isLocalhost =
+        window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1";
+    const hasStableOrigin = window.location.protocol === "https:" ||
+        (window.location.protocol === "http:" && isLocalhost);
+
+    if (
+        hasStableOrigin &&
+        navigator.locks &&
+        typeof navigator.locks.request === "function"
+    ) {
+        navigator.locks.request(
+            "stay-scheduled-notification-check",
+            { ifAvailable: true },
+            lock => {
+                if (lock) {
+                    processScheduledNotifications();
+                }
+            }
+        ).catch(error => {
+            console.error("Could not coordinate notification checks:", error);
+        });
+        return;
+    }
+
+    processScheduledNotifications();
+}
+
+
+function processScheduledNotifications() {
+    const now = new Date();
+    const nowTimestamp = now.getTime();
+    const previousTimestamp = Number(
+        localStorage.getItem(NOTIFICATION_LAST_CHECK_KEY)
+    ) || 0;
+    const previousCheck = previousTimestamp
+        ? new Date(previousTimestamp)
+        : null;
+
+    localStorage.setItem(
+        NOTIFICATION_LAST_CHECK_KEY,
+        String(nowTimestamp)
+    );
+
+    appData.routines.forEach(routine => {
+        if (
+            routine.reminderEnabled !== true ||
+            !isValidReminderTime(routine.reminderTime) ||
+            !normalizeRoutineDays(routine.days).includes(getTodayRoutineDay()) ||
+            !reminderTimeWasReached(routine.reminderTime, now, previousCheck)
+        ) {
+            return;
+        }
+
+        const firstTask = routine.tasks?.[0]?.name;
+        const body = firstTask
+            ? `Starts with: ${firstTask}`
+            : "Start your routine when you're ready.";
+        void dispatchScheduledReminder(
+            `routine:${todayKey()}:${routine.id}`,
+            `Time for ${routine.name}`,
+            body,
+            "./routines.html"
+        );
+    });
+
+    if (
+        appData.notifications.dailyStreakReminderEnabled &&
+        isValidReminderTime(appData.notifications.dailyStreakReminderTime) &&
+        reminderTimeWasReached(
+            appData.notifications.dailyStreakReminderTime,
+            now,
+            previousCheck
+        ) &&
+        !hasTaskOrFocusActivityToday()
+    ) {
+        void dispatchScheduledReminder(
+            `streak:${todayKey()}`,
+            "Keep your streak on track",
+            "A short routine task or Focus session will count for today.",
+            "./focus.html"
+        );
+    }
+}
+
+
+function setupNotificationScheduler() {
+    if (notificationPollHandle !== null) {
+        window.clearInterval(notificationPollHandle);
+    }
+
+    void registerServiceWorker();
+    checkScheduledNotifications();
+    notificationPollHandle = window.setInterval(
+        checkScheduledNotifications,
+        25000
+    );
+
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+            updateNotificationPermissionStatus();
+            checkScheduledNotifications();
+        }
+    });
+    window.addEventListener("focus", () => {
+        updateNotificationPermissionStatus();
+        checkScheduledNotifications();
+    });
+}
+
+
 /* =========================================================
    NEW ROUTINE MODAL
 ========================================================= */
@@ -5102,6 +5695,57 @@ function openRoutineModal(routineToEdit = null) {
         "",
         false
     );
+
+    const reminderControls = createElement(
+        "div",
+        "routine-reminder-controls"
+    );
+    const reminderToggle = createElement(
+        "label",
+        "routine-reminder-toggle"
+    );
+    const reminderEnabledInput = createElement("input");
+    reminderEnabledInput.type = "checkbox";
+    reminderEnabledInput.id = "routine-reminder-enabled";
+    reminderEnabledInput.checked =
+        routineToEdit?.reminderEnabled === true;
+    const reminderToggleText = createElement(
+        "span",
+        "",
+        "Reminder"
+    );
+    reminderToggle.appendChild(reminderEnabledInput);
+    reminderToggle.appendChild(reminderToggleText);
+
+    const reminderTimeGroup = createFormGroup(
+        "Reminder Time",
+        "time",
+        "routine-reminder-time",
+        "",
+        false
+    );
+    const reminderTimeInput =
+        reminderTimeGroup.querySelector("input");
+    reminderTimeInput.value = isValidReminderTime(
+        routineToEdit?.reminderTime
+    )
+        ? routineToEdit.reminderTime
+        : "";
+    reminderTimeInput.disabled = !reminderEnabledInput.checked;
+    reminderTimeInput.required = reminderEnabledInput.checked;
+    reminderControls.appendChild(reminderToggle);
+    reminderControls.appendChild(reminderTimeGroup);
+    reminderControls.appendChild(
+        createElement(
+            "p",
+            "form-hint",
+            "Get a notification at this time when the routine is scheduled."
+        )
+    );
+    reminderEnabledInput.addEventListener("change", () => {
+        reminderTimeInput.disabled = !reminderEnabledInput.checked;
+        reminderTimeInput.required = reminderEnabledInput.checked;
+    });
 
     if (routineToEdit) {
         nameGroup.querySelector("input").value = routineToEdit.name;
@@ -5244,6 +5888,7 @@ function openRoutineModal(routineToEdit = null) {
     form.appendChild(nameGroup);
     form.appendChild(categoryGroup);
     form.appendChild(timeGroup);
+    form.appendChild(reminderControls);
     form.appendChild(scheduleGroup);
     form.appendChild(tasksLabel);
     form.appendChild(tasksHint);
@@ -5262,6 +5907,9 @@ function openRoutineModal(routineToEdit = null) {
 
         const time =
             form.querySelector("#routine-time").value;
+
+        const reminderEnabled = reminderEnabledInput.checked;
+        const reminderTime = reminderTimeInput.value;
 
         const days = dayButtons
             .filter(button =>
@@ -5288,6 +5936,12 @@ function openRoutineModal(routineToEdit = null) {
 
         if (!name) {
             alert("Give your routine a name.");
+            return;
+        }
+
+        if (reminderEnabled && !isValidReminderTime(reminderTime)) {
+            alert("Choose a reminder time or turn reminders off.");
+            reminderTimeInput.focus();
             return;
         }
 
@@ -5326,6 +5980,8 @@ function openRoutineModal(routineToEdit = null) {
             time,
             days,
             tasks,
+            reminderEnabled,
+            reminderTime,
             ...(routineToEdit
                 ? { updatedAt: new Date().toISOString() }
                 : { createdAt: new Date().toISOString() })
@@ -5693,6 +6349,18 @@ function setupGlobalEvents() {
                 openProfileModal();
                 break;
 
+            case "enable-notifications":
+                void enableBrowserNotifications();
+                break;
+
+            case "send-test-notification":
+                void sendTestNotification();
+                break;
+
+            case "dismiss-reminder-banner":
+                target.closest(".routine-reminder-banner")?.remove();
+                break;
+
             case "replay-app-guide":
                 openOnboardingTour();
                 break;
@@ -5825,6 +6493,17 @@ function setupGlobalEvents() {
                     ? saved.profile
                     : {};
 
+            if (Array.isArray(saved.routines)) {
+                appData.routines = saved.routines.map(routine => ({
+                    ...routine,
+                    days: normalizeRoutineDays(routine?.days),
+                    reminderEnabled: routine?.reminderEnabled === true,
+                    reminderTime: isValidReminderTime(routine?.reminderTime)
+                        ? routine.reminderTime
+                        : ""
+                }));
+            }
+
             if (Array.isArray(saved.goals)) {
                 appData.goals = saved.goals
                     .map(normalizeGoal)
@@ -5835,6 +6514,12 @@ function setupGlobalEvents() {
                 appData.focusSessions = saved.focusSessions;
             }
 
+            appData.history =
+                saved.history &&
+                typeof saved.history === "object" &&
+                !Array.isArray(saved.history)
+                    ? saved.history
+                    : {};
             appData.dailyEnergyCheckIns =
                 normalizeDailyEnergyCheckIns(saved.dailyEnergyCheckIns);
             appData.activityDates = normalizeActivityDates(
@@ -5843,6 +6528,9 @@ function setupGlobalEvents() {
             );
             appData.streakFreezeUses =
                 normalizeStreakFreezeUses(saved.streakFreezeUses);
+            appData.notifications = normalizeNotificationSettings(
+                saved.notifications
+            );
 
             if (saved.stats && typeof saved.stats === "object") {
                 appData.stats = {
@@ -5867,11 +6555,14 @@ function setupGlobalEvents() {
             renderHomeGoals();
             renderHomeFocusSummary();
             renderHomeStreak();
+            renderHomeSchedule();
+            renderRoutinesPage();
             renderGoalsPage();
             renderFocusPage();
             updateFocusProgress();
             updateProgressStats();
             updateThemeSelection();
+            updateNotificationPermissionStatus();
         } catch (error) {
             console.error("Could not sync Stay Scheduled settings:", error);
         }
@@ -7103,6 +7794,7 @@ function initializeApp() {
 
     renderAll();
     setupRoutineRunner();
+    setupNotificationScheduler();
 
     if (localStorage.getItem(ONBOARDING_STORAGE_KEY) !== "true") {
         openOnboardingTour();

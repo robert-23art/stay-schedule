@@ -1,0 +1,17 @@
+{
+  "name": "Stay Scheduled",
+  "short_name": "Stay Scheduled",
+  "description": "Plan your day. Build your habits. Reach your goals.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1320",
+  "theme_color": "#0b1320",
+  "icons": [
+    {
+      "src": "images/panda.png",
+      "sizes": "1254x1254",
+      "type": "image/png"
+    }
+  ]
+}

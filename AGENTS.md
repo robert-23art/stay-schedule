@@ -32,6 +32,10 @@ These rules apply to every future change to Stay Scheduled.
 - Let users schedule routines for any combination of Monday through Sunday, with **Every day** and **Weekdays** shortcuts. New routines default to all seven days; older saved routines without days also remain scheduled every day.
 - Show only routines scheduled for the user's current local weekday in Home's **Today's Schedule**. Display each routine's scheduled days on the Routines page.
 - Each routine's options menu must provide working **Edit Routine** and **Delete Routine** actions. Editing supports the routine name, category, time, scheduled days, and ordered tasks; preserve completion state for tasks that remain.
+- Let each routine optionally enable a local reminder with a required `HH:MM` time. Show its bell and time on routine cards, and only notify on days that routine is scheduled.
+- Provide **Routine Notifications** in Profile & Appearance with browser permission status, an enable action, a test notification, and an optional daily Streak reminder (default time 19:30). The Streak reminder must not fire once a routine task or completed Focus session has been recorded that day.
+- Check reminder times against the local clock at a short interval and deduplicate each reminder by date in `localStorage`. Show an in-app banner when system notifications are unavailable or not allowed.
+- Treat these as local, foreground reminders: a browser timer cannot reliably run after the app is closed. Do not promise closed-app delivery; true scheduled push notifications require a Push API subscription and a server.
 - The Routine Runner shows the current and next activity, step count, and remaining time. Store its active step and timestamp-based timer state in `localStorage` so it can recover after reloads.
 - New routine activities default to **5 minutes**; older activities without a saved duration use the same fallback. Keep activity durations between 1 and 1440 minutes.
 - **Focus** is a standalone concentration session for one specific task with a configurable timer. It is not a routine.
@@ -62,6 +66,8 @@ These rules apply to every future change to Stay Scheduled.
 - Store user data in `localStorage` with a clear, consistent structure, and keep persisted state and rendered UI in sync.
 - Keep focus-session records and linked goal updates in the shared `localStorage` data so Focus, Home, Goals, and Progress remain consistent.
 - Generate focus sounds with Web Audio nodes and synthesized noise/tones only; keep them optional, quiet by default, and stopped or suspended whenever a session is not actively audible.
+- Link `manifest.json` from every app page and keep PWA paths relative to support GitHub Pages subdirectories. Register `service-worker.js` only in secure contexts; cache all local pages, styles, scripts, the manifest, and referenced images, update the cache version when the shell changes, and handle notification clicks within the app scope.
+- Use `images/panda.png` as the PWA icon and notification icon. Keep notification UI concise, permission-aware, and consistent with the English interface.
 - Keep the five destinations and their shared navigation consistent across pages.
 - Leave at least **130px** of bottom padding in the main app container so the final content can scroll clear of the fixed navigation.
 
@@ -72,6 +78,7 @@ These rules apply to every future change to Stay Scheduled.
 - Keep all app images, including navigation icons and the panda, in the root-level `images/` directory. Use clean lowercase filenames with hyphens, such as `panda.png` and `icon-progress.png`.
 - Reference local images, stylesheets, scripts, and pages with relative paths and never a leading slash (for example, `images/panda.png`, `style.css`, or `routines.html`). This keeps links working when GitHub Pages serves the app from a repository subdirectory.
 - Keep project specifications and reference notes in the root-level `docs/` directory.
+- Keep the PWA `manifest.json` and `service-worker.js` in the project root.
 - Preserve these locations when adding or updating pages and assets. Keep every reference in sync when renaming an asset; do not remove image assets.
 
 ## Monetization
