@@ -8,6 +8,9 @@
 ========================================================= */
 
 const STORAGE_KEY = "stayScheduledDataV2";
+const ONBOARDING_STORAGE_KEY = "ss_onboarding_done";
+const EXPERIENCE_STORAGE_KEY = "ss_app_experience";
+const APP_VERSION = "1.0.0";
 const DEFAULT_ROUTINE_TASK_MINUTES = 5;
 const DEFAULT_THEME_ID = "midnight-navy";
 const ROUTINE_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -19,6 +22,30 @@ const FOCUS_SOUNDS = [
     "soft-rain",
     "brown-noise",
     "gentle-clock"
+];
+const APP_FEATURES = [
+    {
+        id: "streak-calendar",
+        title: "Streak & Freezes",
+        description: "Review your current and best streak, monthly activity, and weekly Freeze balance.",
+        tip: "Your calendar marks active days and Freeze-protected days. Your weekly Freeze allowance resets every Monday."
+    },
+    {
+        id: "focus-sound",
+        title: "Focus Sound",
+        description: "Choose Soft Rain, Brown Noise, or Gentle Clock while a Focus timer is running.",
+        tip: "Focus sounds are optional and play only while your Focus timer is running."
+    },
+    {
+        id: "daily-check-in",
+        title: "Daily Energy Check-in",
+        description: "Set your energy level each day to get a practical pace suggestion from Panda."
+    },
+    {
+        id: "routine-scheduling",
+        title: "Routine scheduling",
+        description: "Choose the days each routine appears and run tasks in order with automatic timers."
+    }
 ];
 
 const APPEARANCE_THEMES = [
@@ -111,6 +138,8 @@ const DEFAULT_DATA = {
 ========================================================= */
 
 let appData = loadData();
+let experienceState = loadExperienceState();
+let onboardingSession = null;
 let focusInterval = null;
 let routineRunInterval = null;
 let focusAudioContext = null;
@@ -188,6 +217,39 @@ function loadData() {
         console.error("Could not load Stay Scheduled data:", error);
         return structuredClone(DEFAULT_DATA);
     }
+}
+
+
+function loadExperienceState() {
+    try {
+        const saved = localStorage.getItem(EXPERIENCE_STORAGE_KEY);
+        const parsed = saved ? JSON.parse(saved) : {};
+
+        return {
+            version: typeof parsed.version === "string"
+                ? parsed.version
+                : "",
+            seenFeatures: Array.isArray(parsed.seenFeatures)
+                ? [...new Set(parsed.seenFeatures.filter(
+                    featureId => typeof featureId === "string"
+                ))]
+                : []
+        };
+    } catch (error) {
+        console.error("Could not load Stay Scheduled feature history:", error);
+        return {
+            version: "",
+            seenFeatures: []
+        };
+    }
+}
+
+
+function saveExperienceState() {
+    localStorage.setItem(
+        EXPERIENCE_STORAGE_KEY,
+        JSON.stringify(experienceState)
+    );
 }
 
 
@@ -1033,6 +1095,7 @@ function openStreakOverviewModal() {
     overview.dataset.streakOverview = "";
     modal.body.appendChild(overview);
     renderStreakOverview(overview);
+    showFeatureTipOnce("streak-calendar", modal.body, overview);
     modal.modal.querySelector(".app-modal-close")?.focus();
 }
 
@@ -3528,6 +3591,13 @@ function setupFocusTimer() {
         const soundSelect = page.querySelector("#focus-sound-select");
 
         if (soundSelect) {
+            soundSelect.addEventListener("focus", () => {
+                showFeatureTipOnce(
+                    "focus-sound",
+                    page.querySelector(".focus-sound-section")
+                );
+            });
+
             soundSelect.addEventListener("change", () => {
                 appData.focus.sound = FOCUS_SOUNDS.includes(soundSelect.value)
                     ? soundSelect.value
@@ -4400,6 +4470,24 @@ function openProfileModal() {
         )
     );
 
+    const guideActions = createElement("div", "profile-guide-actions");
+    const replayGuide = createElement(
+        "button",
+        "secondary-form-button",
+        "Replay App Guide"
+    );
+    replayGuide.type = "button";
+    replayGuide.dataset.action = "replay-app-guide";
+    const whatsNew = createElement(
+        "button",
+        "secondary-form-button",
+        "What's New"
+    );
+    whatsNew.type = "button";
+    whatsNew.dataset.action = "open-whats-new";
+    guideActions.appendChild(replayGuide);
+    guideActions.appendChild(whatsNew);
+
     const actions = createElement("div", "modal-actions");
     const cancel = createElement("button", "modal-cancel", "Cancel");
     cancel.type = "button";
@@ -4415,6 +4503,7 @@ function openProfileModal() {
     form.appendChild(preview);
     form.appendChild(appearance);
     form.appendChild(plusPreview);
+    form.appendChild(guideActions);
     form.appendChild(actions);
 
     form.addEventListener("submit", event => {
@@ -4438,6 +4527,449 @@ function openProfileModal() {
     modal.body.appendChild(form);
     updateThemeSelection();
     nameInput.focus();
+}
+
+
+function openOnboardingTour() {
+    const modal = createModal("Welcome to Stay Scheduled");
+
+    onboardingSession = {
+        modal,
+        step: 1,
+        name: getProfileName(),
+        template: "empty"
+    };
+
+    renderOnboardingStep();
+}
+
+
+function renderOnboardingStep() {
+    if (!onboardingSession) {
+        return;
+    }
+
+    const { modal, step } = onboardingSession;
+    const body = modal.body;
+    clearElement(body);
+
+    const progress = createElement("div", "onboarding-progress");
+    progress.setAttribute("role", "progressbar");
+    progress.setAttribute("aria-label", `Step ${step} of 4`);
+    progress.setAttribute("aria-valuemin", "1");
+    progress.setAttribute("aria-valuemax", "4");
+    progress.setAttribute("aria-valuenow", String(step));
+    progress.appendChild(
+        createElement("span", "", `${step}/4`)
+    );
+    const progressTrack = createElement("span", "onboarding-progress-track");
+    const progressFill = createElement("span", "onboarding-progress-fill");
+    progressFill.style.width = `${step * 25}%`;
+    progressTrack.appendChild(progressFill);
+    progress.appendChild(progressTrack);
+    body.appendChild(progress);
+
+    const content = createElement("div", "onboarding-content");
+    const visual = createElement(
+        "div",
+        `onboarding-visual onboarding-visual-${step}`
+    );
+
+    if (step === 2) {
+        const routinesVisual = createElement("div", "onboarding-visual-item");
+        routinesVisual.appendChild(
+            createElement("span", "onboarding-visual-icon", "↻")
+        );
+        routinesVisual.appendChild(
+            createElement("strong", "", "Routines")
+        );
+        const focusVisual = createElement("div", "onboarding-visual-item");
+        focusVisual.appendChild(
+            createElement("span", "onboarding-visual-icon", "◎")
+        );
+        focusVisual.appendChild(
+            createElement("strong", "", "Focus")
+        );
+        visual.appendChild(routinesVisual);
+        visual.appendChild(
+            createElement("span", "onboarding-visual-connector", "→")
+        );
+        visual.appendChild(focusVisual);
+    } else if (step === 3) {
+        const panda = createElement("img", "onboarding-panda");
+        panda.src = "images/panda.png";
+        panda.alt = "Stay Scheduled panda";
+        panda.width = 64;
+        panda.height = 64;
+        visual.appendChild(panda);
+        const reminders = createElement("div", "onboarding-visual-reminders");
+        reminders.appendChild(createElement("span", "", "Daily check-in"));
+        reminders.appendChild(createElement("span", "", "Weekly Freeze"));
+        visual.appendChild(reminders);
+    } else if (step === 4) {
+        const choices = createElement("div", "onboarding-template-options");
+        [
+            ["Morning Boost", "A simple start to your day."],
+            ["Study & Homework", "A focused study sequence."],
+            ["Evening Wind-Down", "A calmer end to the day."],
+            ["Start empty", "Build your own routine later."]
+        ].forEach(([name, description], index) => {
+            const templateId = [
+                "morning-boost",
+                "study-homework",
+                "evening-wind-down",
+                "empty"
+            ][index];
+            const option = createElement(
+                "button",
+                "onboarding-template-option"
+            );
+            option.type = "button";
+            option.dataset.action = "select-onboarding-template";
+            option.dataset.template = templateId;
+            option.setAttribute(
+                "aria-pressed",
+                String(onboardingSession.template === templateId)
+            );
+            option.classList.toggle(
+                "selected",
+                onboardingSession.template === templateId
+            );
+            option.appendChild(createElement("strong", "", name));
+            option.appendChild(createElement("span", "", description));
+            choices.appendChild(option);
+        });
+        visual.appendChild(choices);
+    } else {
+        visual.appendChild(
+            createElement("span", "onboarding-visual-icon", "✓")
+        );
+        visual.appendChild(
+            createElement("span", "onboarding-visual-caption", "Plan your day")
+        );
+        visual.appendChild(
+            createElement("span", "onboarding-no-ads", "Free to use · No ads")
+        );
+    }
+
+    const copy = [
+        {
+            title: "Welcome & Name",
+            description: "Plan your day, build routines, and track your goals in one calm workspace. Stay Scheduled is free to use and has no ads."
+        },
+        {
+            title: "Routines & Focus",
+            description: "Build routines from ordered tasks, each with its own automatic timer. Start a separate Focus session and link it to a goal when you want to track progress."
+        },
+        {
+            title: "Streaks & Panda",
+            description: "Complete a task, Focus session, or check-in to count an active day. One weekly Streak Freeze can protect a missed day, and the Daily Energy Check-in helps you set a practical pace."
+        },
+        {
+            title: "Quick Start",
+            description: "Choose a sample routine to start with, or begin with an empty schedule. You can edit or remove a routine later."
+        }
+    ][step - 1];
+
+    content.appendChild(visual);
+    content.appendChild(
+        createElement("h3", "onboarding-step-title", copy.title)
+    );
+    content.appendChild(
+        createElement("p", "onboarding-step-description", copy.description)
+    );
+
+    if (step === 1) {
+        const nameGroup = createElement("div", "onboarding-name-group");
+        const label = createElement("label", "", "Your name");
+        const nameInput = createElement("input", "onboarding-name-input");
+        nameInput.id = "onboarding-name";
+        nameInput.type = "text";
+        nameInput.name = "name";
+        nameInput.maxLength = 40;
+        nameInput.autocomplete = "name";
+        nameInput.value = onboardingSession.name;
+        nameInput.placeholder = "Enter your name";
+        nameInput.addEventListener("input", () => {
+            onboardingSession.name = nameInput.value;
+            nameInput.setCustomValidity("");
+        });
+        label.htmlFor = nameInput.id;
+        nameGroup.appendChild(label);
+        nameGroup.appendChild(nameInput);
+        content.appendChild(nameGroup);
+    }
+
+    body.appendChild(content);
+
+    const controls = createElement("div", "onboarding-controls");
+    const secondary = createElement("div", "onboarding-secondary-controls");
+
+    if (step > 1) {
+        const back = createElement("button", "modal-cancel", "Back");
+        back.type = "button";
+        back.dataset.action = "onboarding-back";
+        secondary.appendChild(back);
+    }
+
+    const skip = createElement("button", "onboarding-skip", "Skip");
+    skip.type = "button";
+    skip.dataset.action = "onboarding-skip";
+    secondary.appendChild(skip);
+    controls.appendChild(secondary);
+
+    const next = createElement(
+        "button",
+        "modal-submit",
+        step === 4 ? "Start using Stay Scheduled" : "Next"
+    );
+    next.type = "button";
+    next.dataset.action = step === 4
+        ? "complete-onboarding"
+        : "onboarding-next";
+    controls.appendChild(next);
+    body.appendChild(controls);
+
+    if (step === 1) {
+        body.querySelector("#onboarding-name")?.focus();
+    } else if (step === 4) {
+        body.querySelector(".onboarding-template-option.selected")?.focus();
+    }
+}
+
+
+function moveOnboardingStep(direction) {
+    if (!onboardingSession) {
+        return;
+    }
+
+    const nameInput = document.querySelector("#onboarding-name");
+
+    if (nameInput) {
+        onboardingSession.name = nameInput.value.trim();
+        if (direction > 0 && !onboardingSession.name) {
+            nameInput.setCustomValidity("Enter your name to continue.");
+            nameInput.reportValidity();
+            return;
+        }
+    }
+
+    onboardingSession.step = Math.max(
+        1,
+        Math.min(4, onboardingSession.step + direction)
+    );
+    renderOnboardingStep();
+}
+
+
+function selectOnboardingTemplate(templateId) {
+    if (!onboardingSession) {
+        return;
+    }
+
+    onboardingSession.template = templateId;
+    document.querySelectorAll(".onboarding-template-option").forEach(option => {
+        const isSelected = option.dataset.template === templateId;
+        option.classList.toggle("selected", isSelected);
+        option.setAttribute("aria-pressed", String(isSelected));
+    });
+}
+
+
+function createOnboardingRoutine(templateId) {
+    const templates = {
+        "morning-boost": {
+            name: "Morning Boost",
+            category: "Morning",
+            time: "07:00",
+            tasks: [
+                ["Drink water", 5],
+                ["Get ready", 10],
+                ["Review today's plan", 5]
+            ]
+        },
+        "study-homework": {
+            name: "Study & Homework",
+            category: "School",
+            time: "16:00",
+            tasks: [
+                ["Review assignments", 5],
+                ["Focused study block", 25],
+                ["Prepare for tomorrow", 5]
+            ]
+        },
+        "evening-wind-down": {
+            name: "Evening Wind-Down",
+            category: "Evening",
+            time: "21:00",
+            tasks: [
+                ["Tidy your space", 5],
+                ["Prepare for tomorrow", 10],
+                ["Read or unwind", 15]
+            ]
+        }
+    };
+    const template = templates[templateId];
+
+    if (!template) {
+        return null;
+    }
+
+    return {
+        id: generateId("routine"),
+        name: template.name,
+        category: template.category,
+        time: template.time,
+        days: [...ROUTINE_DAYS],
+        tasks: template.tasks.map(([name, durationMinutes]) => ({
+            id: generateId("task"),
+            name,
+            durationMinutes,
+            completed: false
+        })),
+        createdAt: new Date().toISOString()
+    };
+}
+
+
+function finishOnboarding(addSelectedRoutine) {
+    if (!onboardingSession) {
+        return;
+    }
+
+    const nameInput = document.querySelector("#onboarding-name");
+    if (nameInput) {
+        onboardingSession.name = nameInput.value.trim();
+    }
+
+    const name = onboardingSession.name || getProfileName();
+    appData.profile.name = name;
+
+    const routine = addSelectedRoutine
+        ? createOnboardingRoutine(onboardingSession.template)
+        : null;
+    if (routine) {
+        appData.routines.push(routine);
+    }
+
+    saveData();
+    localStorage.setItem(ONBOARDING_STORAGE_KEY, "true");
+    experienceState.version = APP_VERSION;
+    saveExperienceState();
+    onboardingSession = null;
+    closeModal();
+    renderAll();
+
+    if (routine) {
+        showToast("Sample routine added.");
+    }
+}
+
+
+function createFeatureTip(featureId) {
+    const feature = APP_FEATURES.find(item => item.id === featureId);
+    if (!feature) {
+        return null;
+    }
+
+    const tip = createElement("aside", "feature-tip");
+    tip.dataset.featureTip = feature.id;
+    tip.setAttribute("aria-label", `${feature.title} tip`);
+    tip.appendChild(
+        createElement("strong", "feature-tip-title", feature.title)
+    );
+    tip.appendChild(
+        createElement("p", "feature-tip-description", feature.tip)
+    );
+
+    const gotIt = createElement("button", "feature-tip-button", "Got it");
+    gotIt.type = "button";
+    gotIt.dataset.action = "ack-feature-tip";
+    gotIt.dataset.featureId = feature.id;
+    tip.appendChild(gotIt);
+    return tip;
+}
+
+
+function showFeatureTipOnce(featureId, container, before = null) {
+    if (
+        !container ||
+        experienceState.seenFeatures.includes(featureId) ||
+        document.querySelector(`[data-feature-tip="${featureId}"]`)
+    ) {
+        return;
+    }
+
+    const tip = createFeatureTip(featureId);
+    if (!tip) {
+        return;
+    }
+
+    if (before && before.parentElement === container) {
+        container.insertBefore(tip, before);
+    } else {
+        container.appendChild(tip);
+    }
+}
+
+
+function acknowledgeFeatureTip(featureId) {
+    if (!experienceState.seenFeatures.includes(featureId)) {
+        experienceState.seenFeatures.push(featureId);
+        saveExperienceState();
+    }
+
+    document.querySelectorAll("[data-feature-tip]").forEach(tip => {
+        if (tip.dataset.featureTip === featureId) {
+            tip.remove();
+        }
+    });
+}
+
+
+function openWhatsNewModal() {
+    const modal = createModal("What's New");
+    modal.body.appendChild(
+        createElement(
+            "p",
+            "whats-new-intro",
+            "A quick look at the latest improvements."
+        )
+    );
+
+    const featureList = createElement("div", "whats-new-list");
+    APP_FEATURES.forEach(feature => {
+        const item = createElement("article", "whats-new-item");
+        item.appendChild(
+            createElement("h3", "", feature.title)
+        );
+        item.appendChild(
+            createElement("p", "", feature.description)
+        );
+        featureList.appendChild(item);
+    });
+    modal.body.appendChild(featureList);
+
+    const actions = createElement("div", "modal-actions");
+    const gotIt = createElement("button", "modal-submit", "Got it");
+    gotIt.type = "button";
+    gotIt.dataset.action = "ack-whats-new";
+    actions.appendChild(gotIt);
+    modal.body.appendChild(actions);
+}
+
+
+function acknowledgeWhatsNew() {
+    experienceState.version = APP_VERSION;
+    saveExperienceState();
+    closeModal();
+}
+
+
+function showWhatsNewIfNeeded() {
+    if (experienceState.version !== APP_VERSION) {
+        openWhatsNewModal();
+    }
 }
 
 
@@ -5159,6 +5691,42 @@ function setupGlobalEvents() {
 
             case "open-profile":
                 openProfileModal();
+                break;
+
+            case "replay-app-guide":
+                openOnboardingTour();
+                break;
+
+            case "open-whats-new":
+                openWhatsNewModal();
+                break;
+
+            case "onboarding-next":
+                moveOnboardingStep(1);
+                break;
+
+            case "onboarding-back":
+                moveOnboardingStep(-1);
+                break;
+
+            case "onboarding-skip":
+                finishOnboarding(false);
+                break;
+
+            case "select-onboarding-template":
+                selectOnboardingTemplate(target.dataset.template);
+                break;
+
+            case "complete-onboarding":
+                finishOnboarding(true);
+                break;
+
+            case "ack-feature-tip":
+                acknowledgeFeatureTip(target.dataset.featureId);
+                break;
+
+            case "ack-whats-new":
+                acknowledgeWhatsNew();
                 break;
 
             case "open-streak-overview":
@@ -6535,6 +7103,12 @@ function initializeApp() {
 
     renderAll();
     setupRoutineRunner();
+
+    if (localStorage.getItem(ONBOARDING_STORAGE_KEY) !== "true") {
+        openOnboardingTour();
+    } else {
+        showWhatsNewIfNeeded();
+    }
 }
 
 

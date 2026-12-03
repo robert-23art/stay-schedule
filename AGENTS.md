@@ -50,6 +50,10 @@ These rules apply to every future change to Stay Scheduled.
 - Keep all four themes selectable in the free app: **Midnight Navy** (default, rich navy with mint accents), **Clean Light** (white surfaces and dark text), **Warm Paper** (cream and sand tones), and **Emerald Dark** (deep green with calm gold/mint accents).
 - Use active-theme CSS variables for Focus duration buttons so their backgrounds, numbers, and labels retain strong contrast in all four themes. Frame the Home panda image with a soft background that adapts to the selected theme.
 - Present theme choices clearly in the mobile-friendly profile screen. A restrained **Stay Scheduled Plus** preview may describe future extras such as exclusive themes and extended insights, but must not gate themes or core features.
+- On the first visit, show a short, mobile-friendly four-step **App Guide**. Use the `ss_onboarding_done` localStorage key to track completion; let users enter their name, skip or replay the guide, and optionally add one of the prepared example routines or start empty.
+- Keep the App Guide visual, concise, and theme-aware. Explain the free, ad-free product; distinguish Routines from Focus; introduce streaks, Streak Freeze, and Daily Energy Check-in; and provide Back, Next, and Skip controls.
+- Add **Replay App Guide** and **What's New** actions to Profile & Appearance. The What's New view summarizes current app features and can be reopened at any time.
+- Maintain an `APP_VERSION` and a persisted `seenFeatures` list for one-time feature tips. Increment the version when releasing new features. Show a short, dismissible **Got it** tip the first time a user opens Streak & Freezes or Focus Sound, and show version updates once until acknowledged. Keep tips restrained, accessible, and consistent with the active theme.
 
 ## Technical conventions
 
