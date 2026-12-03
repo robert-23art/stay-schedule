@@ -4658,12 +4658,32 @@ button:focus-visible {
     gap: 9px;
 
     padding: 7px 11px;
+    font: inherit;
+    color: var(--off-white);
+    text-align: left;
+    cursor: pointer;
 
     background: rgba(255, 92, 64, 0.07);
 
     border: 1px solid rgba(255, 92, 64, 0.13);
 
     border-radius: 14px;
+    transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.streak-area:hover {
+    background: rgba(255, 92, 64, 0.12);
+    border-color: var(--streak-orange);
+    transform: translateY(-1px);
+}
+
+.streak-area:active {
+    transform: scale(0.98);
+}
+
+.streak-area:focus-visible {
+    outline: 2px solid var(--mint);
+    outline-offset: 3px;
 }
 
 .streak-flame {
@@ -4705,6 +4725,255 @@ button:focus-visible {
     letter-spacing: 1px;
 }
 
+.streak-freeze-count {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted-gray);
+    font-size: 9px;
+    line-height: 1.2;
+}
+
+.streak-freeze-status:not([hidden]) {
+    display: block;
+    max-width: 165px;
+    margin-top: 3px;
+    color: var(--mint);
+    font-size: 9px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.streak-freeze-status[hidden] {
+    display: none;
+}
+
+.stat-card .streak-freeze-count {
+    margin-top: 8px;
+    color: var(--muted-gray);
+}
+
+.stat-card .streak-freeze-status:not([hidden]) {
+    margin-top: 5px;
+}
+
+.streak-overview {
+    display: grid;
+    gap: 14px;
+    color: var(--off-white);
+}
+
+.streak-overview-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.streak-metric-card,
+.streak-freeze-panel,
+.streak-calendar-card {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--midnight-blue);
+}
+
+.streak-metric-card {
+    display: flex;
+    min-height: 88px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 14px;
+}
+
+.streak-metric-value {
+    color: var(--off-white);
+    font-size: 21px;
+    line-height: 1.1;
+}
+
+.streak-metric-value.current {
+    color: var(--mint);
+}
+
+.streak-metric-label,
+.streak-freeze-copy span {
+    color: var(--muted-gray);
+    font-size: 11px;
+}
+
+.streak-freeze-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+}
+
+.streak-freeze-copy {
+    display: grid;
+    gap: 4px;
+}
+
+.streak-freeze-copy strong {
+    font-size: 13px;
+}
+
+.streak-freeze-shields {
+    display: flex;
+    flex-shrink: 0;
+    gap: 5px;
+}
+
+.streak-shield-icon {
+    width: 20px;
+    height: 20px;
+}
+
+.streak-shield-icon.available {
+    color: #a9d8f0;
+}
+
+.streak-shield-icon.used {
+    color: var(--muted-gray);
+}
+
+.streak-calendar-card {
+    padding: 13px;
+}
+
+.streak-calendar-header {
+    display: grid;
+    grid-template-columns: 38px 1fr 38px;
+    align-items: center;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.streak-calendar-header h3 {
+    margin: 0;
+    color: var(--off-white);
+    font-size: 14px;
+}
+
+.streak-month-button {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--card-blue);
+    color: var(--off-white);
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.streak-month-button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.streak-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.streak-weekday {
+    padding: 2px 0 5px;
+    color: var(--muted-gray);
+    font-size: 9px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.streak-calendar-day,
+.streak-calendar-empty {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 34px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--soft-blue);
+    color: var(--muted-gray);
+    font-size: 11px;
+}
+
+.streak-calendar-day.completed {
+    background: var(--mint);
+    color: var(--deep-navy);
+    font-weight: 800;
+}
+
+.streak-calendar-day.freeze-used {
+    background: #d7edfa;
+    color: #23465b;
+    font-weight: 800;
+}
+
+.streak-calendar-day.today {
+    outline: 2px solid var(--streak-orange);
+    outline-offset: 1px;
+}
+
+.streak-day-shield {
+    position: absolute;
+    top: 1px;
+    right: 2px;
+    font-size: 8px;
+    line-height: 1;
+}
+
+.streak-calendar-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+}
+
+.streak-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted-gray);
+    font-size: 10px;
+}
+
+.streak-legend-swatch {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 12px;
+    border-radius: 4px;
+    background: var(--soft-blue);
+}
+
+.streak-legend-swatch.completed {
+    background: var(--mint);
+}
+
+.streak-legend-swatch.freeze-used {
+    background: #d7edfa;
+}
+
+.streak-legend-swatch.today {
+    border: 1.5px solid var(--streak-orange);
+    background: transparent;
+}
+
+.streak-explanation {
+    display: grid;
+    gap: 7px;
+    margin: 0;
+    padding-left: 18px;
+    color: var(--muted-gray);
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+.streak-explanation li::marker {
+    color: var(--mint);
+}
+
 
 /* =========================
    PANDA SECTION
@@ -4713,6 +4982,72 @@ button:focus-visible {
 .panda-section {
     padding-top: 20px;
     padding-bottom: 20px;
+}
+
+.daily-checkin-card {
+    margin: 0 0 22px;
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--midnight-blue);
+}
+
+.daily-checkin-heading h2 {
+    margin-top: 5px;
+    color: var(--off-white);
+    font-size: 17px;
+    line-height: 1.3;
+}
+
+.daily-energy-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.daily-energy-option {
+    display: flex;
+    min-width: 0;
+    min-height: 62px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4px;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--card-blue);
+    color: var(--off-white);
+    text-align: left;
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.daily-energy-option strong {
+    font-size: 13px;
+}
+
+.daily-energy-option span {
+    overflow: hidden;
+    max-width: 100%;
+    color: var(--muted-gray);
+    font-size: 9px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.daily-energy-option[aria-pressed="true"] {
+    border-color: var(--mint);
+    background: var(--soft-blue);
+}
+
+.daily-energy-option[aria-pressed="true"] strong {
+    color: var(--mint);
+}
+
+.daily-energy-option:focus-visible {
+    outline: 2px solid var(--mint);
+    outline-offset: 2px;
 }
 
 .panda {

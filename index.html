@@ -36,16 +36,27 @@
         </div>
 
 
-        <div class="streak-area">
+        <button
+            class="streak-area"
+            type="button"
+            data-action="open-streak-overview"
+            aria-label="Open Streak & Freezes overview"
+            aria-haspopup="dialog">
 
             <span class="streak-flame">🔥</span>
 
             <div>
                 <span class="streak-number">0</span>
                 <span class="streak-label">DAY STREAK</span>
+                <span class="streak-freeze-count" data-streak-freezes></span>
+                <span
+                    class="streak-freeze-status"
+                    data-streak-freeze-status
+                    hidden>
+                </span>
             </div>
 
-        </div>
+        </button>
 
     </header>
 
@@ -69,12 +80,49 @@
 
             <h1>Good morning, Robert</h1>
 
-            <p>
+            <p data-panda-energy-copy>
                 Plan the day, then focus on one task at a time.
             </p>
 
         </div>
 
+    </section>
+
+    <section class="daily-checkin-card" aria-labelledby="daily-checkin-title">
+        <div class="daily-checkin-heading">
+            <span class="section-small-label">DAILY CHECK-IN</span>
+            <h2 id="daily-checkin-title">How's your energy today?</h2>
+        </div>
+
+        <div class="daily-energy-options" role="group" aria-label="Choose your energy level">
+            <button
+                class="daily-energy-option"
+                type="button"
+                data-action="select-daily-energy"
+                data-energy="low"
+                aria-pressed="false">
+                <strong>Low</strong>
+                <span>Keep it light</span>
+            </button>
+            <button
+                class="daily-energy-option"
+                type="button"
+                data-action="select-daily-energy"
+                data-energy="steady"
+                aria-pressed="false">
+                <strong>Steady</strong>
+                <span>Stay on pace</span>
+            </button>
+            <button
+                class="daily-energy-option"
+                type="button"
+                data-action="select-daily-energy"
+                data-energy="high"
+                aria-pressed="false">
+                <strong>High</strong>
+                <span>Take on a challenge</span>
+            </button>
+        </div>
     </section>
 
 

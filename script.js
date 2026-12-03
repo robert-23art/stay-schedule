@@ -11,6 +11,9 @@ const STORAGE_KEY = "stayScheduledDataV2";
 const DEFAULT_ROUTINE_TASK_MINUTES = 5;
 const DEFAULT_THEME_ID = "midnight-navy";
 const ROUTINE_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const FREE_WEEKLY_STREAK_FREEZES = 1;
+const PLUS_WEEKLY_STREAK_FREEZES = 3;
+const ENERGY_LEVELS = ["low", "steady", "high"];
 const FOCUS_SOUNDS = [
     "off",
     "soft-rain",
@@ -71,6 +74,9 @@ const DEFAULT_DATA = {
     routines: [],
     goals: [],
     focusSessions: [],
+    activityDates: [],
+    dailyEnergyCheckIns: {},
+    streakFreezeUses: [],
 
     stats: {
         focusMinutesToday: 0,
@@ -145,6 +151,16 @@ function loadData() {
             focusSessions: Array.isArray(parsed.focusSessions)
                 ? parsed.focusSessions
                 : [],
+            activityDates: normalizeActivityDates(
+                parsed,
+                normalizeDailyEnergyCheckIns(parsed.dailyEnergyCheckIns)
+            ),
+            dailyEnergyCheckIns: normalizeDailyEnergyCheckIns(
+                parsed.dailyEnergyCheckIns
+            ),
+            streakFreezeUses: normalizeStreakFreezeUses(
+                parsed.streakFreezeUses
+            ),
             stats: {
                 ...DEFAULT_DATA.stats,
                 ...(parsed.stats || {})
@@ -172,6 +188,99 @@ function loadData() {
         console.error("Could not load Stay Scheduled data:", error);
         return structuredClone(DEFAULT_DATA);
     }
+}
+
+
+function isValidDateKey(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) {
+        return false;
+    }
+
+    return getDateKey(parseDateKey(value)) === value;
+}
+
+
+function parseDateKey(value) {
+    const [year, month, day] = String(value).split("-").map(Number);
+    return new Date(year, month - 1, day);
+}
+
+
+function getWeekStartKey(value = todayKey()) {
+    const date = parseDateKey(value);
+    const mondayOffset = date.getDay() === 0
+        ? -6
+        : 1 - date.getDay();
+
+    date.setDate(date.getDate() + mondayOffset);
+    return getDateKey(date);
+}
+
+
+function normalizeDailyEnergyCheckIns(checkIns) {
+    if (!checkIns || typeof checkIns !== "object") {
+        return {};
+    }
+
+    return Object.fromEntries(
+        Object.entries(checkIns).filter(([dateKey, level]) => {
+            return isValidDateKey(dateKey) && ENERGY_LEVELS.includes(level);
+        })
+    );
+}
+
+
+function normalizeActivityDates(data, dailyEnergyCheckIns) {
+    const dates = new Set(
+        (Array.isArray(data.activityDates) ? data.activityDates : [])
+            .filter(isValidDateKey)
+    );
+
+    Object.entries(data.history || {}).forEach(([dateKey, day]) => {
+        if (isValidDateKey(dateKey) && Number(day?.completedTasks) > 0) {
+            dates.add(dateKey);
+        }
+    });
+
+    (Array.isArray(data.focusSessions) ? data.focusSessions : [])
+        .forEach(session => {
+            const dateKey = getFocusSessionDateKey(session);
+            if (isValidDateKey(dateKey)) {
+                dates.add(dateKey);
+            }
+        });
+
+    Object.keys(dailyEnergyCheckIns).forEach(dateKey => dates.add(dateKey));
+    return [...dates].sort();
+}
+
+
+function normalizeStreakFreezeUses(uses) {
+    const uniqueUses = new Map();
+
+    (Array.isArray(uses) ? uses : []).forEach(use => {
+        if (
+            !use ||
+            !isValidDateKey(use.dateKey) ||
+            !isValidDateKey(use.usedOn)
+        ) {
+            return;
+        }
+
+        const weekKey = isValidDateKey(use.weekKey)
+            ? use.weekKey
+            : getWeekStartKey(use.usedOn);
+
+        if (!uniqueUses.has(use.dateKey)) {
+            uniqueUses.set(use.dateKey, {
+                dateKey: use.dateKey,
+                usedOn: use.usedOn,
+                weekKey
+            });
+        }
+    });
+
+    return [...uniqueUses.values()];
 }
 
 
@@ -576,22 +685,411 @@ function getAverageGoalProgress() {
 
 function getCurrentStreak() {
     let streak = 0;
-    const date = new Date();
+    const activeDates = getStreakDates();
+    const date = parseDateKey(todayKey());
 
-    while (true) {
-        const key = getDateKey(date);
-        const day = appData.history[key];
+    if (!activeDates.has(getDateKey(date))) {
+        date.setDate(date.getDate() - 1);
 
-        if (!day || !day.completedTasks || day.completedTasks <= 0) {
-            break;
+        if (!activeDates.has(getDateKey(date))) {
+            return 0;
         }
+    }
 
+    while (activeDates.has(getDateKey(date))) {
         streak++;
-
         date.setDate(date.getDate() - 1);
     }
 
     return streak;
+}
+
+function getStreakDates() {
+    return new Set([
+        ...appData.activityDates,
+        ...appData.streakFreezeUses.map(use => use.dateKey)
+    ]);
+}
+
+
+function getBestStreak() {
+    const dateNumbers = [...getStreakDates()]
+        .filter(isValidDateKey)
+        .sort()
+        .map(dateKey => {
+            const [year, month, day] = dateKey.split("-").map(Number);
+            return Date.UTC(year, month - 1, day) / 86400000;
+        });
+    let best = 0;
+    let current = 0;
+    let previous = null;
+
+    dateNumbers.forEach(dayNumber => {
+        current = previous !== null && dayNumber === previous + 1
+            ? current + 1
+            : 1;
+        best = Math.max(best, current);
+        previous = dayNumber;
+    });
+
+    return best;
+}
+
+
+function getStreakFreezeAllowance() {
+    return appData.profile?.plan === "plus"
+        ? PLUS_WEEKLY_STREAK_FREEZES
+        : FREE_WEEKLY_STREAK_FREEZES;
+}
+
+
+function getStreakFreezeState() {
+    const weekKey = getWeekStartKey();
+    const usesThisWeek = appData.streakFreezeUses.filter(
+        use => use.weekKey === weekKey
+    );
+    const maximum = getStreakFreezeAllowance();
+
+    return {
+        maximum,
+        used: usesThisWeek.length,
+        remaining: Math.max(
+            0,
+            maximum - usesThisWeek.length
+        ),
+        savedToday: appData.streakFreezeUses.some(
+            use => use.usedOn === todayKey()
+        )
+    };
+}
+
+
+function renderStreakFreezeStatus() {
+    const state = getStreakFreezeState();
+
+    document.querySelectorAll("[data-streak-freezes]").forEach(element => {
+        element.textContent =
+            `${state.remaining}/${state.maximum} Freeze left`;
+    });
+
+    document.querySelectorAll("[data-streak-freeze-status]").forEach(element => {
+        const usesToday = appData.streakFreezeUses.filter(
+            use => use.usedOn === todayKey()
+        ).length;
+
+        element.hidden = usesToday === 0;
+        element.textContent =
+            `Streak saved with ${usesToday} Freeze 🛡️`;
+    });
+}
+
+
+function createFreezeShield(available) {
+    const icon = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg"
+    );
+    const outline = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "path"
+    );
+
+    icon.setAttribute("viewBox", "0 0 24 24");
+    icon.setAttribute("class", available
+        ? "streak-shield-icon available"
+        : "streak-shield-icon used");
+    icon.setAttribute("aria-hidden", "true");
+    outline.setAttribute(
+        "d",
+        "M12 3 19 6v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z"
+    );
+    outline.setAttribute("stroke", "currentColor");
+    outline.setAttribute("stroke-width", "1.8");
+    outline.setAttribute("stroke-linejoin", "round");
+    outline.setAttribute("fill", available ? "currentColor" : "none");
+    icon.appendChild(outline);
+
+    return icon;
+}
+
+
+function renderStreakOverview(container, requestedMonth = null) {
+    if (!container) {
+        return;
+    }
+
+    let month = requestedMonth;
+
+    if (!(month instanceof Date) || Number.isNaN(month.getTime())) {
+        const storedYear = Number(container.dataset.calendarYear);
+        const storedMonth = Number(container.dataset.calendarMonth);
+        month = Number.isInteger(storedYear) && Number.isInteger(storedMonth)
+            ? new Date(storedYear, storedMonth - 1, 1)
+            : new Date();
+    }
+
+    month = new Date(month.getFullYear(), month.getMonth(), 1);
+    container.dataset.calendarYear = String(month.getFullYear());
+    container.dataset.calendarMonth = String(month.getMonth() + 1);
+    clearElement(container);
+
+    const metrics = createElement("div", "streak-overview-metrics");
+    const currentMetric = createElement("div", "streak-metric-card");
+    const currentValue = getCurrentStreak();
+    currentMetric.appendChild(
+        createElement(
+            "strong",
+            "streak-metric-value current",
+            `${currentValue} ${currentValue === 1 ? "Day" : "Days"}`
+        )
+    );
+    currentMetric.appendChild(
+        createElement("span", "streak-metric-label", "Current streak")
+    );
+
+    const bestMetric = createElement("div", "streak-metric-card");
+    const bestValue = getBestStreak();
+    bestMetric.appendChild(
+        createElement(
+            "strong",
+            "streak-metric-value",
+            `${bestValue} ${bestValue === 1 ? "Day" : "Days"}`
+        )
+    );
+    bestMetric.appendChild(
+        createElement("span", "streak-metric-label", "Best Streak")
+    );
+    metrics.appendChild(currentMetric);
+    metrics.appendChild(bestMetric);
+    container.appendChild(metrics);
+
+    const freezeState = getStreakFreezeState();
+    const freezePanel = createElement("div", "streak-freeze-panel");
+    const freezeCopy = createElement("div", "streak-freeze-copy");
+    freezeCopy.appendChild(
+        createElement(
+            "strong",
+            "",
+            `${freezeState.remaining} / ${freezeState.maximum} Freezes available`
+        )
+    );
+    freezeCopy.appendChild(
+        createElement(
+            "span",
+            "",
+            `${freezeState.used} used this week`
+        )
+    );
+    const shields = createElement("div", "streak-freeze-shields");
+    shields.setAttribute("aria-label", `${freezeState.remaining} of ${freezeState.maximum} weekly Freezes available`);
+    for (let index = 0; index < freezeState.maximum; index++) {
+        shields.appendChild(createFreezeShield(index < freezeState.remaining));
+    }
+    freezePanel.appendChild(freezeCopy);
+    freezePanel.appendChild(shields);
+    container.appendChild(freezePanel);
+
+    const calendar = createElement("div", "streak-calendar-card");
+    const calendarHeader = createElement("div", "streak-calendar-header");
+    const previousMonth = createElement("button", "streak-month-button", "<");
+    previousMonth.type = "button";
+    previousMonth.dataset.action = "streak-calendar-prev";
+    previousMonth.setAttribute("aria-label", "Previous month");
+    const monthTitle = new Intl.DateTimeFormat("en-US", {
+        month: "long",
+        year: "numeric"
+    }).format(month);
+    const monthLabel = createElement("h3", "", monthTitle);
+    const nextMonth = createElement("button", "streak-month-button", ">");
+    nextMonth.type = "button";
+    nextMonth.dataset.action = "streak-calendar-next";
+    nextMonth.setAttribute("aria-label", "Next month");
+    nextMonth.disabled =
+        month.getFullYear() === new Date().getFullYear() &&
+        month.getMonth() === new Date().getMonth();
+    calendarHeader.appendChild(previousMonth);
+    calendarHeader.appendChild(monthLabel);
+    calendarHeader.appendChild(nextMonth);
+    calendar.appendChild(calendarHeader);
+
+    const grid = createElement("div", "streak-calendar-grid");
+    grid.setAttribute("role", "grid");
+    grid.setAttribute("aria-label", `${monthTitle} activity calendar`);
+    ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach(day => {
+        const heading = createElement("span", "streak-weekday", day);
+        heading.setAttribute("role", "columnheader");
+        grid.appendChild(heading);
+    });
+
+    const firstDay = new Date(month.getFullYear(), month.getMonth(), 1);
+    const daysInMonth = new Date(
+        month.getFullYear(),
+        month.getMonth() + 1,
+        0
+    ).getDate();
+    const mondayOffset = (firstDay.getDay() + 6) % 7;
+    const cellCount = Math.ceil((mondayOffset + daysInMonth) / 7) * 7;
+    const activeDates = new Set(appData.activityDates);
+    const frozenDates = new Set(
+        appData.streakFreezeUses.map(use => use.dateKey)
+    );
+    const currentDate = todayKey();
+
+    for (let index = 0; index < cellCount; index++) {
+        const dayNumber = index - mondayOffset + 1;
+
+        if (dayNumber < 1 || dayNumber > daysInMonth) {
+            const emptyCell = createElement("span", "streak-calendar-empty");
+            emptyCell.setAttribute("role", "gridcell");
+            emptyCell.setAttribute("aria-hidden", "true");
+            grid.appendChild(emptyCell);
+            continue;
+        }
+
+        const dateKey = getDateKey(
+            new Date(month.getFullYear(), month.getMonth(), dayNumber)
+        );
+        const day = createElement("div", "streak-calendar-day");
+        let dayStatus = "inactive";
+
+        if (frozenDates.has(dateKey)) {
+            dayStatus = "freeze-used";
+            day.classList.add("freeze-used");
+            day.appendChild(createElement("span", "streak-day-shield", "🛡"));
+        } else if (activeDates.has(dateKey)) {
+            dayStatus = "completed";
+            day.classList.add("completed");
+        }
+
+        if (dateKey === currentDate) {
+            day.classList.add("today");
+        }
+
+        day.setAttribute("role", "gridcell");
+        day.setAttribute(
+            "aria-label",
+            `${monthTitle.split(" ")[0]} ${dayNumber}: ${dayStatus.replace("-", " ")}${dateKey === currentDate ? ", today" : ""}`
+        );
+        day.title = `${dateKey} · ${dayStatus.replace("-", " ")}`;
+        day.appendChild(createElement("span", "streak-day-number", String(dayNumber)));
+        grid.appendChild(day);
+    }
+
+    calendar.appendChild(grid);
+    container.appendChild(calendar);
+
+    const legend = createElement("div", "streak-calendar-legend");
+    [
+        ["completed", "Completed day"],
+        ["freeze-used", "Freeze used"],
+        ["inactive", "Missed / inactive"],
+        ["today", "Today"]
+    ].forEach(([status, label]) => {
+        const item = createElement("span", "streak-legend-item");
+        const swatch = createElement("span", `streak-legend-swatch ${status}`);
+        swatch.setAttribute("aria-hidden", "true");
+        item.appendChild(swatch);
+        item.appendChild(createElement("span", "", label));
+        legend.appendChild(item);
+    });
+    container.appendChild(legend);
+
+    const explanation = createElement("ul", "streak-explanation");
+    [
+        "Complete at least one routine task, focus session, or daily check-in each day to keep your streak going.",
+        "Miss a day? A Streak Freeze automatically protects your streak so it doesn't reset to zero.",
+        "Freezes reset every Monday (1 per week on Free, 3 per week on Stay Scheduled Plus)."
+    ].forEach(text => {
+        explanation.appendChild(createElement("li", "", text));
+    });
+    container.appendChild(explanation);
+}
+
+
+function renderStreakCalendarOverviews() {
+    document.querySelectorAll("[data-streak-overview]").forEach(container => {
+        renderStreakOverview(container);
+    });
+}
+
+
+function navigateStreakCalendar(button, offset) {
+    const container = button.closest("[data-streak-overview]");
+
+    if (!container) {
+        return;
+    }
+
+    const year = Number(container.dataset.calendarYear);
+    const month = Number(container.dataset.calendarMonth);
+    const next = new Date(year, month - 1 + offset, 1);
+    renderStreakOverview(container, next);
+}
+
+
+function openStreakOverviewModal() {
+    const modal = createModal("Streak & Freezes");
+    const overview = createElement("div", "streak-overview");
+    overview.dataset.streakOverview = "";
+    modal.body.appendChild(overview);
+    renderStreakOverview(overview);
+    modal.modal.querySelector(".app-modal-close")?.focus();
+}
+
+
+function recordActiveDate(dateKey = todayKey()) {
+    if (!isValidDateKey(dateKey)) {
+        return;
+    }
+
+    if (!appData.activityDates.includes(dateKey)) {
+        appData.activityDates.push(dateKey);
+        appData.activityDates.sort();
+    }
+
+    applyStreakFreezeForMissedDays(dateKey);
+}
+
+
+function applyStreakFreezeForMissedDays(activeDateKey) {
+    const activeDates = new Set([
+        ...appData.activityDates,
+        ...appData.streakFreezeUses.map(use => use.dateKey)
+    ]);
+    const cursor = parseDateKey(activeDateKey);
+    const weekKey = getWeekStartKey(activeDateKey);
+
+    while (true) {
+        cursor.setDate(cursor.getDate() - 1);
+        const missedDateKey = getDateKey(cursor);
+
+        if (activeDates.has(missedDateKey)) {
+            continue;
+        }
+
+        const previousDate = new Date(cursor);
+        previousDate.setDate(previousDate.getDate() - 1);
+
+        if (!activeDates.has(getDateKey(previousDate))) {
+            break;
+        }
+
+        const usedThisWeek = appData.streakFreezeUses.filter(
+            use => use.weekKey === weekKey
+        ).length;
+
+        if (usedThisWeek >= getStreakFreezeAllowance()) {
+            break;
+        }
+
+        appData.streakFreezeUses.push({
+            dateKey: missedDateKey,
+            usedOn: activeDateKey,
+            weekKey
+        });
+        activeDates.add(missedDateKey);
+    }
+
 }
 
 
@@ -765,6 +1263,7 @@ function renderHome() {
     }
 
     renderHomeProfile();
+    renderDailyCheckIn();
     renderHomeSchedule();
     renderHomeProgress();
     renderHomeGoals();
@@ -841,6 +1340,50 @@ function renderHomeStreak() {
     if (streakNumber) {
         streakNumber.textContent = getCurrentStreak();
     }
+
+    renderStreakFreezeStatus();
+    renderStreakCalendarOverviews();
+}
+
+
+function renderDailyCheckIn() {
+    const card = document.querySelector(".daily-checkin-card");
+
+    if (!card) {
+        return;
+    }
+
+    const selectedEnergy = appData.dailyEnergyCheckIns[todayKey()];
+    const messages = {
+        low: "Take it easy today. Pick just one short task or a 10-minute focus block.",
+        steady: "Good pace. Stick to your main routine and take short breaks.",
+        high: "Great momentum. Knock out your hardest task or biggest goal first."
+    };
+    const pandaMessage = document.querySelector("[data-panda-energy-copy]");
+
+    if (pandaMessage) {
+        pandaMessage.textContent = messages[selectedEnergy]
+            || "Plan the day, then focus on one task at a time.";
+    }
+
+    card.querySelectorAll(".daily-energy-option").forEach(button => {
+        const isSelected = button.dataset.energy === selectedEnergy;
+        button.classList.toggle("selected", isSelected);
+        button.setAttribute("aria-pressed", String(isSelected));
+    });
+}
+
+
+function saveDailyEnergyCheckIn(level) {
+    if (!ENERGY_LEVELS.includes(level)) {
+        return;
+    }
+
+    appData.dailyEnergyCheckIns[todayKey()] = level;
+    recordActiveDate();
+    saveData();
+    renderDailyCheckIn();
+    renderHomeStreak();
 }
 
 
@@ -1639,6 +2182,7 @@ function renderProgressPage() {
     updateCategoryProgress();
     updateAchievements();
     updateFocusProgress();
+    renderStreakCalendarOverviews();
 }
 
 
@@ -1876,6 +2420,8 @@ function updateProgressStats() {
         }
 
     });
+
+    renderStreakFreezeStatus();
 }
 
 
@@ -3303,6 +3849,7 @@ function finishFocusTimer() {
     }
 
     appData.focusSessions.push(session);
+    recordActiveDate();
 
     appData.stats.focusMinutesToday = getFocusMinutesToday();
     appData.stats.focusSessionsThisWeek =
@@ -3849,7 +4396,7 @@ function openProfileModal() {
         createElement(
             "p",
             "plus-preview-description",
-            "A future Plus plan may include exclusive themes and extended insights. All four themes are available now."
+            "Plus offers exclusive themes, extended insights, and up to 3 Streak Freezes per week. Free accounts get 1 Freeze weekly, and all four current themes remain available."
         )
     );
 
@@ -4614,8 +5161,24 @@ function setupGlobalEvents() {
                 openProfileModal();
                 break;
 
+            case "open-streak-overview":
+                openStreakOverviewModal();
+                break;
+
+            case "streak-calendar-prev":
+                navigateStreakCalendar(target, -1);
+                break;
+
+            case "streak-calendar-next":
+                navigateStreakCalendar(target, 1);
+                break;
+
             case "select-theme":
                 selectAppearanceTheme(target.dataset.theme);
+                break;
+
+            case "select-daily-energy":
+                saveDailyEnergyCheckIn(target.dataset.energy);
                 break;
 
 
@@ -4662,15 +5225,22 @@ function setupGlobalEvents() {
 
     document.addEventListener("visibilitychange", () => {
         if (!document.hidden) {
+            checkNewDay();
             updateRoutineRunner();
             renderHomeProfile();
+            renderDailyCheckIn();
+            renderHomeStreak();
             renderHomeSchedule();
+            updateProgressStats();
         }
     });
 
     if (document.querySelector(".home-top-bar")) {
         window.setInterval(() => {
+            checkNewDay();
             renderHomeProfile();
+            renderDailyCheckIn();
+            renderHomeStreak();
             renderHomeSchedule();
         }, 60 * 1000);
     }
@@ -4697,6 +5267,15 @@ function setupGlobalEvents() {
                 appData.focusSessions = saved.focusSessions;
             }
 
+            appData.dailyEnergyCheckIns =
+                normalizeDailyEnergyCheckIns(saved.dailyEnergyCheckIns);
+            appData.activityDates = normalizeActivityDates(
+                saved,
+                appData.dailyEnergyCheckIns
+            );
+            appData.streakFreezeUses =
+                normalizeStreakFreezeUses(saved.streakFreezeUses);
+
             if (saved.stats && typeof saved.stats === "object") {
                 appData.stats = {
                     ...DEFAULT_DATA.stats,
@@ -4716,11 +5295,14 @@ function setupGlobalEvents() {
 
             applySavedAppearance();
             renderHomeProfile();
+            renderDailyCheckIn();
             renderHomeGoals();
             renderHomeFocusSummary();
+            renderHomeStreak();
             renderGoalsPage();
             renderFocusPage();
             updateFocusProgress();
+            updateProgressStats();
             updateThemeSelection();
         } catch (error) {
             console.error("Could not sync Stay Scheduled settings:", error);
@@ -4860,6 +5442,10 @@ function toggleTask(routineId, taskId) {
     const wasCompleted = task.completed;
 
     task.completed = !task.completed;
+
+    if (!wasCompleted && task.completed) {
+        recordActiveDate();
+    }
 
     updateTodayHistory();
 
@@ -5511,6 +6097,7 @@ function updateRoutineRunner() {
     const now = Date.now();
     let changed = false;
     let completed = false;
+    let taskCompleted = false;
 
     while (run.status === "running") {
         const task = routine.tasks[run.stepIndex];
@@ -5534,6 +6121,7 @@ function updateRoutineRunner() {
             : now;
 
         task.completed = true;
+        taskCompleted = true;
         changed = true;
 
         const nextStepIndex = findNextIncompleteRoutineStep(
@@ -5571,6 +6159,10 @@ function updateRoutineRunner() {
     }
 
     if (changed) {
+        if (taskCompleted) {
+            recordActiveDate();
+        }
+
         updateTodayHistory();
         renderAll();
         renderRoutineRunner();
