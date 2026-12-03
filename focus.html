@@ -267,8 +267,9 @@
             <select id="focus-sound-select">
                 <option value="off">Off</option>
                 <option value="soft-rain">Soft Rain</option>
-                <option value="brown-noise">Brown Noise</option>
-                <option value="gentle-clock">Gentle Clock</option>
+                <option value="brown-noise" data-plus-sound>Brown Noise · Plus</option>
+                <option value="gentle-clock" data-plus-sound>Gentle Clock · Plus</option>
+                <option value="forest" data-plus-sound>Forest · Plus</option>
             </select>
 
             <label class="focus-sound-volume-label" for="focus-sound-volume">
@@ -288,6 +289,26 @@
             </p>
         </div>
 
+    </section>
+
+    <section class="focus-section pomodoro-section">
+        <div class="focus-section-header">
+            <span class="section-small-label">PLUS FOCUS TOOL</span>
+            <h2>Pomodoro Auto-Cycle</h2>
+        </div>
+        <div class="pomodoro-card">
+            <label class="notification-setting-toggle" for="focus-pomodoro-enabled">
+                <input id="focus-pomodoro-enabled" type="checkbox">
+                <span>Run 4 focus rounds with short breaks</span>
+            </label>
+            <p class="pomodoro-description">
+                Complete four focus sessions with a 5-minute break between rounds.
+            </p>
+            <a class="plus-inline-link" href="plus.html" data-pomodoro-upgrade>
+                Included with Stay Scheduled Plus
+            </a>
+            <p class="pomodoro-status" data-pomodoro-status role="status" aria-live="polite"></p>
+        </div>
     </section>
 
 

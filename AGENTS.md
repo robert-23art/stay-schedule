@@ -40,20 +40,20 @@ These rules apply to every future change to Stay Scheduled.
 - New routine activities default to **5 minutes**; older activities without a saved duration use the same fallback. Keep activity durations between 1 and 1440 minutes.
 - **Focus** is a standalone concentration session for one specific task with a configurable timer. It is not a routine.
 - Let a Focus session optionally link to one active Goals target. On completion, add the exact focused minutes to minute-based goals, add minutes divided by 60 (rounded to two decimals) to hour-based goals, and add one to other unit-based goals. Persist the session date, duration, task, and linked goal, then refresh Home and Progress totals.
-- Offer **Off**, **Soft Rain**, **Brown Noise**, and **Gentle Clock** as optional Focus sounds generated locally with the Web Audio API; do not require external audio files. Keep sound off by default, provide a volume control, play sound only while the Focus timer runs, and pause it while the page is hidden or the timer is paused. Stop sound when the timer completes or the page is left.
+- Offer **Off** and **Soft Rain** to everyone, with **Brown Noise**, **Gentle Clock**, and **Forest** as Plus sounds. Generate sounds locally with the Web Audio API; do not require external audio files. Keep sound off by default, provide a volume control, play sound only while the Focus timer runs, and pause it while the page is hidden or the timer is paused. Stop sound when the timer completes or the page is left.
 - Place a compact **Daily Check-in** directly below the Home greeting. Let users choose **Low**, **Steady**, or **High** energy, save the choice by local calendar date, allow changes during that date, and use concise practical copy that reflects the selected energy.
 - Track unique active calendar dates from completed routine tasks, fully completed Focus sessions, and Daily Check-ins. Calculate streaks from those dates and preserve the history in `localStorage`.
-- Give free users one Streak Freeze per local calendar week. Automatically spend one only to bridge exactly one missed calendar day between active days; persist the protected date and usage week. Show the remaining free Freeze and any save notification on Home and Progress. Mention that Stay Scheduled Plus may offer up to three Streak Freezes per week without gating the free allowance.
-- Make the Home streak badge open a compact, theme-aware **Streak & Freezes** dialog. Show the current and best streak, a month-navigable calendar, completed/frozen/inactive/today states with a legend, and the weekly Freeze balance.
+- Award every user one Streak Freeze for each newly reached 7-day streak milestone (days 7, 14, 21, and so on). Plus users also receive five bonus Freezes once per calendar month. Automatically spend one only to bridge exactly one missed calendar day between active days, and persist the protected date and Freeze balance. Show the available balance and any save/reward notice on Home and Progress.
+- Make the Home streak badge open a compact, theme-aware **Streak & Freezes** dialog. Show the current and best streak, a month-navigable calendar, completed/frozen/inactive/today states with a legend, and the available Freeze balance.
 - Show the same streak calendar, current/best streak, Freeze balance, legend, and brief English usage guidance in a **Streak Calendar & Freezes** section on Progress. Derive the best streak from recorded active and Freeze-protected dates; do not keep a separate unsynchronized total.
-- Explain the streak in concise English: daily activity can keep a streak going, a Streak Freeze protects an eligible missed day, and weekly Freeze allowances reset Monday (1 on Free, up to 3 on Stay Scheduled Plus).
+- Explain the streak in concise English: daily activity can keep a streak going, a Streak Freeze protects an eligible missed day, every 7-day streak earns one Freeze, and Plus adds five monthly bonus Freezes.
 - Keep **Progress** retrospective: completed activities, history, and statistics. Keep **Goals** forward-looking: longer-term objectives, targets, and milestones.
 - Do not conflate routine completion, focus sessions, historical progress, or future goals; connect them only where the product behavior calls for it.
 - The Home profile button opens **Profile & Appearance**, where the user can edit their display name and choose an app-wide color theme.
 - Persist the profile name and selected theme in `localStorage`; update the Home initials and greeting immediately, and apply the theme to all five pages through `data-theme` CSS variables.
-- Keep all four themes selectable in the free app: **Midnight Navy** (default, rich navy with mint accents), **Clean Light** (white surfaces and dark text), **Warm Paper** (cream and sand tones), and **Emerald Dark** (deep green with calm gold/mint accents).
+- Keep **Midnight Navy** (default, rich navy with mint accents) and **Clean Light** (white surfaces and dark text) available on Free. **Warm Paper**, **Emerald Dark**, and **Royal Gold** are Stay Scheduled Plus themes.
 - Use active-theme CSS variables for Focus duration buttons so their backgrounds, numbers, and labels retain strong contrast in all four themes. Frame the Home panda image with a soft background that adapts to the selected theme.
-- Present theme choices clearly in the mobile-friendly profile screen. A restrained **Stay Scheduled Plus** preview may describe future extras such as exclusive themes and extended insights, but must not gate themes or core features.
+- Present theme choices clearly in the mobile-friendly profile screen. Clearly label Plus-only themes and extras, and provide a low-pressure link to the Plus page without gating core routines, Focus, Progress, or Goals behavior.
 - On the first visit, show a short, mobile-friendly four-step **App Guide**. Use the `ss_onboarding_done` localStorage key to track completion; let users enter their name, skip or replay the guide, and optionally add one of the prepared example routines or start empty.
 - Keep the App Guide visual, concise, and theme-aware. Explain the free, ad-free product; distinguish Routines from Focus; introduce streaks, Streak Freeze, and Daily Energy Check-in; and provide Back, Next, and Skip controls.
 - Add **Replay App Guide** and **What's New** actions to Profile & Appearance. The What's New view summarizes current app features and can be reopened at any time.
@@ -71,7 +71,7 @@ These rules apply to every future change to Stay Scheduled.
 - Generate focus sounds with Web Audio nodes and synthesized noise/tones only; keep them optional, quiet by default, and stopped or suspended whenever a session is not actively audible.
 - Link `manifest.json` from every app page and keep PWA paths relative to support GitHub Pages subdirectories. Register `service-worker.js` only in secure contexts; cache all local pages, styles, scripts, the manifest, and referenced images, update the cache version when the shell changes, and handle notification clicks within the app scope.
 - Use `images/panda.png` as the PWA icon and notification icon. Keep notification UI concise, permission-aware, and consistent with the English interface.
-- Load the official Supabase JS v2 CDN, then `supabase-config.js`, before `script.js` on all five pages. Keep the project URL and publishable key in the root config; use only the browser-safe publishable/anon key, never a service-role or secret key.
+- Load the official Supabase JS v2 CDN, then `supabase-config.js`, before `script.js` on all five core pages and `plus.html`. Keep the project URL and publishable key in the root config; use only the browser-safe publishable/anon key, never a service-role or secret key.
 - Use the project-specific Supabase URL and the existing `public.user_app_state` table (`user_id`, `app_data`, `updated_at`). Scope reads and upserts to the authenticated user's ID.
 - Enable row-level security on `user_app_state`. Allow `SELECT` only when `auth.uid() = user_id`; allow `INSERT` only with that condition; and allow `UPDATE` only when the existing row and its new value both satisfy that condition. Never permit a user to read or change another account's row.
 - Keep the five destinations and their shared navigation consistent across pages.
@@ -79,7 +79,7 @@ These rules apply to every future change to Stay Scheduled.
 
 ## Project layout
 
-- Keep the five app pages in the project root: `index.html`, `routines.html`, `focus.html`, `progress.html`, and `goals.html`.
+- Keep the five core app pages and the supporting `plus.html` page in the project root: `index.html`, `routines.html`, `focus.html`, `progress.html`, `goals.html`, and `plus.html`.
 - Keep the shared app styles and behavior in the root-level `style.css` and `script.js`.
 - Keep all app images, including navigation icons and the panda, in the root-level `images/` directory. Use clean lowercase filenames with hyphens, such as `panda.png` and `icon-progress.png`.
 - Reference local images, stylesheets, scripts, and pages with relative paths and never a leading slash (for example, `images/panda.png`, `style.css`, or `routines.html`). This keeps links working when GitHub Pages serves the app from a repository subdirectory.
@@ -92,7 +92,13 @@ These rules apply to every future change to Stay Scheduled.
 
 - Do not add external ads, disruptive pop-ups, or aggressive upgrade prompts.
 - Keep the free version fully useful for the core product.
-- Leave room for an optional **Stay Scheduled Plus** upgrade without making core functionality dependent on it.
+- Keep Cloud Sync and backups included for every account on both plans.
+- Free includes up to three routines, two active goals, Midnight Navy and Clean Light themes, Off and Soft Rain focus sounds, the standard panda, and the 7-day chart.
+- Stay Scheduled Plus includes unlimited routines and active goals, routine duplication and transition breaks, all themes (including Royal Gold), all Focus sounds (including Forest) and Pomodoro Auto-Cycle, Panda Studio accessories, and the 30-day activity heatmap.
+- Everyone earns one Streak Freeze for each 7-day streak milestone; Plus grants five additional Freezes once per calendar month.
+- Free routine/goal limits must be enforced when creating items and explained with a calm link to `plus.html`. Preserve existing data when a plan changes; do not delete over-limit routines or goals.
+- Keep Plus demo and trial access clearly marked as local previews until a real billing provider and server-validated entitlement system exist. Never imply that a payment was taken or that the browser-only plan state is a secure subscription.
+- Keep `plus.html` as an informational/preview page, not a sixth main-navigation destination. Retain the five shared navigation destinations and theme-aware, mobile-first app width.
 
 ## Change and verification rules
 

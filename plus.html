@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight-navy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stay Scheduled Plus</title>
+    <meta name="theme-color" content="#0b1320">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app plus-page">
+    <header class="plus-page-header">
+        <a class="plus-back-link" href="index.html">← Home</a>
+        <span class="page-label">MORE ROOM TO GROW</span>
+        <h1>Stay Scheduled <span>Plus</span></h1>
+        <p>More ways to plan, focus, and review your progress.</p>
+    </header>
+
+    <section class="plus-hero-card" aria-labelledby="plus-hero-title">
+        <span class="plus-kicker">STAY SCHEDULED PLUS</span>
+        <h2 id="plus-hero-title">A little more room for your routine.</h2>
+        <div class="plus-price-options">
+            <div class="plus-price-option">
+                <strong>€2.99</strong>
+                <span>/ month</span>
+            </div>
+            <div class="plus-price-option">
+                <strong>€19.99</strong>
+                <span>/ year</span>
+            </div>
+        </div>
+        <p class="plus-plan-status" data-plus-status>You're on the Free plan</p>
+        <p class="plus-plan-detail" data-plus-plan-detail>
+            Preview Plus for 7 days. Billing is not connected yet.
+        </p>
+        <button
+            class="plus-trial-button"
+            type="button"
+            data-action="start-plus-trial">
+            Start 7-Day Free Trial
+        </button>
+        <p class="plus-billing-note">
+            This local preview does not collect payment or start a real subscription.
+        </p>
+    </section>
+
+    <section class="plus-cloud-note" aria-label="Cloud Sync availability">
+        <span class="plus-cloud-icon" aria-hidden="true">↗</span>
+        <div>
+            <strong>Cloud Sync stays free</strong>
+            <p>Every account can sync data across devices at no extra cost.</p>
+        </div>
+    </section>
+
+    <section class="plus-comparison-section" aria-labelledby="plus-comparison-title">
+        <div class="plus-section-heading">
+            <span class="section-small-label">PLANS AT A GLANCE</span>
+            <h2 id="plus-comparison-title">Free vs. Plus</h2>
+        </div>
+        <div class="plus-table-wrap">
+            <table class="plus-comparison-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Feature</th>
+                        <th scope="col">Free</th>
+                        <th scope="col">Plus</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">Cloud Sync &amp; Backups</th>
+                        <td>Included</td>
+                        <td>Included</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Streak Freezes</th>
+                        <td>Earn 1 for every 7-day streak</td>
+                        <td>Earn 1 per 7-day streak + 5 bonus each month</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Routines</th>
+                        <td>Up to 3</td>
+                        <td>Unlimited, Duplicate &amp; Transition Breaks</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Goals</th>
+                        <td>Up to 2 active goals</td>
+                        <td>Unlimited active goals</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Themes</th>
+                        <td>Midnight Navy &amp; Clean Light</td>
+                        <td>All themes, including Warm Paper, Emerald Dark &amp; Royal Gold</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Focus Tools</th>
+                        <td>Off &amp; Soft Rain</td>
+                        <td>All sounds, including Brown Noise, Gentle Clock &amp; Forest; Pomodoro Auto-Cycle</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Panda &amp; Analytics</th>
+                        <td>Standard Panda &amp; 7-day chart</td>
+                        <td>Panda Studio outfits &amp; 30-day activity heatmap</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="plus-cta-card">
+        <h2>Try Plus at your own pace.</h2>
+        <p>No ads, pressure, or payment in this preview.</p>
+        <button
+            class="secondary-form-button"
+            type="button"
+            data-action="open-profile">
+            Open Profile &amp; Appearance
+        </button>
+    </section>
+
+    <nav class="bottom-navigation" aria-label="Main navigation">
+        <button class="nav-item" type="button">
+            <span class="nav-icon"><img src="images/icon-progress.png" alt=""></span>
+            <span>Progress</span>
+        </button>
+        <button class="nav-item" type="button">
+            <span class="nav-icon"><img src="images/icon-routines.png" alt=""></span>
+            <span>Routines</span>
+        </button>
+        <button class="nav-item" type="button">
+            <span class="nav-icon"><img src="images/icon-home.png" alt=""></span>
+            <span>Home</span>
+        </button>
+        <button class="nav-item" type="button">
+            <span class="nav-icon"><img src="images/icon-focus.png" alt=""></span>
+            <span>Focus</span>
+        </button>
+        <button class="nav-item" type="button">
+            <span class="nav-icon"><img src="images/icon-goals.png" alt=""></span>
+            <span>Goals</span>
+        </button>
+    </nav>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

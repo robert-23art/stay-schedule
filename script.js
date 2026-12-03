@@ -12,31 +12,35 @@ const ONBOARDING_STORAGE_KEY = "ss_onboarding_done";
 const EXPERIENCE_STORAGE_KEY = "ss_app_experience";
 const NOTIFICATION_HISTORY_KEY = "ss_notification_history";
 const NOTIFICATION_LAST_CHECK_KEY = "ss_notification_last_check";
-const APP_VERSION = "1.2.0";
+const APP_VERSION = "1.3.0";
 const DEFAULT_ROUTINE_TASK_MINUTES = 5;
 const DEFAULT_STREAK_REMINDER_TIME = "19:30";
 const DEFAULT_THEME_ID = "midnight-navy";
 const ROUTINE_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const FREE_WEEKLY_STREAK_FREEZES = 1;
-const PLUS_WEEKLY_STREAK_FREEZES = 3;
+const FREE_ROUTINE_LIMIT = 3;
+const FREE_ACTIVE_GOAL_LIMIT = 2;
+const FREE_FOCUS_SOUNDS = ["off", "soft-rain"];
+const POMODORO_BREAK_MINUTES = 5;
+const POMODORO_SESSIONS_PER_CYCLE = 4;
 const ENERGY_LEVELS = ["low", "steady", "high"];
 const FOCUS_SOUNDS = [
     "off",
     "soft-rain",
     "brown-noise",
-    "gentle-clock"
+    "gentle-clock",
+    "forest"
 ];
 const APP_FEATURES = [
     {
         id: "streak-calendar",
         title: "Streak & Freezes",
-        description: "Review your current and best streak, monthly activity, and weekly Freeze balance.",
-        tip: "Your calendar marks active days and Freeze-protected days. Your weekly Freeze allowance resets every Monday."
+        description: "Review your current and best streak, monthly activity, and available Freeze balance.",
+        tip: "Earn a Freeze for every 7-day streak. Plus members also receive 5 bonus Freezes each month."
     },
     {
         id: "focus-sound",
         title: "Focus Sound",
-        description: "Choose Soft Rain, Brown Noise, or Gentle Clock while a Focus timer is running.",
+        description: "Choose Soft Rain, Brown Noise, Gentle Clock, or Forest while a Focus timer is running.",
         tip: "Focus sounds are optional and play only while your Focus timer is running."
     },
     {
@@ -58,6 +62,11 @@ const APP_FEATURES = [
         id: "account-cloud-sync",
         title: "Account & Cloud Sync",
         description: "Create an account to keep your routines, goals, and progress in sync across devices."
+    },
+    {
+        id: "stay-scheduled-plus",
+        title: "Stay Scheduled Plus",
+        description: "Plus adds more routines and goals, extra themes and focus tools, Panda Studio, and a 30-day activity heatmap."
     }
 ];
 
@@ -90,7 +99,8 @@ const APPEARANCE_THEMES = [
             page: "#f3eddf",
             card: "#fffaf0",
             accent: "#58775d"
-        }
+        },
+        plusOnly: true
     },
     {
         id: "emerald-dark",
@@ -100,7 +110,19 @@ const APPEARANCE_THEMES = [
             page: "#071b19",
             card: "#102a25",
             accent: "#c5d98a"
-        }
+        },
+        plusOnly: true
+    },
+    {
+        id: "royal-gold",
+        name: "Royal Gold",
+        description: "Deep ink with warm gold details.",
+        swatches: {
+            page: "#17140f",
+            card: "#242017",
+            accent: "#d8b96a"
+        },
+        plusOnly: true
     }
 ];
 
@@ -118,6 +140,10 @@ const DEFAULT_DATA = {
     activityDates: [],
     dailyEnergyCheckIns: {},
     streakFreezeUses: [],
+    streakFreezeBalance: 1,
+    streakFreezeRewards: [],
+    plusMonthlyFreezeGrants: [],
+    streakFreezeNotice: null,
     notifications: {
         dailyStreakReminderEnabled: false,
         dailyStreakReminderTime: DEFAULT_STREAK_REMINDER_TIME
@@ -131,7 +157,12 @@ const DEFAULT_DATA = {
     history: {},
     routineRun: null,
     profile: {
-        name: "Robert"
+        name: "Robert",
+        plan: "free",
+        plusAccessSource: null,
+        plusTrialEndsAt: null,
+        plusTheme: null,
+        pandaAccessory: "none"
     },
     theme: DEFAULT_THEME_ID,
 
@@ -145,6 +176,9 @@ const DEFAULT_DATA = {
         sessionGoalId: null,
         sound: "off",
         soundVolume: 25,
+        pomodoroAutoCycle: false,
+        pomodoroCompletedRounds: 0,
+        pomodoroPhase: "focus",
         lastCompletedAt: null,
         task: ""
     }
@@ -167,6 +201,8 @@ let focusAudioActiveSound = null;
 let focusAudioGeneration = 0;
 let focusAudioPending = false;
 let focusClockTimeout = null;
+let focusForestTimeout = null;
+let focusForestOscillator = null;
 let serviceWorkerRegistration = null;
 let notificationPollHandle = null;
 let cloudSyncUserId = null;
@@ -202,6 +238,16 @@ function loadData() {
         }
 
         const parsed = JSON.parse(saved);
+        const profile = normalizeProfile(parsed.profile);
+        const savedTheme = APPEARANCE_THEMES.find(
+            theme => theme.id === parsed.theme
+        );
+        if (
+            !isPlusProfile(profile) &&
+            savedTheme?.plusOnly
+        ) {
+            profile.plusTheme = savedTheme.id;
+        }
 
         return {
             ...structuredClone(DEFAULT_DATA),
@@ -213,7 +259,10 @@ function loadData() {
                     reminderEnabled: routine?.reminderEnabled === true,
                     reminderTime: isValidReminderTime(routine?.reminderTime)
                         ? routine.reminderTime
-                        : ""
+                        : "",
+                    transitionBreakMinutes: normalizeTransitionBreakMinutes(
+                        routine?.transitionBreakMinutes
+                    )
                 }))
                 : [],
             goals: Array.isArray(parsed.goals)
@@ -231,6 +280,18 @@ function loadData() {
             ),
             streakFreezeUses: normalizeStreakFreezeUses(
                 parsed.streakFreezeUses
+            ),
+            streakFreezeBalance: normalizeFreezeBalance(
+                parsed.streakFreezeBalance
+            ),
+            streakFreezeRewards: normalizeFreezeRewardKeys(
+                parsed.streakFreezeRewards
+            ),
+            plusMonthlyFreezeGrants: normalizeFreezeMonthKeys(
+                parsed.plusMonthlyFreezeGrants
+            ),
+            streakFreezeNotice: normalizeFreezeNotice(
+                parsed.streakFreezeNotice
             ),
             stats: {
                 ...DEFAULT_DATA.stats,
@@ -252,16 +313,10 @@ function loadData() {
                 typeof parsed.routineRun === "object"
                     ? parsed.routineRun
                     : null,
-            profile: {
-                ...DEFAULT_DATA.profile,
-                ...(parsed.profile && typeof parsed.profile === "object"
-                    ? parsed.profile
-                    : {})
-            },
-            theme: APPEARANCE_THEMES.some(
-                theme => theme.id === parsed.theme
-            )
-                ? parsed.theme
+            profile,
+            theme: savedTheme &&
+                (!savedTheme.plusOnly || isPlusProfile(profile))
+                ? savedTheme.id
                 : DEFAULT_THEME_ID,
             focus: normalizeFocusSettings(parsed.focus)
         };
@@ -270,6 +325,111 @@ function loadData() {
         console.error("Could not load Stay Scheduled data:", error);
         return structuredClone(DEFAULT_DATA);
     }
+}
+
+
+function normalizeProfile(profile) {
+    const saved = profile && typeof profile === "object"
+        ? profile
+        : {};
+    const plan = saved.plan === "plus" ? "plus" : "free";
+    const accessories = ["none", "study-glasses", "headphones", "crown"];
+
+    return {
+        ...DEFAULT_DATA.profile,
+        ...saved,
+        name: typeof saved.name === "string"
+            ? saved.name
+            : DEFAULT_DATA.profile.name,
+        plan,
+        plusAccessSource: ["demo", "trial"].includes(saved.plusAccessSource)
+            ? saved.plusAccessSource
+            : null,
+        plusTrialEndsAt: typeof saved.plusTrialEndsAt === "string"
+            ? saved.plusTrialEndsAt
+            : null,
+        plusTheme: APPEARANCE_THEMES.some(
+            theme => theme.id === saved.plusTheme && theme.plusOnly
+        )
+            ? saved.plusTheme
+            : null,
+        pandaAccessory: accessories.includes(saved.pandaAccessory)
+            ? saved.pandaAccessory
+            : "none"
+    };
+}
+
+
+function isPlusProfile(profile) {
+    if (profile?.plan !== "plus") {
+        return false;
+    }
+
+    if (profile.plusAccessSource !== "trial") {
+        return true;
+    }
+
+    const trialEndsAt = Date.parse(profile.plusTrialEndsAt || "");
+    return Number.isFinite(trialEndsAt) && trialEndsAt > Date.now();
+}
+
+
+function normalizeFreezeBalance(value) {
+    const balance = Number(value);
+    return Number.isSafeInteger(balance) && balance >= 0
+        ? Math.min(balance, 10000)
+        : DEFAULT_DATA.streakFreezeBalance;
+}
+
+
+function normalizeFreezeRewardKeys(value) {
+    return Array.isArray(value)
+        ? [...new Set(value.filter(key => {
+            if (typeof key !== "string") {
+                return false;
+            }
+            const [dateKey, streakText] = key.split(":");
+            return isValidDateKey(dateKey) &&
+                Number.isSafeInteger(Number(streakText)) &&
+                Number(streakText) > 0;
+        }))].slice(-500)
+        : [];
+}
+
+
+function normalizeFreezeMonthKeys(value) {
+    return Array.isArray(value)
+        ? [...new Set(value.filter(key =>
+            typeof key === "string" &&
+            /^\d{4}-(0[1-9]|1[0-2])$/.test(key)
+        ))].slice(-120)
+        : [];
+}
+
+
+function normalizeFreezeNotice(value) {
+    if (
+        !value ||
+        typeof value !== "object" ||
+        typeof value.text !== "string" ||
+        !isValidDateKey(value.dateKey)
+    ) {
+        return null;
+    }
+
+    return {
+        text: value.text.slice(0, 120),
+        dateKey: value.dateKey,
+        type: value.type === "monthly" ? "monthly" : "streak"
+    };
+}
+
+
+function normalizeTransitionBreakMinutes(value) {
+    const minutes = Number(value);
+    return Number.isSafeInteger(minutes) && minutes >= 0 && minutes <= 30
+        ? minutes
+        : 0;
 }
 
 
@@ -430,6 +590,18 @@ function normalizeFocusSettings(settings) {
     focus.soundVolume = Number.isFinite(volume)
         ? Math.min(100, Math.max(0, volume))
         : DEFAULT_DATA.focus.soundVolume;
+    focus.pomodoroAutoCycle = focus.pomodoroAutoCycle === true;
+    focus.pomodoroCompletedRounds = Number.isSafeInteger(
+        Number(focus.pomodoroCompletedRounds)
+    )
+        ? Math.min(
+            POMODORO_SESSIONS_PER_CYCLE,
+            Math.max(0, Number(focus.pomodoroCompletedRounds))
+        )
+        : 0;
+    focus.pomodoroPhase = focus.pomodoroPhase === "break"
+        ? "break"
+        : "focus";
     focus.goalId = focus.goalId || null;
     focus.sessionGoalId = focus.sessionGoalId
         || (focus.sessionStartedAt ? focus.goalId : null);
@@ -617,11 +789,21 @@ function applyCloudAppState(remoteState) {
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteState));
         appData = loadData();
+        const trialExpired = expirePlusTrialIfNeeded();
+        const monthlyBonusAdded = ensureMonthlyPlusFreezeBonus();
+        const restrictionsChanged = applyFreePlanRestrictions();
         applySavedAppearance();
         const routinesWereReset = checkNewDay();
         renderAll();
         setupRoutineRunner();
-        return routinesWereReset;
+        return {
+            routinesWereReset,
+            needsCloudSave:
+                trialExpired ||
+                monthlyBonusAdded ||
+                restrictionsChanged ||
+                routinesWereReset
+        };
     } finally {
         applyingCloudData = previousApplyingState;
     }
@@ -687,11 +869,11 @@ async function handleSupabaseSession(session) {
         }
 
         if (data?.app_data !== null && data?.app_data !== undefined) {
-            const routinesWereReset = applyCloudAppState(data.app_data);
+            const hydration = applyCloudAppState(data.app_data);
             cloudSyncReady = true;
             cloudSyncStatus = "synced";
             updateAccountSyncUI();
-            if (routinesWereReset) {
+            if (hydration.needsCloudSave) {
                 scheduleCloudSync();
             }
             return;
@@ -844,6 +1026,24 @@ function getDateKey(date) {
     const day = String(date.getDate()).padStart(2, "0");
 
     return `${year}-${month}-${day}`;
+}
+
+
+function dateDifferenceInDays(startDateKey, endDateKey) {
+    const start = parseDateKey(startDateKey);
+    const end = parseDateKey(endDateKey);
+    const startUtc = Date.UTC(
+        start.getFullYear(),
+        start.getMonth(),
+        start.getDate()
+    );
+    const endUtc = Date.UTC(
+        end.getFullYear(),
+        end.getMonth(),
+        end.getDate()
+    );
+
+    return Math.round((endUtc - startUtc) / 86400000);
 }
 
 
@@ -1159,6 +1359,12 @@ function getCurrentStreak() {
     return streak;
 }
 
+
+function isPlusUser() {
+    return isPlusProfile(appData.profile);
+}
+
+
 function getStreakDates() {
     return new Set([
         ...appData.activityDates,
@@ -1191,29 +1397,35 @@ function getBestStreak() {
 }
 
 
-function getStreakFreezeAllowance() {
-    return appData.profile?.plan === "plus"
-        ? PLUS_WEEKLY_STREAK_FREEZES
-        : FREE_WEEKLY_STREAK_FREEZES;
+function getStreakLengthEndingAt(dateKey) {
+    const activeDates = getStreakDates();
+    const cursor = parseDateKey(dateKey);
+    let days = 0;
+
+    while (activeDates.has(getDateKey(cursor))) {
+        days++;
+        cursor.setDate(cursor.getDate() - 1);
+    }
+
+    return {
+        days,
+        startDate: days > 0
+            ? getDateKey(new Date(
+                parseDateKey(dateKey).getFullYear(),
+                parseDateKey(dateKey).getMonth(),
+                parseDateKey(dateKey).getDate() - days + 1
+            ))
+            : dateKey
+    };
 }
 
 
 function getStreakFreezeState() {
-    const weekKey = getWeekStartKey();
-    const usesThisWeek = appData.streakFreezeUses.filter(
-        use => use.weekKey === weekKey
-    );
-    const maximum = getStreakFreezeAllowance();
-
     return {
-        maximum,
-        used: usesThisWeek.length,
-        remaining: Math.max(
-            0,
-            maximum - usesThisWeek.length
-        ),
-        savedToday: appData.streakFreezeUses.some(
-            use => use.usedOn === todayKey()
+        balance: appData.streakFreezeBalance,
+        used: appData.streakFreezeUses.length,
+        savedToday: appData.streakFreezeUses.some(use =>
+            use.usedOn === todayKey()
         )
     };
 }
@@ -1223,8 +1435,9 @@ function renderStreakFreezeStatus() {
     const state = getStreakFreezeState();
 
     document.querySelectorAll("[data-streak-freezes]").forEach(element => {
-        element.textContent =
-            `${state.remaining}/${state.maximum} Freeze left`;
+        element.textContent = `${state.balance} ${
+            state.balance === 1 ? "Freeze" : "Freezes"
+        }`;
     });
 
     document.querySelectorAll("[data-streak-freeze-status]").forEach(element => {
@@ -1325,24 +1538,51 @@ function renderStreakOverview(container, requestedMonth = null) {
         createElement(
             "strong",
             "",
-            `${freezeState.remaining} / ${freezeState.maximum} Freezes available`
+            `${freezeState.balance} ${
+                freezeState.balance === 1 ? "Freeze" : "Freezes"
+            } available`
         )
     );
     freezeCopy.appendChild(
         createElement(
             "span",
             "",
-            `${freezeState.used} used this week`
+            `${freezeState.used} used · earned through streaks${
+                isPlusUser() ? " and Plus monthly bonuses" : ""
+            }`
         )
     );
     const shields = createElement("div", "streak-freeze-shields");
-    shields.setAttribute("aria-label", `${freezeState.remaining} of ${freezeState.maximum} weekly Freezes available`);
-    for (let index = 0; index < freezeState.maximum; index++) {
-        shields.appendChild(createFreezeShield(index < freezeState.remaining));
+    shields.setAttribute("aria-label", `${freezeState.balance} Freezes available`);
+    const visibleShields = Math.max(1, Math.min(5, freezeState.balance));
+    for (let index = 0; index < visibleShields; index++) {
+        shields.appendChild(createFreezeShield(index < freezeState.balance));
+    }
+    if (freezeState.balance > visibleShields) {
+        shields.appendChild(
+            createElement("span", "streak-shield-overflow", `+${freezeState.balance - visibleShields}`)
+        );
     }
     freezePanel.appendChild(freezeCopy);
     freezePanel.appendChild(shields);
     container.appendChild(freezePanel);
+
+    const notice = appData.streakFreezeNotice;
+    if (
+        notice &&
+        (
+            notice.dateKey.slice(0, 7) === getDateKey(new Date()).slice(0, 7) ||
+            dateDifferenceInDays(notice.dateKey, todayKey()) <= 7
+        )
+    ) {
+        const rewardNotice = createElement(
+            "aside",
+            `streak-reward-notice ${notice.type}`,
+            notice.text
+        );
+        rewardNotice.setAttribute("role", "status");
+        container.appendChild(rewardNotice);
+    }
 
     const calendar = createElement("div", "streak-calendar-card");
     const calendarHeader = createElement("div", "streak-calendar-header");
@@ -1453,10 +1693,13 @@ function renderStreakOverview(container, requestedMonth = null) {
     [
         "Complete at least one routine task, focus session, or daily check-in each day to keep your streak going.",
         "Miss a day? A Streak Freeze automatically protects your streak so it doesn't reset to zero.",
-        "Freezes reset every Monday (1 per week on Free, 3 per week on Stay Scheduled Plus)."
+        "Earn 1 Freeze for every 7-day streak. Plus adds 5 bonus Freezes each calendar month."
     ].forEach(text => {
         explanation.appendChild(createElement("li", "", text));
     });
+    explanation.appendChild(
+        createElement("li", "", "Cloud Sync is free for every account.")
+    );
     container.appendChild(explanation);
 }
 
@@ -1504,6 +1747,197 @@ function recordActiveDate(dateKey = todayKey()) {
     }
 
     applyStreakFreezeForMissedDays(dateKey);
+    awardStreakFreezeMilestone(dateKey);
+}
+
+
+function awardStreakFreezeMilestone(dateKey) {
+    const streak = getStreakLengthEndingAt(dateKey);
+
+    if (streak.days === 0 || streak.days % 7 !== 0) {
+        return;
+    }
+
+    const rewardKey = `${streak.startDate}:${streak.days}`;
+    if (appData.streakFreezeRewards.includes(rewardKey)) {
+        return;
+    }
+
+    appData.streakFreezeRewards.push(rewardKey);
+    appData.streakFreezeBalance += 1;
+    appData.streakFreezeNotice = {
+        type: "streak",
+        dateKey,
+        text: `${streak.days}-day streak reached! +1 Freeze earned.`
+    };
+    showToast(`${streak.days}-day streak! +1 Freeze earned.`);
+}
+
+
+function getCurrentMonthKey() {
+    const today = todayKey();
+    return today.slice(0, 7);
+}
+
+
+function ensureMonthlyPlusFreezeBonus() {
+    if (!isPlusUser()) {
+        return false;
+    }
+
+    const monthKey = getCurrentMonthKey();
+    if (appData.plusMonthlyFreezeGrants.includes(monthKey)) {
+        return false;
+    }
+
+    appData.plusMonthlyFreezeGrants.push(monthKey);
+    appData.streakFreezeBalance += 5;
+    appData.streakFreezeNotice = {
+        type: "monthly",
+        dateKey: todayKey(),
+        text: "Plus monthly bonus: +5 Streak Freezes added."
+    };
+    saveData();
+    showToast("Plus monthly bonus: +5 Streak Freezes added.");
+    return true;
+}
+
+
+function restorePlusThemePreference() {
+    const preferredTheme = APPEARANCE_THEMES.find(
+        theme =>
+            theme.id === appData.profile.plusTheme &&
+            theme.plusOnly
+    );
+    if (preferredTheme) {
+        appData.theme = preferredTheme.id;
+    }
+}
+
+
+function applyFreePlanRestrictions() {
+    if (isPlusUser()) {
+        return false;
+    }
+
+    let changed = false;
+    const selectedTheme = APPEARANCE_THEMES.find(
+        theme => theme.id === appData.theme
+    );
+    if (selectedTheme?.plusOnly) {
+        appData.profile.plusTheme = selectedTheme.id;
+        appData.theme = DEFAULT_THEME_ID;
+        changed = true;
+    }
+
+    if (!FREE_FOCUS_SOUNDS.includes(appData.focus.sound)) {
+        stopFocusAudio();
+    }
+
+    if (appData.focus.pomodoroPhase === "break") {
+        appData.focus.pomodoroPhase = "focus";
+        appData.focus.running = false;
+        appData.focus.startedAt = null;
+        appData.focus.sessionStartedAt = null;
+        appData.focus.remainingSeconds =
+            appData.focus.selectedMinutes * 60;
+        clearInterval(focusInterval);
+        focusInterval = null;
+        stopFocusAudio();
+        changed = true;
+    }
+
+    return changed;
+}
+
+
+function expirePlusTrialIfNeeded() {
+    if (
+        appData.profile.plan !== "plus" ||
+        appData.profile.plusAccessSource !== "trial" ||
+        isPlusUser()
+    ) {
+        return false;
+    }
+
+    appData.profile.plan = "free";
+    appData.profile.plusAccessSource = null;
+    appData.profile.plusTrialEndsAt = null;
+    applyFreePlanRestrictions();
+    saveData();
+    showToast("Your Plus preview ended. Your data is unchanged.");
+    return true;
+}
+
+
+function setDemoPlan(plan) {
+    if (plan === "plus") {
+        appData.profile.plan = "plus";
+        appData.profile.plusAccessSource = "demo";
+        appData.profile.plusTrialEndsAt = null;
+        restorePlusThemePreference();
+        ensureMonthlyPlusFreezeBonus();
+    } else {
+        appData.profile.plan = "free";
+        appData.profile.plusAccessSource = null;
+        appData.profile.plusTrialEndsAt = null;
+        applyFreePlanRestrictions();
+    }
+
+    saveData();
+    applySavedAppearance();
+    renderAll();
+    closeModal();
+    openProfileModal();
+    showToast(`Demo plan switched to ${plan === "plus" ? "Plus" : "Free"}.`);
+}
+
+
+function startPlusTrial() {
+    if (isPlusUser()) {
+        showToast("Stay Scheduled Plus is already active.");
+        return;
+    }
+
+    appData.profile.plan = "plus";
+    appData.profile.plusAccessSource = "trial";
+    appData.profile.plusTrialEndsAt = new Date(
+        Date.now() + 7 * 24 * 60 * 60 * 1000
+    ).toISOString();
+    restorePlusThemePreference();
+    ensureMonthlyPlusFreezeBonus();
+    saveData();
+    applySavedAppearance();
+    renderAll();
+    showToast("Your 7-day Plus preview is active. No payment was collected.");
+}
+
+
+function getActiveGoalCount() {
+    return appData.goals.filter(goal => getGoalProgress(goal) < 100).length;
+}
+
+
+function openPlusLimitDialog(title, message) {
+    const modal = createModal(title);
+    modal.body.appendChild(
+        createElement("p", "plus-limit-message", message)
+    );
+
+    const actions = createElement("div", "modal-actions");
+    const cancel = createElement("button", "modal-cancel", "Not now");
+    cancel.type = "button";
+    cancel.dataset.action = "close-modal";
+    const explore = createElement(
+        "button",
+        "modal-submit",
+        "Explore Plus"
+    );
+    explore.type = "button";
+    explore.dataset.action = "open-plus";
+    actions.appendChild(cancel);
+    actions.appendChild(explore);
+    modal.body.appendChild(actions);
 }
 
 
@@ -1530,14 +1964,11 @@ function applyStreakFreezeForMissedDays(activeDateKey) {
             break;
         }
 
-        const usedThisWeek = appData.streakFreezeUses.filter(
-            use => use.weekKey === weekKey
-        ).length;
-
-        if (usedThisWeek >= getStreakFreezeAllowance()) {
+        if (appData.streakFreezeBalance <= 0) {
             break;
         }
 
+        appData.streakFreezeBalance -= 1;
         appData.streakFreezeUses.push({
             dateKey: missedDateKey,
             usedOn: activeDateKey,
@@ -1750,10 +2181,165 @@ function renderHomeProfile() {
         );
     }
 
+    const plusBadge = document.querySelector("[data-home-plus-badge]");
+    if (plusBadge) {
+        plusBadge.textContent = isPlusUser() ? "PLUS ACTIVE" : "PLUS";
+        plusBadge.classList.toggle("active", isPlusUser());
+        plusBadge.setAttribute(
+            "aria-label",
+            isPlusUser()
+                ? "Stay Scheduled Plus is active"
+                : "Explore Stay Scheduled Plus"
+        );
+    }
+
     updateCloudSyncIndicator();
+    renderPandaAccessory();
 
     if (greeting) {
         greeting.textContent = `${getTimeBasedGreeting()}, ${name}`;
+    }
+}
+
+
+function renderPandaAccessory() {
+    const badge = document.querySelector("[data-panda-accessory]");
+    if (!badge) {
+        return;
+    }
+
+    clearElement(badge);
+    const accessory = isPlusUser()
+        ? appData.profile.pandaAccessory
+        : "none";
+    badge.hidden = accessory === "none";
+
+    if (badge.hidden) {
+        return;
+    }
+
+    const svg = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg"
+    );
+    svg.setAttribute("viewBox", "0 0 36 24");
+    svg.setAttribute("aria-hidden", "true");
+
+    const addShape = (tag, attributes) => {
+        const shape = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            tag
+        );
+        Object.entries(attributes).forEach(([name, value]) => {
+            shape.setAttribute(name, value);
+        });
+        svg.appendChild(shape);
+    };
+
+    if (accessory === "study-glasses") {
+        addShape("path", {
+            d: "M3 9h6l2 3h4l2-3h6M3 9l1 7h6l1-4m14-3-1 7h-6l-1-4",
+            fill: "none",
+            stroke: "currentColor",
+            "stroke-width": "2",
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+        });
+    } else if (accessory === "headphones") {
+        addShape("path", {
+            d: "M5 14v-3a13 13 0 0 1 26 0v3",
+            fill: "none",
+            stroke: "currentColor",
+            "stroke-width": "3",
+            "stroke-linecap": "round"
+        });
+        addShape("rect", {
+            x: "3", y: "12", width: "6", height: "9", rx: "2",
+            fill: "currentColor"
+        });
+        addShape("rect", {
+            x: "27", y: "12", width: "6", height: "9", rx: "2",
+            fill: "currentColor"
+        });
+    } else if (accessory === "crown") {
+        addShape("path", {
+            d: "m4 8 7 5 7-9 7 9 7-5-3 13H7L4 8Z",
+            fill: "currentColor",
+            stroke: "currentColor",
+            "stroke-width": "1.5",
+            "stroke-linejoin": "round"
+        });
+    }
+
+    badge.appendChild(svg);
+}
+
+
+function renderPandaStudio(container) {
+    clearElement(container);
+    container.appendChild(
+        createElement("h3", "profile-section-title", "Panda Studio")
+    );
+
+    if (!isPlusUser()) {
+        container.appendChild(
+            createElement(
+                "p",
+                "profile-section-description",
+                "Choose a Panda outfit with Stay Scheduled Plus."
+            )
+        );
+        const link = createElement("a", "plus-inline-link", "Explore Plus");
+        link.href = "plus.html";
+        container.appendChild(link);
+        return;
+    }
+
+    container.appendChild(
+        createElement(
+            "p",
+            "profile-section-description",
+            "Add a small accessory to your Home panda."
+        )
+    );
+    const options = createElement("div", "panda-accessory-options");
+    [
+        ["none", "None"],
+        ["study-glasses", "Study Glasses"],
+        ["headphones", "Headphones"],
+        ["crown", "Gold Crown"]
+    ].forEach(([value, label]) => {
+        const option = createElement(
+            "button",
+            "panda-accessory-option",
+            label
+        );
+        option.type = "button";
+        option.dataset.action = "select-panda-accessory";
+        option.dataset.accessory = value;
+        option.setAttribute(
+            "aria-pressed",
+            String(appData.profile.pandaAccessory === value)
+        );
+        options.appendChild(option);
+    });
+    container.appendChild(options);
+}
+
+
+function selectPandaAccessory(accessory) {
+    const allowed = ["none", "study-glasses", "headphones", "crown"];
+    if (!isPlusUser() || !allowed.includes(accessory)) {
+        return;
+    }
+
+    appData.profile.pandaAccessory = accessory;
+    saveData();
+    renderPandaAccessory();
+
+    const studio = document.querySelector(".profile-panda-studio");
+    if (studio) {
+        renderPandaStudio(studio);
     }
 }
 
@@ -1937,10 +2523,15 @@ function createRoutineMenu(routine, buttonClass) {
     menu.setAttribute("role", "menu");
     menu.setAttribute("aria-label", `${routine.name} options`);
 
-    [
+    const actions = [
         ["Edit Routine", "edit-routine"],
         ["Delete Routine", "delete-routine"]
-    ].forEach(([label, action]) => {
+    ];
+    if (isPlusUser()) {
+        actions.splice(1, 0, ["Duplicate Routine", "duplicate-routine"]);
+    }
+
+    actions.forEach(([label, action]) => {
         const item = createElement(
             "button",
             `routine-menu-item${action === "delete-routine" ? " danger" : ""}`,
@@ -2669,6 +3260,107 @@ function renderProgressPage() {
     updateAchievements();
     updateFocusProgress();
     renderStreakCalendarOverviews();
+    renderProgressHeatmap();
+}
+
+
+function getActivityCountForDate(dateKey) {
+    const completedTasks = Number(
+        appData.history?.[dateKey]?.completedTasks
+    ) || 0;
+    const focusSessions = appData.focusSessions.filter(
+        session => getFocusSessionDateKey(session) === dateKey
+    ).length;
+    const checkIn = appData.dailyEnergyCheckIns[dateKey] ? 1 : 0;
+
+    return completedTasks + focusSessions + checkIn;
+}
+
+
+function renderProgressHeatmap() {
+    const container = document.querySelector("[data-progress-heatmap]");
+    if (!container) {
+        return;
+    }
+
+    clearElement(container);
+    if (!isPlusUser()) {
+        const preview = createElement("aside", "heatmap-plus-preview");
+        preview.appendChild(
+            createElement("span", "plus-preview-label", "PLUS PREVIEW")
+        );
+        preview.appendChild(
+            createElement(
+                "strong",
+                "plus-preview-title",
+                "See a full month of activity at a glance."
+            )
+        );
+        preview.appendChild(
+            createElement(
+                "p",
+                "plus-preview-description",
+                "The 30-day heatmap highlights completed tasks, Focus sessions, and check-ins."
+            )
+        );
+        const link = createElement(
+            "a",
+            "plus-inline-link",
+            "Explore Plus"
+        );
+        link.href = "plus.html";
+        preview.appendChild(link);
+        container.appendChild(preview);
+        return;
+    }
+
+    const today = parseDateKey(todayKey());
+    const grid = createElement("div", "activity-heatmap-grid");
+    grid.setAttribute("role", "grid");
+    grid.setAttribute("aria-label", "Activity over the last 30 days");
+
+    for (let offset = 29; offset >= 0; offset--) {
+        const date = new Date(today);
+        date.setDate(date.getDate() - offset);
+        const dateKey = getDateKey(date);
+        const count = getActivityCountForDate(dateKey);
+        const level = count === 0
+            ? 0
+            : count === 1
+                ? 1
+                : count <= 3
+                    ? 2
+                    : 3;
+        const day = createElement(
+            "span",
+            `activity-heatmap-day level-${level}`
+        );
+        day.setAttribute("role", "gridcell");
+        day.setAttribute(
+            "aria-label",
+            `${date.toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric"
+            })}: ${count} activities`
+        );
+        day.title = `${dateKey} · ${count} activities`;
+        grid.appendChild(day);
+    }
+
+    container.appendChild(grid);
+    const legend = createElement("div", "activity-heatmap-legend");
+    [
+        ["level-0", "No activity"],
+        ["level-1", "1 activity"],
+        ["level-2", "2–3"],
+        ["level-3", "4+"]
+    ].forEach(([level, label]) => {
+        const item = createElement("span", "activity-heatmap-legend-item");
+        item.appendChild(createElement("span", `activity-heatmap-day ${level}`));
+        item.appendChild(createElement("span", "", label));
+        legend.appendChild(item);
+    });
+    container.appendChild(legend);
 }
 
 
@@ -3832,6 +4524,7 @@ function renderFocusPage() {
 
     renderFocusGoalOptions();
     renderFocusSoundControls();
+    renderPomodoroControls();
 
     const taskInput = page.querySelector("#focus-task-input");
 
@@ -3927,6 +4620,13 @@ function renderFocusSoundControls() {
 
     if (select) {
         select.value = appData.focus.sound;
+        select.querySelectorAll("option").forEach(option => {
+            const plusOnly = !FREE_FOCUS_SOUNDS.includes(option.value);
+            option.disabled = plusOnly && !isPlusUser();
+            option.textContent = `${getFocusSoundName(option.value)}${
+                plusOnly && !isPlusUser() ? " · Plus" : ""
+            }`;
+        });
     }
 
     if (volume) {
@@ -3937,12 +4637,54 @@ function renderFocusSoundControls() {
         volumeValue.textContent = `${appData.focus.soundVolume}%`;
     }
 
-    if (!appData.focus.running || appData.focus.sound === "off") {
+    if (isPomodoroBreak()) {
+        setFocusSoundStatus("Sound pauses during Pomodoro breaks.");
+    } else if (
+        !isPlusUser() &&
+        !FREE_FOCUS_SOUNDS.includes(appData.focus.sound)
+    ) {
+        setFocusSoundStatus("This Focus sound is included with Plus.");
+    } else if (!appData.focus.running || appData.focus.sound === "off") {
         setFocusSoundStatus(
             appData.focus.sound === "off"
                 ? "Sound is off."
                 : "Sound plays only while your timer is running."
         );
+    }
+}
+
+
+function isPomodoroBreak() {
+    return isPlusUser() &&
+        appData.focus.pomodoroAutoCycle &&
+        appData.focus.pomodoroPhase === "break";
+}
+
+
+function renderPomodoroControls() {
+    const checkbox = document.querySelector("#focus-pomodoro-enabled");
+    const upgrade = document.querySelector("[data-pomodoro-upgrade]");
+    const status = document.querySelector("[data-pomodoro-status]");
+
+    if (!checkbox) {
+        return;
+    }
+
+    checkbox.checked = isPlusUser() && appData.focus.pomodoroAutoCycle;
+    checkbox.disabled = !isPlusUser() ||
+        appData.focus.running ||
+        Boolean(appData.focus.sessionStartedAt);
+    if (upgrade) {
+        upgrade.hidden = isPlusUser();
+    }
+    if (status) {
+        status.textContent = !isPlusUser()
+            ? ""
+            : isPomodoroBreak()
+            ? `Short break · ${appData.focus.pomodoroCompletedRounds} of ${POMODORO_SESSIONS_PER_CYCLE} rounds complete.`
+            : appData.focus.pomodoroAutoCycle
+                ? `${appData.focus.pomodoroCompletedRounds} of ${POMODORO_SESSIONS_PER_CYCLE} rounds complete.`
+                : "";
     }
 }
 
@@ -4022,6 +4764,18 @@ function setupFocusTimer() {
             });
 
             soundSelect.addEventListener("change", () => {
+                if (
+                    !FREE_FOCUS_SOUNDS.includes(soundSelect.value) &&
+                    !isPlusUser()
+                ) {
+                    soundSelect.value = appData.focus.sound;
+                    openPlusLimitDialog(
+                        "More Focus Sounds with Plus",
+                        "Brown Noise, Gentle Clock, and Forest are included with Stay Scheduled Plus."
+                    );
+                    return;
+                }
+
                 appData.focus.sound = FOCUS_SOUNDS.includes(soundSelect.value)
                     ? soundSelect.value
                     : "off";
@@ -4040,6 +4794,26 @@ function setupFocusTimer() {
                 renderFocusSoundControls();
             });
             volumeInput.addEventListener("change", saveData);
+        }
+
+        const pomodoroToggle = page.querySelector("#focus-pomodoro-enabled");
+        if (pomodoroToggle) {
+            pomodoroToggle.addEventListener("change", () => {
+                if (!isPlusUser()) {
+                    pomodoroToggle.checked = false;
+                    openPlusLimitDialog(
+                        "Pomodoro Auto-Cycle is a Plus feature",
+                        "Upgrade to run four Focus rounds with automatic 5-minute breaks."
+                    );
+                    return;
+                }
+
+                appData.focus.pomodoroAutoCycle = pomodoroToggle.checked;
+                appData.focus.pomodoroCompletedRounds = 0;
+                appData.focus.pomodoroPhase = "focus";
+                saveData();
+                renderPomodoroControls();
+            });
         }
 
         const customInput = page.querySelector("#focus-custom-minutes");
@@ -4133,6 +4907,8 @@ function setFocusDuration(minutes) {
     appData.focus.sessionStartedAt = null;
     appData.focus.sessionGoalId = null;
     appData.focus.lastCompletedAt = null;
+    appData.focus.pomodoroPhase = "focus";
+    appData.focus.pomodoroCompletedRounds = 0;
 
     document.querySelectorAll(".focus-time-button").forEach(button => {
         button.classList.toggle(
@@ -4166,12 +4942,15 @@ function startFocusTimer() {
     }
 
     const now = Date.now();
-    const isNewSession = !appData.focus.sessionStartedAt;
+    const isBreak = isPomodoroBreak();
+    const isNewSession = !isBreak && !appData.focus.sessionStartedAt;
 
     appData.focus.running = true;
     appData.focus.startedAt = now;
-    appData.focus.sessionStartedAt =
-        appData.focus.sessionStartedAt || now;
+    if (!isBreak) {
+        appData.focus.sessionStartedAt =
+            appData.focus.sessionStartedAt || now;
+    }
     if (isNewSession) {
         appData.focus.sessionGoalId = appData.focus.goalId || null;
     }
@@ -4311,6 +5090,11 @@ function finishFocusTimer() {
         return;
     }
 
+    if (isPomodoroBreak()) {
+        finishPomodoroBreak();
+        return;
+    }
+
     const completedAt = new Date();
     const durationMinutes = appData.focus.selectedMinutes;
     const startedAt = Number(appData.focus.sessionStartedAt)
@@ -4359,6 +5143,39 @@ function finishFocusTimer() {
     focusInterval = null;
 
     stopFocusAudio();
+    if (
+        appData.focus.pomodoroAutoCycle &&
+        isPlusUser()
+    ) {
+        appData.focus.pomodoroCompletedRounds += 1;
+        if (
+            appData.focus.pomodoroCompletedRounds <
+            POMODORO_SESSIONS_PER_CYCLE
+        ) {
+            appData.focus.pomodoroPhase = "break";
+            appData.focus.remainingSeconds =
+                POMODORO_BREAK_MINUTES * 60;
+            appData.focus.running = true;
+            appData.focus.startedAt = Date.now();
+            saveData();
+            startFocusInterval();
+            renderAll();
+            const goalUpdate = contribution
+                ? ` +${contribution.amount} ${contribution.unitLabel} added to ${contribution.goal.name}.`
+                : linkedGoalId
+                    ? " The linked goal is no longer available."
+                    : "";
+            showToast(
+                `Focus complete!${goalUpdate} Take a ${POMODORO_BREAK_MINUTES}-minute break.`
+            );
+            return;
+        }
+
+        appData.focus.pomodoroAutoCycle = false;
+        appData.focus.pomodoroCompletedRounds = 0;
+        appData.focus.pomodoroPhase = "focus";
+    }
+
     saveData();
     renderAll();
 
@@ -4371,6 +5188,45 @@ function finishFocusTimer() {
     } else {
         showToast("Focus session complete.");
     }
+}
+
+
+function finishPomodoroBreak() {
+    clearInterval(focusInterval);
+    focusInterval = null;
+    stopFocusAudio();
+
+    if (
+        !appData.focus.pomodoroAutoCycle ||
+        !isPlusUser() ||
+        appData.focus.pomodoroCompletedRounds >= POMODORO_SESSIONS_PER_CYCLE
+    ) {
+        appData.focus.running = false;
+        appData.focus.remainingSeconds = 0;
+        appData.focus.startedAt = null;
+        appData.focus.pomodoroPhase = "focus";
+        appData.focus.pomodoroCompletedRounds = 0;
+        appData.focus.pomodoroAutoCycle = false;
+        saveData();
+        renderAll();
+        showToast("Pomodoro cycle complete.");
+        return;
+    }
+
+    appData.focus.pomodoroPhase = "focus";
+    appData.focus.remainingSeconds =
+        appData.focus.selectedMinutes * 60;
+    appData.focus.running = true;
+    appData.focus.startedAt = Date.now();
+    appData.focus.sessionStartedAt = Date.now();
+    appData.focus.sessionGoalId = appData.focus.goalId || null;
+    saveData();
+    startFocusInterval();
+    startFocusAudio();
+    renderAll();
+    showToast(
+        `Break over. Focus round ${appData.focus.pomodoroCompletedRounds + 1} of ${POMODORO_SESSIONS_PER_CYCLE} is starting.`
+    );
 }
 
 
@@ -4415,7 +5271,9 @@ function updateFocusTimerDisplay() {
         button.textContent =
             appData.focus.running
                 ? "Pause Focus"
-                : appData.focus.sessionStartedAt
+                : isPomodoroBreak() && appData.focus.remainingSeconds > 0
+                    ? "Resume Break"
+                    : appData.focus.sessionStartedAt
                     ? "Resume Focus"
                     : "Start Focus";
     }
@@ -4423,7 +5281,11 @@ function updateFocusTimerDisplay() {
     const label = document.querySelector(".focus-timer-label");
 
     if (label) {
-        label.textContent = appData.focus.running
+        label.textContent = isPomodoroBreak()
+            ? appData.focus.running
+                ? "Short break in progress."
+                : "Pomodoro break paused."
+            : appData.focus.running
             ? "Focus session in progress."
             : appData.focus.sessionStartedAt
                 ? "Session paused."
@@ -4490,11 +5352,18 @@ function stopFocusAudio(suspendContext = true) {
     focusAudioGeneration++;
     focusAudioPending = false;
     clearTimeout(focusClockTimeout);
+    clearTimeout(focusForestTimeout);
     focusClockTimeout = null;
+    focusForestTimeout = null;
 
     if (focusAudioCleanup) {
         focusAudioCleanup();
         focusAudioCleanup = null;
+    }
+    if (focusForestOscillator) {
+        focusForestOscillator.stop();
+        focusForestOscillator.disconnect();
+        focusForestOscillator = null;
     }
 
     focusAudioActiveSound = null;
@@ -4513,6 +5382,12 @@ function stopFocusAudio(suspendContext = true) {
 
 
 function syncFocusAudio() {
+    if (isPomodoroBreak()) {
+        stopFocusAudio();
+        setFocusSoundStatus("Sound pauses during Pomodoro breaks.");
+        return;
+    }
+
     if (!appData.focus.running || appData.focus.sound === "off") {
         stopFocusAudio();
         setFocusSoundStatus(
@@ -4538,9 +5413,17 @@ function startFocusAudio() {
 
     if (
         !appData.focus.running ||
+        (!isPlusUser() && !FREE_FOCUS_SOUNDS.includes(sound)) ||
+        isPomodoroBreak() ||
         document.hidden ||
         sound === "off"
     ) {
+        if (isPomodoroBreak()) {
+            stopFocusAudio();
+            setFocusSoundStatus("Sound pauses during Pomodoro breaks.");
+            return;
+        }
+
         syncFocusAudio();
         return;
     }
@@ -4603,9 +5486,11 @@ function startFocusAudio() {
 
 function getFocusSoundName(sound) {
     const names = {
+        off: "Off",
         "soft-rain": "Soft Rain",
         "brown-noise": "Brown Noise",
-        "gentle-clock": "Gentle Clock"
+        "gentle-clock": "Gentle Clock",
+        forest: "Forest"
     };
 
     return names[sound] || "Focus sound";
@@ -4614,6 +5499,7 @@ function getFocusSoundName(sound) {
 
 function startFocusNoise(context, sound) {
     const durationSeconds = 2;
+    const isForest = sound === "forest";
     const buffer = context.createBuffer(
         1,
         context.sampleRate * durationSeconds,
@@ -4643,10 +5529,22 @@ function startFocusNoise(context, sound) {
     source.buffer = buffer;
     source.loop = true;
     highPass.type = "highpass";
-    highPass.frequency.value = sound === "soft-rain" ? 350 : 35;
+    highPass.frequency.value = sound === "soft-rain"
+        ? 350
+        : isForest
+            ? 160
+            : 35;
     lowPass.type = "lowpass";
-    lowPass.frequency.value = sound === "soft-rain" ? 5200 : 650;
-    colorGain.gain.value = sound === "soft-rain" ? 0.12 : 0.34;
+    lowPass.frequency.value = sound === "soft-rain"
+        ? 5200
+        : isForest
+            ? 2600
+            : 650;
+    colorGain.gain.value = sound === "soft-rain"
+        ? 0.12
+        : isForest
+            ? 0.075
+            : 0.34;
 
     source.connect(highPass);
     highPass.connect(lowPass);
@@ -4656,10 +5554,69 @@ function startFocusNoise(context, sound) {
 
     focusAudioCleanup = () => {
         source.stop();
-        [source, highPass, lowPass, colorGain].forEach(node => {
+        const nodes = [source, highPass, lowPass, colorGain];
+        if (isForest && focusForestOscillator) {
+            focusForestOscillator.stop();
+            nodes.push(focusForestOscillator);
+            focusForestOscillator = null;
+        }
+        nodes.forEach(node => {
             node.disconnect();
         });
     };
+
+    if (isForest) {
+        startForestBirdChirps(context, focusAudioGeneration);
+    }
+}
+
+
+function startForestBirdChirps(context, generation) {
+    const playChirp = () => {
+        if (
+            generation !== focusAudioGeneration ||
+            !appData.focus.running ||
+            document.hidden ||
+            appData.focus.sound !== "forest"
+        ) {
+            return;
+        }
+
+        const oscillator = context.createOscillator();
+        const envelope = context.createGain();
+        const now = context.currentTime;
+        const startFrequency = 1900 + Math.random() * 700;
+        focusForestOscillator = oscillator;
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(startFrequency, now);
+        oscillator.frequency.linearRampToValueAtTime(
+            startFrequency + 400,
+            now + 0.12
+        );
+        envelope.gain.setValueAtTime(0.0001, now);
+        envelope.gain.linearRampToValueAtTime(0.035, now + 0.025);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+        oscillator.connect(envelope);
+        envelope.connect(focusAudioMasterGain);
+        oscillator.onended = () => {
+            oscillator.disconnect();
+            envelope.disconnect();
+            if (focusForestOscillator === oscillator) {
+                focusForestOscillator = null;
+            }
+        };
+        oscillator.start(now);
+        oscillator.stop(now + 0.21);
+        focusForestTimeout = window.setTimeout(
+            playChirp,
+            2800 + Math.random() * 2500
+        );
+    };
+
+    focusForestTimeout = window.setTimeout(
+        playChirp,
+        1200 + Math.random() * 1800
+    );
 }
 
 
@@ -5217,12 +6174,22 @@ function openProfileModal() {
     const themeGrid = createElement("div", "theme-grid");
 
     APPEARANCE_THEMES.forEach(theme => {
+        const available = !theme.plusOnly || isPlusUser();
         const option = createElement("button", "theme-option");
         option.type = "button";
-        option.dataset.action = "select-theme";
+        option.dataset.action = available ? "select-theme" : "open-plus";
         option.dataset.theme = theme.id;
-        option.setAttribute("aria-label", `Choose ${theme.name} theme`);
-        option.setAttribute("aria-pressed", String(appData.theme === theme.id));
+        option.classList.toggle("locked", !available);
+        option.setAttribute(
+            "aria-label",
+            available
+                ? `Choose ${theme.name} theme`
+                : `Unlock ${theme.name} with Stay Scheduled Plus`
+        );
+        option.setAttribute(
+            "aria-pressed",
+            String(available && appData.theme === theme.id)
+        );
 
         const swatch = createElement("span", "theme-swatch");
         swatch.style.setProperty("--swatch-page", theme.swatches.page);
@@ -5239,7 +6206,7 @@ function openProfileModal() {
         const selected = createElement(
             "span",
             "theme-option-check",
-            "Selected"
+            available ? "Selected" : "Plus"
         );
 
         option.appendChild(swatch);
@@ -5249,6 +6216,12 @@ function openProfileModal() {
     });
 
     appearance.appendChild(themeGrid);
+
+    const pandaStudio = createElement(
+        "section",
+        "profile-panda-studio"
+    );
+    renderPandaStudio(pandaStudio);
 
     const notifications = createElement(
         "section",
@@ -5375,9 +6348,36 @@ function openProfileModal() {
         createElement(
             "p",
             "plus-preview-description",
-            "Plus offers exclusive themes, extended insights, and up to 3 Streak Freezes per week. Free accounts get 1 Freeze weekly, and all four current themes remain available."
+            "Earn 1 Freeze every 7-day streak. Plus adds 5 bonus Freezes each month, Royal Gold, Panda Studio, and extended activity insights. Cloud Sync stays free."
         )
     );
+    const viewPlus = createElement(
+        "a",
+        "plus-inline-link",
+        "View Stay Scheduled Plus"
+    );
+    viewPlus.href = "plus.html";
+    plusPreview.appendChild(viewPlus);
+
+    const planTools = createElement("section", "profile-plus-tools");
+    planTools.appendChild(
+        createElement("h3", "profile-section-title", "Plan preview")
+    );
+    planTools.appendChild(
+        createElement(
+            "p",
+            "profile-section-description",
+            `Current demo plan: ${isPlusUser() ? "Plus" : "Free"}. This switch is for testing and does not change billing.`
+        )
+    );
+    const demoSwitch = createElement(
+        "button",
+        "secondary-form-button demo-plan-switch",
+        "Demo: Switch Free / Plus"
+    );
+    demoSwitch.type = "button";
+    demoSwitch.dataset.action = "switch-demo-plan";
+    planTools.appendChild(demoSwitch);
 
     const guideActions = createElement("div", "profile-guide-actions");
     const replayGuide = createElement(
@@ -5411,8 +6411,10 @@ function openProfileModal() {
     form.appendChild(nameGroup);
     form.appendChild(preview);
     form.appendChild(appearance);
+    form.appendChild(pandaStudio);
     form.appendChild(notifications);
     form.appendChild(plusPreview);
+    form.appendChild(planTools);
     form.appendChild(guideActions);
     form.appendChild(actions);
 
@@ -5575,7 +6577,7 @@ function renderOnboardingStep() {
         },
         {
             title: "Streaks & Panda",
-            description: "Complete a task, Focus session, or check-in to count an active day. One weekly Streak Freeze can protect a missed day, and the Daily Energy Check-in helps you set a practical pace."
+            description:             "Complete a task, Focus session, or check-in to count an active day. Earn a Freeze for every 7-day streak, and use the Daily Energy Check-in to set a practical pace."
         },
         {
             title: "Quick Start",
@@ -5904,7 +6906,13 @@ function selectAppearanceTheme(themeId) {
         return;
     }
 
+    if (theme.plusOnly && !isPlusUser()) {
+        window.location.href = "plus.html";
+        return;
+    }
+
     appData.theme = theme.id;
+    appData.profile.plusTheme = theme.plusOnly ? theme.id : null;
     document.documentElement.dataset.theme = theme.id;
     saveData();
     updateThemeSelection();
@@ -5913,10 +6921,67 @@ function selectAppearanceTheme(themeId) {
 
 function updateThemeSelection() {
     document.querySelectorAll(".theme-option").forEach(option => {
-        const isSelected = option.dataset.theme === appData.theme;
+        const theme = APPEARANCE_THEMES.find(
+            item => item.id === option.dataset.theme
+        );
+        const available = !theme?.plusOnly || isPlusUser();
+        const isSelected = available && option.dataset.theme === appData.theme;
         option.classList.toggle("selected", isSelected);
+        option.classList.toggle("locked", !available);
         option.setAttribute("aria-pressed", String(isSelected));
+        const indicator = option.querySelector(".theme-option-check");
+        if (indicator) {
+            indicator.textContent = isSelected
+                ? "Selected"
+                : available
+                    ? ""
+                    : "Plus";
+        }
     });
+}
+
+
+function renderPlusPage() {
+    if (!document.querySelector(".plus-page")) {
+        return;
+    }
+
+    const active = isPlusUser();
+    const status = document.querySelector("[data-plus-status]");
+    const trialButton = document.querySelector(
+        '[data-action="start-plus-trial"]'
+    );
+    const planDetail = document.querySelector("[data-plus-plan-detail]");
+
+    if (status) {
+        status.textContent = active
+            ? "Stay Scheduled Plus is active"
+            : "You're on the Free plan";
+        status.classList.toggle("active", active);
+    }
+
+    if (planDetail) {
+        if (active && appData.profile.plusAccessSource === "trial") {
+            const end = new Date(appData.profile.plusTrialEndsAt);
+            planDetail.textContent = `Local trial preview ends ${end.toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric"
+            })}. No payment is collected.`;
+        } else if (active) {
+            planDetail.textContent =
+                "Plus demo mode is active. No payment is collected.";
+        } else {
+            planDetail.textContent =
+                "Preview Plus for 7 days. Billing is not connected yet.";
+        }
+    }
+
+    if (trialButton) {
+        trialButton.textContent = active
+            ? "Plus is Active"
+            : "Start 7-Day Free Trial";
+        trialButton.disabled = active;
+    }
 }
 
 
@@ -6381,6 +7446,18 @@ function openEditRoutineModal(id) {
 
 
 function openRoutineModal(routineToEdit = null) {
+    if (
+        !routineToEdit &&
+        !isPlusUser() &&
+        appData.routines.length >= FREE_ROUTINE_LIMIT
+    ) {
+        openPlusLimitDialog(
+            "Free routine limit reached",
+            "Free accounts can create up to 3 routines. Explore Plus for unlimited routines, duplication, and transition breaks."
+        );
+        return;
+    }
+
     const modal = createModal(
         routineToEdit ? "Edit Routine" : "Create a new routine"
     );
@@ -6471,6 +7548,48 @@ function openRoutineModal(routineToEdit = null) {
         reminderTimeInput.disabled = !reminderEnabledInput.checked;
         reminderTimeInput.required = reminderEnabledInput.checked;
     });
+
+    const transitionBreakGroup = createElement(
+        "div",
+        "transition-break-setting"
+    );
+    if (isPlusUser()) {
+        const transitionBreakInput = createFormGroup(
+            "Transition break between tasks (minutes)",
+            "number",
+            "routine-transition-break",
+            "0",
+            false
+        );
+        const breakInput = transitionBreakInput.querySelector("input");
+        breakInput.min = "0";
+        breakInput.max = "30";
+        breakInput.step = "1";
+        breakInput.value = String(
+            normalizeTransitionBreakMinutes(
+                routineToEdit?.transitionBreakMinutes
+            )
+        );
+        transitionBreakGroup.appendChild(transitionBreakInput);
+        transitionBreakGroup.appendChild(
+            createElement(
+                "p",
+                "form-hint",
+                "Add a timed pause after each completed activity."
+            )
+        );
+    } else {
+        transitionBreakGroup.appendChild(
+            createElement(
+                "p",
+                "plus-feature-inline",
+                "Transition breaks are included with Plus."
+            )
+        );
+        const upgrade = createElement("a", "plus-inline-link", "Explore Plus");
+        upgrade.href = "plus.html";
+        transitionBreakGroup.appendChild(upgrade);
+    }
 
     if (routineToEdit) {
         nameGroup.querySelector("input").value = routineToEdit.name;
@@ -6614,6 +7733,7 @@ function openRoutineModal(routineToEdit = null) {
     form.appendChild(categoryGroup);
     form.appendChild(timeGroup);
     form.appendChild(reminderControls);
+    form.appendChild(transitionBreakGroup);
     form.appendChild(scheduleGroup);
     form.appendChild(tasksLabel);
     form.appendChild(tasksHint);
@@ -6632,6 +7752,13 @@ function openRoutineModal(routineToEdit = null) {
 
         const time =
             form.querySelector("#routine-time").value;
+
+        const transitionBreakInput = form.querySelector(
+            "#routine-transition-break"
+        );
+        const transitionBreakMinutes = isPlusUser()
+            ? Number(transitionBreakInput?.value || 0)
+            : 0;
 
         const reminderEnabled = reminderEnabledInput.checked;
         const reminderTime = reminderTimeInput.value;
@@ -6690,6 +7817,28 @@ function openRoutineModal(routineToEdit = null) {
         }
 
         if (
+            !Number.isSafeInteger(transitionBreakMinutes) ||
+            transitionBreakMinutes < 0 ||
+            transitionBreakMinutes > 30
+        ) {
+            alert("Set a transition break between 0 and 30 minutes.");
+            return;
+        }
+
+        if (
+            !routineToEdit &&
+            !isPlusUser() &&
+            appData.routines.length >= FREE_ROUTINE_LIMIT
+        ) {
+            closeModal();
+            openPlusLimitDialog(
+                "Free routine limit reached",
+                "Free accounts can create up to 3 routines. Explore Plus for unlimited routines, duplication, and transition breaks."
+            );
+            return;
+        }
+
+        if (
             routineToEdit &&
             appData.routineRun?.routineId === routineToEdit.id
         ) {
@@ -6705,6 +7854,7 @@ function openRoutineModal(routineToEdit = null) {
             time,
             days,
             tasks,
+            transitionBreakMinutes,
             reminderEnabled,
             reminderTime,
             ...(routineToEdit
@@ -6797,6 +7947,17 @@ function addTaskInput(container, task = null) {
 ========================================================= */
 
 function openNewGoalModal() {
+    if (
+        !isPlusUser() &&
+        getActiveGoalCount() >= FREE_ACTIVE_GOAL_LIMIT
+    ) {
+        openPlusLimitDialog(
+            "Free active-goal limit reached",
+            "Free accounts can track up to 2 active goals. Explore Plus for unlimited active goals."
+        );
+        return;
+    }
+
     const modal = createModal(
         "Create a new goal"
     );
@@ -6914,6 +8075,18 @@ function openNewGoalModal() {
 
         if (!target || target <= 0) {
             alert("Enter a valid target.");
+            return;
+        }
+
+        if (
+            !isPlusUser() &&
+            getActiveGoalCount() >= FREE_ACTIVE_GOAL_LIMIT
+        ) {
+            closeModal();
+            openPlusLimitDialog(
+                "Free active-goal limit reached",
+                "Free accounts can track up to 2 active goals. Explore Plus for unlimited active goals."
+            );
             return;
         }
 
@@ -7038,6 +8211,10 @@ function setupGlobalEvents() {
                 );
                 break;
 
+            case "duplicate-routine":
+                duplicateRoutine(target.dataset.id);
+                break;
+
             case "toggle-routine-menu":
                 toggleRoutineMenu(target);
                 break;
@@ -7072,6 +8249,22 @@ function setupGlobalEvents() {
 
             case "open-profile":
                 openProfileModal();
+                break;
+
+            case "open-plus":
+                window.location.href = "plus.html";
+                break;
+
+            case "start-plus-trial":
+                startPlusTrial();
+                break;
+
+            case "switch-demo-plan":
+                setDemoPlan(isPlusUser() ? "free" : "plus");
+                break;
+
+            case "select-panda-accessory":
+                selectPandaAccessory(target.dataset.accessory);
                 break;
 
             case "set-account-mode":
@@ -7247,7 +8440,10 @@ function setupGlobalEvents() {
                     reminderEnabled: routine?.reminderEnabled === true,
                     reminderTime: isValidReminderTime(routine?.reminderTime)
                         ? routine.reminderTime
-                        : ""
+                        : "",
+                    transitionBreakMinutes: normalizeTransitionBreakMinutes(
+                        routine?.transitionBreakMinutes
+                    )
                 }));
             }
 
@@ -7275,6 +8471,18 @@ function setupGlobalEvents() {
             );
             appData.streakFreezeUses =
                 normalizeStreakFreezeUses(saved.streakFreezeUses);
+            appData.streakFreezeBalance = normalizeFreezeBalance(
+                saved.streakFreezeBalance
+            );
+            appData.streakFreezeRewards = normalizeFreezeRewardKeys(
+                saved.streakFreezeRewards
+            );
+            appData.plusMonthlyFreezeGrants = normalizeFreezeMonthKeys(
+                saved.plusMonthlyFreezeGrants
+            );
+            appData.streakFreezeNotice = normalizeFreezeNotice(
+                saved.streakFreezeNotice
+            );
             appData.notifications = normalizeNotificationSettings(
                 saved.notifications
             );
@@ -7286,15 +8494,21 @@ function setupGlobalEvents() {
                 };
             }
 
-            appData.profile = {
-                ...DEFAULT_DATA.profile,
-                ...savedProfile
-            };
-            appData.theme = APPEARANCE_THEMES.some(
+            appData.profile = normalizeProfile(savedProfile);
+            appData.focus = normalizeFocusSettings(saved.focus);
+            const savedTheme = APPEARANCE_THEMES.find(
                 theme => theme.id === saved.theme
-            )
-                ? saved.theme
+            );
+            if (savedTheme?.plusOnly && !isPlusUser()) {
+                appData.profile.plusTheme = savedTheme.id;
+            }
+            appData.theme = savedTheme &&
+                (!savedTheme.plusOnly || isPlusUser())
+                ? savedTheme.id
                 : DEFAULT_THEME_ID;
+            expirePlusTrialIfNeeded();
+            ensureMonthlyPlusFreezeBonus();
+            applyFreePlanRestrictions();
 
             applySavedAppearance();
             renderHomeProfile();
@@ -7528,6 +8742,41 @@ function deleteRoutine(id) {
 }
 
 
+function duplicateRoutine(id) {
+    if (!isPlusUser()) {
+        openPlusLimitDialog(
+            "Routine duplication is a Plus feature",
+            "Switch to Plus to duplicate routines and create unlimited routines."
+        );
+        return;
+    }
+
+    const source = appData.routines.find(item => item.id === id);
+    if (!source) {
+        return;
+    }
+
+    const duplicate = {
+        ...source,
+        id: generateId("routine"),
+        name: `Copy of ${source.name}`,
+        tasks: source.tasks.map(task => ({
+            ...task,
+            id: generateId("task"),
+            completed: false
+        })),
+        createdAt: new Date().toISOString(),
+        updatedAt: null
+    };
+
+    delete duplicate.updatedAt;
+    appData.routines.push(duplicate);
+    saveData();
+    renderAll();
+    showToast("Routine duplicated.");
+}
+
+
 /* =========================================================
    DELETE GOAL
 ========================================================= */
@@ -7604,6 +8853,7 @@ function openRoutineRunner(id) {
         appData.routineRun = {
             routineId: id,
             stepIndex,
+            phase: "task",
             remainingMs: isComplete
                 ? 0
                 : getRoutineTaskDurationMs(routine.tasks[stepIndex]),
@@ -7656,6 +8906,20 @@ function setupRoutineRunner() {
         appData.routineRun = null;
         saveData();
         return;
+    }
+
+    if (
+        run.phase === "break" &&
+        (!isPlusUser() || !routine.transitionBreakMinutes)
+    ) {
+        run.phase = "task";
+        run.status = run.status === "running" ? "paused" : run.status;
+        run.startedAt = null;
+        run.remainingMs = getRoutineTaskDurationMs(
+            routine.tasks[run.stepIndex] || routine.tasks[0]
+        );
+    } else if (run.phase !== "break") {
+        run.phase = "task";
     }
 
     const firstIncompleteStep = findNextIncompleteRoutineStep(routine);
@@ -7747,15 +9011,17 @@ function renderRoutineRunner() {
     }
 
     const isComplete = run.status === "completed";
+    const isTransitionBreak = run.phase === "break" &&
+        isPlusUser() &&
+        routine.transitionBreakMinutes > 0;
     const stepIndex = Math.min(
         Math.max(0, Number(run.stepIndex) || 0),
         routine.tasks.length - 1
     );
     const currentTask = routine.tasks[stepIndex];
-    const nextStepIndex = findNextIncompleteRoutineStep(
-        routine,
-        stepIndex + 1
-    );
+    const nextStepIndex = isTransitionBreak
+        ? stepIndex
+        : findNextIncompleteRoutineStep(routine, stepIndex + 1);
     const nextTask = nextStepIndex === -1
         ? null
         : routine.tasks[nextStepIndex];
@@ -7770,7 +9036,11 @@ function renderRoutineRunner() {
     const eyebrow = createElement(
         "span",
         "routine-runner-eyebrow",
-        isComplete ? "ROUTINE COMPLETE" : "ROUTINE RUNNER"
+        isComplete
+            ? "ROUTINE COMPLETE"
+            : isTransitionBreak
+                ? "TRANSITION BREAK"
+                : "ROUTINE RUNNER"
     );
     const title = createElement(
         "h1",
@@ -7784,7 +9054,9 @@ function renderRoutineRunner() {
     const stepLabel = createElement(
         "p",
         "routine-runner-step",
-        `Step ${stepIndex + 1} of ${routine.tasks.length}`
+        isTransitionBreak
+            ? `Break before step ${stepIndex + 1} of ${routine.tasks.length}`
+            : `Step ${stepIndex + 1} of ${routine.tasks.length}`
     );
 
     const progressTrack = createElement(
@@ -7800,7 +9072,7 @@ function renderRoutineRunner() {
     progressFill.dataset.runnerProgress = "";
     progressFill.style.width = isComplete
         ? "100%"
-        : `${((stepIndex + 1) / routine.tasks.length) * 100}%`;
+        : `${((stepIndex + (isTransitionBreak ? 0 : 1)) / routine.tasks.length) * 100}%`;
     progressTrack.appendChild(progressFill);
 
     const activity = createElement(
@@ -7810,12 +9082,20 @@ function renderRoutineRunner() {
     const activityLabel = createElement(
         "span",
         "routine-runner-label",
-        isComplete ? "STATUS" : "CURRENT ACTIVITY"
+        isComplete
+            ? "STATUS"
+            : isTransitionBreak
+                ? "SHORT BREAK"
+                : "CURRENT ACTIVITY"
     );
     const activityName = createElement(
         "h2",
         "routine-runner-activity-name",
-        isComplete ? "All tasks complete" : currentTask.name
+        isComplete
+            ? "All tasks complete"
+            : isTransitionBreak
+                ? "Take a short pause"
+                : currentTask.name
     );
     const timer = createElement(
         "div",
@@ -7833,7 +9113,15 @@ function renderRoutineRunner() {
     activity.appendChild(activityName);
     activity.appendChild(timer);
 
-    if (!isComplete) {
+    if (isTransitionBreak) {
+        activity.appendChild(
+            createElement(
+                "p",
+                "routine-runner-duration",
+                `Next: ${currentTask.name}`
+            )
+        );
+    } else if (!isComplete) {
         const duration = Math.round(
             getRoutineTaskDurationMs(currentTask) / 60000
         );
@@ -7857,7 +9145,11 @@ function renderRoutineRunner() {
         createElement(
             "strong",
             "routine-runner-next-name",
-            isComplete ? "Routine finished" : nextTask?.name || "No next activity"
+            isComplete
+                ? "Routine finished"
+                : isTransitionBreak
+                    ? nextTask?.name || "No next activity"
+                    : nextTask?.name || "No next activity"
         )
     );
 
@@ -7884,16 +9176,17 @@ function renderRoutineRunner() {
     );
     previous.type = "button";
     previous.dataset.action = "routine-run-previous";
-    previous.disabled = isComplete || stepIndex === 0;
+    previous.disabled = isComplete ||
+        (!isTransitionBreak && stepIndex === 0);
 
     const skip = createElement(
         "button",
         "routine-runner-secondary",
-        "Skip"
+        isTransitionBreak ? "Skip break" : "Skip"
     );
     skip.type = "button";
     skip.dataset.action = "routine-run-skip";
-    skip.disabled = isComplete || !nextTask;
+    skip.disabled = isComplete || (!isTransitionBreak && !nextTask);
 
     secondaryControls.appendChild(previous);
     secondaryControls.appendChild(skip);
@@ -7956,14 +9249,16 @@ function updateRoutineRunnerDisplay() {
     const progress = overlay.querySelector("[data-runner-progress]");
     const stepLabel = overlay.querySelector(".routine-runner-step");
     const isComplete = run.status === "completed";
+    const isTransitionBreak = run.phase === "break" &&
+        isPlusUser() &&
+        routine.transitionBreakMinutes > 0;
     const stepIndex = Math.min(
         Math.max(0, Number(run.stepIndex) || 0),
         routine.tasks.length - 1
     );
-    const nextTaskIndex = findNextIncompleteRoutineStep(
-        routine,
-        stepIndex + 1
-    );
+    const nextTaskIndex = isTransitionBreak
+        ? stepIndex
+        : findNextIncompleteRoutineStep(routine, stepIndex + 1);
 
     if (timer) {
         timer.textContent = isComplete
@@ -7983,23 +9278,28 @@ function updateRoutineRunnerDisplay() {
     }
 
     if (previous) {
-        previous.disabled = isComplete || stepIndex === 0;
+        previous.disabled = isComplete ||
+            (!isTransitionBreak && stepIndex === 0);
     }
 
     if (skip) {
-        skip.disabled = isComplete || nextTaskIndex === -1;
+        skip.textContent = isTransitionBreak ? "Skip break" : "Skip";
+        skip.disabled = isComplete ||
+            (!isTransitionBreak && nextTaskIndex === -1);
     }
 
     if (progress) {
         progress.style.width = isComplete
             ? "100%"
-            : `${((stepIndex + 1) / routine.tasks.length) * 100}%`;
+            : `${((stepIndex + (isTransitionBreak ? 0 : 1)) / routine.tasks.length) * 100}%`;
     }
 
     if (stepLabel) {
         stepLabel.textContent = isComplete
             ? `${routine.tasks.length} of ${routine.tasks.length} steps complete`
-            : `Step ${stepIndex + 1} of ${routine.tasks.length}`;
+            : isTransitionBreak
+                ? `Break before step ${stepIndex + 1} of ${routine.tasks.length}`
+                : `Step ${stepIndex + 1} of ${routine.tasks.length}`;
     }
 }
 
@@ -8106,6 +9406,36 @@ function updateRoutineRunner() {
     let taskCompleted = false;
 
     while (run.status === "running") {
+        if (
+            run.phase === "break" &&
+            (!isPlusUser() || !routine.transitionBreakMinutes)
+        ) {
+            run.phase = "task";
+            run.remainingMs = getRoutineTaskDurationMs(
+                routine.tasks[run.stepIndex]
+            );
+            run.startedAt = now;
+            changed = true;
+        }
+
+        if (run.phase === "break") {
+            if (getRoutineRunRemainingMs(run, now) > 0) {
+                break;
+            }
+
+            const breakStartedAt = Number(run.startedAt);
+            const breakDeadline = Number.isFinite(breakStartedAt)
+                ? breakStartedAt + Number(run.remainingMs)
+                : now;
+            run.phase = "task";
+            run.remainingMs = getRoutineTaskDurationMs(
+                routine.tasks[run.stepIndex]
+            );
+            run.startedAt = breakDeadline;
+            changed = true;
+            continue;
+        }
+
         const task = routine.tasks[run.stepIndex];
 
         if (!task) {
@@ -8158,10 +9488,24 @@ function updateRoutineRunner() {
         }
 
         run.stepIndex = nextStepIndex;
-        run.remainingMs = getRoutineTaskDurationMs(
-            routine.tasks[nextStepIndex]
-        );
+        run.phase = "task";
+        const transitionBreakMinutes = isPlusUser()
+            ? normalizeTransitionBreakMinutes(
+                routine.transitionBreakMinutes
+            )
+            : 0;
+        if (transitionBreakMinutes > 0) {
+            run.phase = "break";
+            run.remainingMs = transitionBreakMinutes * 60 * 1000;
+        } else {
+            run.remainingMs = getRoutineTaskDurationMs(
+                routine.tasks[nextStepIndex]
+            );
+        }
         run.startedAt = deadline;
+        if (run.phase === "break") {
+            break;
+        }
     }
 
     if (changed) {
@@ -8215,6 +9559,7 @@ function moveToPreviousRoutineTask() {
 
     previousTask.completed = false;
     run.stepIndex = previousIndex;
+    run.phase = "task";
     run.remainingMs = getRoutineTaskDurationMs(previousTask);
     run.startedAt = wasRunning ? Date.now() : null;
     run.status = wasRunning
@@ -8256,6 +9601,25 @@ function skipRoutineTask() {
         return;
     }
 
+    if (run.phase === "break") {
+        const wasRunning = run.status === "running";
+        const nextTask = routine.tasks[run.stepIndex];
+        run.phase = "task";
+        run.remainingMs = getRoutineTaskDurationMs(nextTask);
+        run.startedAt = wasRunning ? Date.now() : null;
+        run.status = wasRunning
+            ? "running"
+            : run.status === "paused"
+                ? "paused"
+                : "ready";
+        saveData();
+        renderRoutineRunner();
+        if (wasRunning) {
+            startRoutineRunnerClock();
+        }
+        return;
+    }
+
     const nextStepIndex = findNextIncompleteRoutineStep(
         routine,
         run.stepIndex + 1
@@ -8267,6 +9631,7 @@ function skipRoutineTask() {
 
     const wasRunning = run.status === "running";
     run.stepIndex = nextStepIndex;
+    run.phase = "task";
     run.remainingMs = getRoutineTaskDurationMs(
         routine.tasks[nextStepIndex]
     );
@@ -8406,6 +9771,7 @@ function renderAll() {
     renderProgressPage();
     renderGoalsPage();
     renderFocusPage();
+    renderPlusPage();
 
     updateNavActiveState();
 }
@@ -8522,6 +9888,12 @@ function checkNewDay() {
 ========================================================= */
 
 function initializeApp() {
+    expirePlusTrialIfNeeded();
+    ensureMonthlyPlusFreezeBonus();
+    const restrictionsChanged = applyFreePlanRestrictions();
+    if (restrictionsChanged) {
+        saveData();
+    }
     applySavedAppearance();
     checkNewDay();
 
