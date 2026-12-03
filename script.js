@@ -12,7 +12,7 @@ const ONBOARDING_STORAGE_KEY = "ss_onboarding_done";
 const EXPERIENCE_STORAGE_KEY = "ss_app_experience";
 const NOTIFICATION_HISTORY_KEY = "ss_notification_history";
 const NOTIFICATION_LAST_CHECK_KEY = "ss_notification_last_check";
-const APP_VERSION = "1.4.0";
+const APP_VERSION = "1.5.0";
 const DEFAULT_ROUTINE_TASK_MINUTES = 5;
 const DEFAULT_STREAK_REMINDER_TIME = "19:30";
 const DEFAULT_THEME_ID = "midnight-navy";
@@ -82,6 +82,254 @@ const APP_FEATURES = [
         id: "timer-chime",
         title: "Timer Chime",
         description: "Turn on a gentle, locally generated sound when a Focus timer finishes."
+    },
+    {
+        id: "quick-pick-library",
+        title: "Quick-Pick Library",
+        description: "Search routine tasks and goal presets, or enter fully custom items first."
+    }
+];
+
+const ROUTINE_TASK_LIBRARY = [
+    {
+        name: "Sport & Fitness",
+        subcategories: [
+            {
+                name: "Bodyweight",
+                items: [
+                    { name: "Push-ups", minutes: 5 },
+                    { name: "Pull-ups", minutes: 5 },
+                    { name: "Squats & Lunges", minutes: 8 },
+                    { name: "Plank & Core", minutes: 5 },
+                    { name: "Burpees", minutes: 5 }
+                ]
+            },
+            {
+                name: "Weights",
+                items: [
+                    { name: "Bicep Curls", minutes: 8 },
+                    { name: "Shoulder Press", minutes: 8 },
+                    { name: "Bench / Dumbbell Press", minutes: 10 },
+                    { name: "Rows", minutes: 8 },
+                    { name: "Goblet Squats", minutes: 10 }
+                ]
+            },
+            {
+                name: "Yoga & Mobility",
+                items: [
+                    { name: "Sun Salutation", minutes: 10 },
+                    { name: "Full Body Stretch", minutes: 10 },
+                    { name: "Hip & Back Mobility", minutes: 8 },
+                    { name: "Cool-down & Breathing", minutes: 5 }
+                ]
+            },
+            {
+                name: "Cardio",
+                items: [
+                    { name: "Running / Jogging", minutes: 20 },
+                    { name: "Jump Rope", minutes: 10 },
+                    { name: "Cycling", minutes: 25 },
+                    { name: "Brisk Walk", minutes: 15 }
+                ]
+            }
+        ]
+    },
+    {
+        name: "Morning",
+        subcategories: [
+            {
+                name: "Hydration & Energy",
+                items: [
+                    { name: "Drink water", minutes: 2 },
+                    { name: "Healthy breakfast", minutes: 15 },
+                    { name: "Morning sunlight", minutes: 5 }
+                ]
+            },
+            {
+                name: "Prep & Hygiene",
+                items: [
+                    { name: "Make bed", minutes: 2 },
+                    { name: "Brush teeth & wash face", minutes: 5 },
+                    { name: "Pack school bag", minutes: 5 }
+                ]
+            }
+        ]
+    },
+    {
+        name: "School & Study",
+        subcategories: [
+            {
+                name: "Homework",
+                items: [
+                    { name: "Math practice", minutes: 25 },
+                    { name: "Language & vocabulary", minutes: 15 },
+                    { name: "Reading & summaries", minutes: 20 }
+                ]
+            },
+            {
+                name: "Organization",
+                items: [
+                    { name: "Clear desk", minutes: 3 },
+                    { name: "Check tomorrow's schedule", minutes: 5 },
+                    { name: "Review class notes", minutes: 15 }
+                ]
+            }
+        ]
+    },
+    {
+        name: "Self Care",
+        subcategories: [
+            {
+                name: "Mind & Reset",
+                items: [
+                    { name: "Mindful breathing", minutes: 5 },
+                    { name: "Screen-free break", minutes: 10 },
+                    { name: "Journal 3 wins", minutes: 5 }
+                ]
+            },
+            {
+                name: "Space & Body",
+                items: [
+                    { name: "Skincare routine", minutes: 5 },
+                    { name: "Tidy room", minutes: 10 },
+                    { name: "Short walk outside", minutes: 15 }
+                ]
+            }
+        ]
+    },
+    {
+        name: "Evening",
+        subcategories: [
+            {
+                name: "Wind-Down",
+                items: [
+                    { name: "Read a book", minutes: 15 },
+                    { name: "Light evening stretch", minutes: 5 },
+                    { name: "Phone away / No screens", minutes: 20 }
+                ]
+            },
+            {
+                name: "Next Day Prep",
+                items: [
+                    { name: "Lay out clothes", minutes: 5 },
+                    { name: "Set morning alarm", minutes: 2 }
+                ]
+            }
+        ]
+    },
+    {
+        name: "Productivity",
+        subcategories: [
+            {
+                name: "Focus & Planning",
+                items: [
+                    { name: "Pick top 3 priorities", minutes: 5 },
+                    { name: "Deep work block", minutes: 30 },
+                    { name: "Clear messages & inbox", minutes: 10 }
+                ]
+            }
+        ]
+    }
+];
+
+const GOAL_PRESET_LIBRARY = [
+    {
+        name: "Sport & Fitness",
+        subcategories: [
+            {
+                name: "Bodyweight",
+                items: [
+                    {
+                        name: "1,000 Push-ups",
+                        target: 1000,
+                        unit: "reps",
+                        category: "Fitness"
+                    },
+                    {
+                        name: "300 Pull-ups",
+                        target: 300,
+                        unit: "reps",
+                        category: "Fitness"
+                    }
+                ]
+            },
+            {
+                name: "Weights",
+                items: [
+                    {
+                        name: "25 Strength Workouts",
+                        target: 25,
+                        unit: "sessions",
+                        category: "Fitness"
+                    }
+                ]
+            },
+            {
+                name: "Cardio",
+                items: [
+                    {
+                        name: "Run 50 km",
+                        target: 50,
+                        unit: "km",
+                        category: "Running"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        name: "Study & Skills",
+        subcategories: [
+            {
+                name: "Study",
+                items: [
+                    {
+                        name: "Study 50 Hours",
+                        target: 50,
+                        unit: "hours",
+                        category: "School"
+                    }
+                ]
+            },
+            {
+                name: "Reading",
+                items: [
+                    {
+                        name: "Read 10 Books",
+                        target: 10,
+                        unit: "books",
+                        category: "School"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        name: "Health & Habits",
+        subcategories: [
+            {
+                name: "Hydration",
+                items: [
+                    {
+                        name: "Drink Water for 30 Days",
+                        target: 30,
+                        unit: "days",
+                        category: "Health"
+                    }
+                ]
+            },
+            {
+                name: "Mind & Reset",
+                items: [
+                    {
+                        name: "Mindful Breathing 20 Sessions",
+                        target: 20,
+                        unit: "sessions",
+                        category: "Personal"
+                    }
+                ]
+            }
+        ]
     }
 ];
 
@@ -4255,19 +4503,9 @@ function createGoalPageCard(goal) {
     info.appendChild(title);
     info.appendChild(description);
 
-    const more = createElement(
-        "button",
-        "routine-more",
-        "•••"
-    );
-
-    more.type = "button";
-    more.dataset.action = "delete-goal";
-    more.dataset.id = goal.id;
-
     top.appendChild(icon);
     top.appendChild(info);
-    top.appendChild(more);
+    top.appendChild(createGoalMenu(goal));
 
     const progressInfo = createElement(
         "div",
@@ -4340,6 +4578,42 @@ function createGoalPageCard(goal) {
     card.appendChild(bottom);
 
     return card;
+}
+
+
+function createGoalMenu(goal) {
+    const container = createElement("div", "routine-menu-container");
+    const trigger = createElement("button", "routine-more", "•••");
+    trigger.type = "button";
+    trigger.dataset.action = "toggle-goal-menu";
+    trigger.dataset.id = goal.id;
+    trigger.setAttribute("aria-label", `Options for ${goal.name}`);
+    trigger.setAttribute("aria-haspopup", "menu");
+    trigger.setAttribute("aria-expanded", "false");
+
+    const menu = createElement("div", "routine-actions-menu");
+    menu.hidden = true;
+    menu.setAttribute("role", "menu");
+    menu.setAttribute("aria-label", `${goal.name} options`);
+    [
+        ["Edit Goal", "edit-goal"],
+        ["Delete Goal", "delete-goal"]
+    ].forEach(([label, action]) => {
+        const item = createElement(
+            "button",
+            `routine-menu-item${action === "delete-goal" ? " danger" : ""}`,
+            label
+        );
+        item.type = "button";
+        item.dataset.action = action;
+        item.dataset.id = goal.id;
+        item.setAttribute("role", "menuitem");
+        menu.appendChild(item);
+    });
+
+    container.appendChild(trigger);
+    container.appendChild(menu);
+    return container;
 }
 
 
@@ -7736,6 +8010,190 @@ function setupNotificationScheduler() {
    NEW ROUTINE MODAL
 ========================================================= */
 
+function createQuickPickLibrary({
+    categories,
+    title,
+    searchPlaceholder,
+    emptyMessage,
+    itemLabel,
+    onSelect,
+    className = ""
+}) {
+    const library = createElement(
+        "section",
+        `quick-library ${className}`.trim()
+    );
+    library.appendChild(
+        createElement("h3", "quick-library-title", title)
+    );
+
+    const search = createElement("input", "quick-library-search");
+    search.type = "search";
+    search.placeholder = searchPlaceholder;
+    search.setAttribute("aria-label", searchPlaceholder);
+    search.autocomplete = "off";
+    library.appendChild(search);
+
+    const mainCategories = createElement(
+        "div",
+        "quick-library-main-categories"
+    );
+    mainCategories.setAttribute("role", "group");
+    mainCategories.setAttribute("aria-label", "Quick Library categories");
+    const subcategories = createElement(
+        "div",
+        "quick-library-subcategories"
+    );
+    subcategories.setAttribute("role", "group");
+    subcategories.setAttribute("aria-label", "Quick Library subcategories");
+    const results = createElement("div", "quick-library-results");
+    results.setAttribute("aria-live", "polite");
+    library.appendChild(mainCategories);
+    library.appendChild(subcategories);
+    library.appendChild(results);
+
+    let activeCategory = categories[0]?.name || "";
+    let activeSubcategory =
+        categories[0]?.subcategories[0]?.name || "All";
+
+    const renderResults = () => {
+        clearElement(results);
+        const query = search.value.trim().toLocaleLowerCase();
+        let groups;
+
+        if (query) {
+            groups = categories.flatMap(category =>
+                category.subcategories.map(subcategory => ({
+                    category,
+                    subcategory,
+                    items: subcategory.items.filter(item => {
+                        const searchableText = [
+                            category.name,
+                            subcategory.name,
+                            item.name
+                        ].join(" ").toLocaleLowerCase();
+                        return searchableText.includes(query);
+                    })
+                }))
+            ).filter(group => group.items.length > 0);
+        } else {
+            const category = categories.find(
+                item => item.name === activeCategory
+            );
+            groups = (category?.subcategories || [])
+                .filter(subcategory =>
+                    activeSubcategory === "All" ||
+                    subcategory.name === activeSubcategory
+                )
+                .map(subcategory => ({
+                    category,
+                    subcategory,
+                    items: subcategory.items
+                }));
+        }
+
+        if (groups.length === 0) {
+            results.appendChild(
+                createElement("p", "quick-library-empty", emptyMessage)
+            );
+            return;
+        }
+
+        groups.forEach(group => {
+            const resultGroup = createElement(
+                "div",
+                "quick-library-result-group"
+            );
+            const heading = query
+                ? `${group.category.name} · ${group.subcategory.name}`
+                : group.subcategory.name;
+            resultGroup.appendChild(
+                createElement("h4", "quick-library-subcategory-title", heading)
+            );
+
+            const chips = createElement("div", "quick-library-chips");
+            group.items.forEach(item => {
+                const chip = createElement(
+                    "button",
+                    "quick-library-chip",
+                    itemLabel(item)
+                );
+                chip.type = "button";
+                chip.addEventListener("click", () => onSelect(item));
+                chips.appendChild(chip);
+            });
+            resultGroup.appendChild(chips);
+            results.appendChild(resultGroup);
+        });
+    };
+
+    const renderSubcategories = () => {
+        clearElement(subcategories);
+        const category = categories.find(
+            item => item.name === activeCategory
+        );
+        const options = ["All", ...(category?.subcategories || [])
+            .map(item => item.name)];
+
+        options.forEach(name => {
+            const button = createElement(
+                "button",
+                "quick-library-filter",
+                name
+            );
+            button.type = "button";
+            button.setAttribute(
+                "aria-pressed",
+                String(activeSubcategory === name)
+            );
+            button.addEventListener("click", () => {
+                activeSubcategory = name;
+                renderSubcategories();
+                renderResults();
+            });
+            subcategories.appendChild(button);
+        });
+    };
+
+    categories.forEach(category => {
+        const button = createElement(
+            "button",
+            "quick-library-category",
+            category.name
+        );
+        button.type = "button";
+        button.setAttribute(
+            "aria-pressed",
+            String(activeCategory === category.name)
+        );
+        button.addEventListener("click", () => {
+            activeCategory = category.name;
+            activeSubcategory =
+                category.subcategories[0]?.name || "All";
+            mainCategories.querySelectorAll("button").forEach(option => {
+                option.setAttribute(
+                    "aria-pressed",
+                    String(option === button)
+                );
+            });
+            renderSubcategories();
+            renderResults();
+        });
+        mainCategories.appendChild(button);
+    });
+
+    search.addEventListener("input", renderResults);
+    search.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+        }
+    });
+    renderSubcategories();
+    renderResults();
+    return library;
+}
+
+
 function openNewRoutineModal() {
     openRoutineModal();
 }
@@ -7976,40 +8434,142 @@ function openRoutineModal(routineToEdit = null) {
     scheduleGroup.appendChild(schedulePresets);
     scheduleGroup.appendChild(dayGrid);
 
-    const tasksLabel = createElement(
-        "label",
-        "form-label",
-        "Tasks"
-    );
+    const tasksLabel = createElement("div", "form-label", "Tasks");
     const tasksHint = createElement(
         "p",
         "form-hint",
-        "Set a duration in minutes for each task."
+        "Add and order the activities in this routine."
+    );
+    const customTaskEntry = createElement(
+        "section",
+        "quick-custom-entry"
+    );
+    customTaskEntry.appendChild(
+        createElement(
+            "h4",
+            "quick-custom-entry-title",
+            "+ Create Custom"
+        )
+    );
+    customTaskEntry.appendChild(
+        createElement(
+            "p",
+            "quick-custom-entry-description",
+            "Create your own custom task."
+        )
     );
 
-    const taskList = createElement(
+    const customTaskFields = createElement(
         "div",
-        "modal-task-list"
+        "quick-custom-task-fields"
     );
-
-    if (routineToEdit?.tasks?.length) {
-        routineToEdit.tasks.forEach(task => {
-            addTaskInput(taskList, task);
-        });
-    } else {
-        addTaskInput(taskList);
-    }
-
-    const addTask = createElement(
+    const customTaskName = createElement(
+        "input",
+        "quick-custom-task-name"
+    );
+    customTaskName.type = "text";
+    customTaskName.placeholder = "Task name";
+    customTaskName.setAttribute("aria-label", "Custom task name");
+    const customTaskMinutes = createElement(
+        "input",
+        "quick-custom-task-minutes"
+    );
+    customTaskMinutes.type = "number";
+    customTaskMinutes.min = "1";
+    customTaskMinutes.max = "1440";
+    customTaskMinutes.step = "1";
+    customTaskMinutes.value = String(DEFAULT_ROUTINE_TASK_MINUTES);
+    customTaskMinutes.inputMode = "numeric";
+    customTaskMinutes.setAttribute(
+        "aria-label",
+        "Custom task duration in minutes"
+    );
+    const addCustomTask = createElement(
         "button",
-        "secondary-form-button",
-        "+ Add task"
+        "quick-custom-entry-button",
+        "Add Custom Task"
     );
+    addCustomTask.type = "button";
+    customTaskFields.appendChild(customTaskName);
+    customTaskFields.appendChild(customTaskMinutes);
+    customTaskEntry.appendChild(customTaskFields);
+    customTaskEntry.appendChild(addCustomTask);
 
-    addTask.type = "button";
+    const taskList = createElement("div", "modal-task-list");
+    if (routineToEdit?.tasks?.length) {
+        routineToEdit.tasks.forEach(task => addTaskInput(taskList, task));
+    }
+    const taskListTitle = createElement(
+        "h4",
+        "quick-task-list-title",
+        "Your tasks"
+    );
+    taskListTitle.hidden = taskList.children.length === 0;
 
-    addTask.addEventListener("click", () => {
-        addTaskInput(taskList);
+    const addCustomTaskToList = () => {
+        const name = customTaskName.value.trim();
+        const durationMinutes = Number(customTaskMinutes.value);
+        if (!name) {
+            customTaskName.setCustomValidity("Enter a task name.");
+            customTaskName.reportValidity();
+            customTaskName.focus();
+            return;
+        }
+        customTaskName.setCustomValidity("");
+        if (
+            !Number.isSafeInteger(durationMinutes) ||
+            durationMinutes < 1 ||
+            durationMinutes > 1440
+        ) {
+            customTaskMinutes.setCustomValidity(
+                "Set a duration between 1 and 1440 minutes."
+            );
+            customTaskMinutes.reportValidity();
+            customTaskMinutes.focus();
+            return;
+        }
+        customTaskMinutes.setCustomValidity("");
+        addTaskInput(taskList, { name, durationMinutes });
+        taskListTitle.hidden = false;
+        customTaskName.value = "";
+        customTaskMinutes.value = String(DEFAULT_ROUTINE_TASK_MINUTES);
+        customTaskName.focus();
+    };
+
+    addCustomTask.addEventListener("click", addCustomTaskToList);
+    customTaskName.addEventListener("input", () => {
+        customTaskName.setCustomValidity("");
+    });
+    customTaskMinutes.addEventListener("input", () => {
+        customTaskMinutes.setCustomValidity("");
+    });
+    customTaskName.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            addCustomTaskToList();
+        }
+    });
+    customTaskMinutes.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            addCustomTaskToList();
+        }
+    });
+
+    const taskLibrary = createQuickPickLibrary({
+        categories: ROUTINE_TASK_LIBRARY,
+        title: "Or pick from Quick Library",
+        searchPlaceholder: "Search tasks or exercises...",
+        emptyMessage: "No match? Type your own custom task above!",
+        itemLabel: item => `${item.name} (${item.minutes} min)`,
+        className: "routine-task-library",
+        onSelect: item => {
+            addTaskInput(taskList, {
+                name: item.name,
+                durationMinutes: item.minutes
+            });
+            taskListTitle.hidden = false;
+        }
     });
 
     const actions = createElement(
@@ -8049,8 +8609,10 @@ function openRoutineModal(routineToEdit = null) {
     form.appendChild(scheduleGroup);
     form.appendChild(tasksLabel);
     form.appendChild(tasksHint);
+    form.appendChild(customTaskEntry);
+    form.appendChild(taskLibrary);
+    form.appendChild(taskListTitle);
     form.appendChild(taskList);
-    form.appendChild(addTask);
     form.appendChild(actions);
 
     form.addEventListener("submit", event => {
@@ -8197,6 +8759,7 @@ function openRoutineModal(routineToEdit = null) {
     });
 
     modal.body.appendChild(form);
+    customTaskName.focus();
 }
 
 
@@ -8259,7 +8822,23 @@ function addTaskInput(container, task = null) {
 ========================================================= */
 
 function openNewGoalModal() {
+    openGoalModal();
+}
+
+
+function openEditGoalModal(id) {
+    const goal = appData.goals.find(item => item.id === id);
+    if (!goal) {
+        return;
+    }
+
+    openGoalModal(goal);
+}
+
+
+function openGoalModal(goalToEdit = null) {
     if (
+        !goalToEdit &&
         !isPlusUser() &&
         getActiveGoalCount() >= FREE_ACTIVE_GOAL_LIMIT
     ) {
@@ -8270,13 +8849,29 @@ function openNewGoalModal() {
         return;
     }
 
-    const modal = createModal(
-        "Create a new goal"
-    );
+    const modal = createModal(goalToEdit ? "Edit Goal" : "Create a new goal");
 
     const form = createElement(
         "form",
         "app-form"
+    );
+    const customGoalEntry = createElement(
+        "section",
+        "quick-custom-entry"
+    );
+    customGoalEntry.appendChild(
+        createElement(
+            "h3",
+            "quick-custom-entry-title",
+            "+ Create Custom Goal"
+        )
+    );
+    customGoalEntry.appendChild(
+        createElement(
+            "p",
+            "quick-custom-entry-description",
+            "Create your own custom goal."
+        )
     );
 
     const nameGroup = createFormGroup(
@@ -8286,19 +8881,30 @@ function openNewGoalModal() {
         "e.g. Run 100 km",
         true
     );
+    const nameInput = nameGroup.querySelector("input");
+    nameInput.value = goalToEdit?.name || "";
 
+    const goalCategories = [
+        "Running",
+        "Fitness",
+        "Focus",
+        "School",
+        "Health",
+        "Personal"
+    ];
+    if (
+        goalToEdit?.category &&
+        !goalCategories.includes(goalToEdit.category)
+    ) {
+        goalCategories.push(goalToEdit.category);
+    }
     const categoryGroup = createSelectGroup(
         "Category",
         "goal-category",
-        [
-            "Running",
-            "Fitness",
-            "Focus",
-            "School",
-            "Health",
-            "Personal"
-        ]
+        goalCategories
     );
+    const categoryInput = categoryGroup.querySelector("select");
+    categoryInput.value = goalToEdit?.category || "Personal";
 
     const targetGroup = createFormGroup(
         "Target",
@@ -8307,8 +8913,12 @@ function openNewGoalModal() {
         "e.g. 100",
         true
     );
-
-    targetGroup.querySelector("input").min = "1";
+    const targetInput = targetGroup.querySelector("input");
+    targetInput.min = "1";
+    targetInput.step = "any";
+    targetInput.value = goalToEdit
+        ? String(goalToEdit.target)
+        : "";
 
     const unitGroup = createFormGroup(
         "Unit",
@@ -8317,6 +8927,8 @@ function openNewGoalModal() {
         "e.g. km, workouts, hours",
         false
     );
+    const unitInput = unitGroup.querySelector("input");
+    unitInput.value = goalToEdit?.unit || "";
 
     const descriptionGroup = createFormGroup(
         "Description",
@@ -8325,6 +8937,24 @@ function openNewGoalModal() {
         "What are you working toward?",
         false
     );
+    const descriptionInput = descriptionGroup.querySelector("input");
+    descriptionInput.value = goalToEdit?.description || "";
+
+    const goalLibrary = createQuickPickLibrary({
+        categories: GOAL_PRESET_LIBRARY,
+        title: "Or pick a Goal Preset",
+        searchPlaceholder: "Search goal presets...",
+        emptyMessage: "No goal found. Create your own custom goal above.",
+        itemLabel: item => item.name,
+        className: "goal-preset-library",
+        onSelect: item => {
+            nameInput.value = item.name;
+            categoryInput.value = item.category;
+            targetInput.value = String(item.target);
+            unitInput.value = item.unit;
+            nameInput.focus();
+        }
+    });
 
     const actions = createElement(
         "div",
@@ -8346,7 +8976,7 @@ function openNewGoalModal() {
     const create = createElement(
         "button",
         "modal-submit",
-        "Create Goal"
+        goalToEdit ? "Save Changes" : "Create Goal"
     );
 
     create.type = "submit";
@@ -8354,43 +8984,40 @@ function openNewGoalModal() {
     actions.appendChild(cancel);
     actions.appendChild(create);
 
+    form.appendChild(customGoalEntry);
     form.appendChild(nameGroup);
     form.appendChild(categoryGroup);
     form.appendChild(targetGroup);
     form.appendChild(unitGroup);
     form.appendChild(descriptionGroup);
+    form.appendChild(goalLibrary);
     form.appendChild(actions);
 
     form.addEventListener("submit", event => {
         event.preventDefault();
 
-        const name =
-            form.querySelector("#goal-name").value.trim();
-
-        const category =
-            form.querySelector("#goal-category").value;
-
-        const target = Number(
-            form.querySelector("#goal-target").value
-        );
-
-        const unit =
-            form.querySelector("#goal-unit").value.trim();
-
-        const description =
-            form.querySelector("#goal-description").value.trim();
+        const name = nameInput.value.trim();
+        const category = categoryInput.value;
+        const target = Number(targetInput.value);
+        const unit = unitInput.value.trim();
+        const description = descriptionInput.value.trim();
 
         if (!name) {
-            alert("Give your goal a name.");
+            nameInput.setCustomValidity("Give your goal a name.");
+            nameInput.reportValidity();
             return;
         }
+        nameInput.setCustomValidity("");
 
-        if (!target || target <= 0) {
-            alert("Enter a valid target.");
+        if (!Number.isFinite(target) || target <= 0) {
+            targetInput.setCustomValidity("Enter a valid target.");
+            targetInput.reportValidity();
             return;
         }
+        targetInput.setCustomValidity("");
 
         if (
+            !goalToEdit &&
             !isPlusUser() &&
             getActiveGoalCount() >= FREE_ACTIVE_GOAL_LIMIT
         ) {
@@ -8402,27 +9029,61 @@ function openNewGoalModal() {
             return;
         }
 
-        const goal = {
-            id: generateId("goal"),
-            name,
-            category,
-            current: 0,
-            currentValue: 0,
-            target,
-            unit,
-            description,
-            createdAt: new Date().toISOString()
-        };
+        if (goalToEdit) {
+            const goalIndex = appData.goals.findIndex(
+                item => item.id === goalToEdit.id
+            );
+            if (goalIndex === -1) {
+                showToast("This goal is no longer available.");
+                return;
+            }
 
-        appData.goals.push(goal);
+            const current = Number(
+                goalToEdit.currentValue ?? goalToEdit.current ?? 0
+            );
+            const updatedGoal = {
+                ...goalToEdit,
+                name,
+                category,
+                target,
+                unit,
+                description,
+                current,
+                currentValue: current,
+                updatedAt: new Date().toISOString()
+            };
+            if (getGoalProgress(updatedGoal) >= 100) {
+                updatedGoal.completedAt =
+                    goalToEdit.completedAt || new Date().toISOString();
+            } else {
+                delete updatedGoal.completedAt;
+            }
+            appData.goals[goalIndex] = updatedGoal;
+        } else {
+            appData.goals.push({
+                id: generateId("goal"),
+                name,
+                category,
+                current: 0,
+                currentValue: 0,
+                target,
+                unit,
+                description,
+                createdAt: new Date().toISOString()
+            });
+        }
 
         saveData();
 
         closeModal();
         renderAll();
+        if (goalToEdit) {
+            showToast("Goal updated.");
+        }
     });
 
     modal.body.appendChild(form);
+    nameInput.focus();
 }
 
 
@@ -8437,9 +9098,11 @@ function closeRoutineMenus() {
             menu.hidden = true;
             menu.classList.remove("open");
             menu.parentElement
-                .querySelector('[data-action="toggle-routine-menu"]')
+                .querySelector(
+                    '[data-action="toggle-routine-menu"], [data-action="toggle-goal-menu"]'
+                )
                 ?.setAttribute("aria-expanded", "false");
-            menu.closest(".routine-card, .routine-page-card")
+            menu.closest(".routine-card, .routine-page-card, .goal-card")
                 ?.classList.remove("menu-open");
         });
 }
@@ -8465,6 +9128,24 @@ function toggleRoutineMenu(trigger) {
 }
 
 
+function toggleGoalMenu(trigger) {
+    const menu = trigger.parentElement.querySelector(
+        ".routine-actions-menu"
+    );
+    const shouldOpen = menu?.hidden;
+    closeRoutineMenus();
+
+    if (!menu || !shouldOpen) {
+        return;
+    }
+
+    menu.hidden = false;
+    menu.classList.add("open");
+    trigger.setAttribute("aria-expanded", "true");
+    menu.closest(".goal-card")?.classList.add("menu-open");
+}
+
+
 function setupGlobalEvents() {
 
     document.addEventListener("click", event => {
@@ -8478,7 +9159,10 @@ function setupGlobalEvents() {
 
         const action = target.dataset.action;
 
-        if (action !== "toggle-routine-menu") {
+        if (
+            action !== "toggle-routine-menu" &&
+            action !== "toggle-goal-menu"
+        ) {
             closeRoutineMenus();
         }
 
@@ -8540,6 +9224,14 @@ function setupGlobalEvents() {
                 deleteGoal(
                     target.dataset.id
                 );
+                break;
+
+            case "toggle-goal-menu":
+                toggleGoalMenu(target);
+                break;
+
+            case "edit-goal":
+                openEditGoalModal(target.dataset.id);
                 break;
 
 

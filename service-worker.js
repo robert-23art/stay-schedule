@@ -1,4 +1,4 @@
-const CACHE_NAME = "stay-scheduled-shell-v8";
+const CACHE_NAME = "stay-scheduled-shell-v9";
 const APP_SHELL = [
     "./index.html",
     "./routines.html",
