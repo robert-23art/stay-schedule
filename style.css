@@ -3124,7 +3124,7 @@ button:focus-visible {
 
 /* =========================================================
    QUICK TIME BUTTONS
-   10 / 15 / 20 / 30 / 45 / 60
+   5 / 10 / 15 / 20 / 25 / 30 / 45 / 60
 ========================================================= */
 
 .focus-times {
@@ -3154,14 +3154,9 @@ button:focus-visible {
 
     border-radius: 15px;
 
-    background:
-        linear-gradient(
-            145deg,
-            #1B2942,
-            #152238
-        );
+    background: var(--card-blue);
 
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border);
 
     color: var(--off-white);
 
@@ -5596,8 +5591,8 @@ button:focus-visible {
 }
 
 .focus-time-button.active {
-    border-color: rgba(53, 224, 192, 0.55);
-    background: rgba(53, 224, 192, 0.12);
+    border-color: var(--mint);
+    background: var(--soft-blue);
 }
 
 .focus-time-button.active strong,
@@ -6194,10 +6189,19 @@ body {
     width: 88px;
     height: 88px;
     margin: 0;
-    border-radius: 20px;
+    box-sizing: border-box;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: var(--soft-blue);
     object-fit: contain;
     filter: none;
-    box-shadow: none;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+}
+
+html[data-theme="clean-light"] .panda-image,
+html[data-theme="warm-paper"] .panda-image {
+    padding: 10px;
 }
 
 .panda-message {
@@ -6305,6 +6309,120 @@ body {
 
 .routine-page-card:nth-child(n) {
     border-left: 1px solid var(--border) !important;
+    overflow: visible;
+}
+
+.routine-card,
+.routine-page-card {
+    position: relative;
+}
+
+.routine-card.menu-open,
+.routine-page-card.menu-open {
+    z-index: 30;
+}
+
+.routine-menu-container {
+    position: relative;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+.routine-menu-container > button {
+    min-width: 40px;
+    min-height: 40px;
+}
+
+.routine-actions-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 40;
+    display: grid;
+    min-width: 160px;
+    gap: 3px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--midnight-blue);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+.routine-actions-menu[hidden] {
+    display: none;
+}
+
+.routine-menu-item {
+    min-height: 40px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--off-white);
+    font-size: 13px;
+    text-align: left;
+}
+
+.routine-menu-item:hover,
+.routine-menu-item:focus-visible {
+    background: var(--soft-blue);
+}
+
+.routine-menu-item.danger {
+    color: var(--streak-orange);
+}
+
+.routine-page-title .routine-schedule-days {
+    margin-top: 3px;
+    color: var(--soft-mint);
+}
+
+.routine-days-group {
+    min-width: 0;
+    margin: 8px 0 16px;
+    padding: 0;
+    border: 0;
+}
+
+.routine-days-group .form-hint {
+    margin: 0 0 10px;
+}
+
+.routine-days-presets {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.routine-days-preset,
+.routine-day-button {
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--card-blue);
+    color: var(--off-white);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.routine-days-preset {
+    background: var(--soft-blue);
+}
+
+.routine-days-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.routine-day-button {
+    padding-inline: 6px;
+}
+
+.routine-day-button.selected {
+    border-color: var(--mint);
+    background: var(--mint);
+    color: var(--deep-navy);
 }
 
 .streak-fire {

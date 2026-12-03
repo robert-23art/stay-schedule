@@ -29,6 +29,9 @@ These rules apply to every future change to Stay Scheduled.
 ## Product behavior
 
 - **Routines** are user-created sequences of multiple activities in a fixed order. Each activity can have its own automatic timer. Routine execution must provide **Pause, Resume, Skip, Previous, and End** controls.
+- Let users schedule routines for any combination of Monday through Sunday, with **Every day** and **Weekdays** shortcuts. New routines default to all seven days; older saved routines without days also remain scheduled every day.
+- Show only routines scheduled for the user's current local weekday in Home's **Today's Schedule**. Display each routine's scheduled days on the Routines page.
+- Each routine's options menu must provide working **Edit Routine** and **Delete Routine** actions. Editing supports the routine name, category, time, scheduled days, and ordered tasks; preserve completion state for tasks that remain.
 - The Routine Runner shows the current and next activity, step count, and remaining time. Store its active step and timestamp-based timer state in `localStorage` so it can recover after reloads.
 - New routine activities default to **5 minutes**; older activities without a saved duration use the same fallback. Keep activity durations between 1 and 1440 minutes.
 - **Focus** is a standalone concentration session for one specific task with a configurable timer. It is not a routine.
@@ -37,6 +40,7 @@ These rules apply to every future change to Stay Scheduled.
 - The Home profile button opens **Profile & Appearance**, where the user can edit their display name and choose an app-wide color theme.
 - Persist the profile name and selected theme in `localStorage`; update the Home initials and greeting immediately, and apply the theme to all five pages through `data-theme` CSS variables.
 - Keep all four themes selectable in the free app: **Midnight Navy** (default, rich navy with mint accents), **Clean Light** (white surfaces and dark text), **Warm Paper** (cream and sand tones), and **Emerald Dark** (deep green with calm gold/mint accents).
+- Use active-theme CSS variables for Focus duration buttons so their backgrounds, numbers, and labels retain strong contrast in all four themes. Frame the Home panda image with a soft background that adapts to the selected theme.
 - Present theme choices clearly in the mobile-friendly profile screen. A restrained **Stay Scheduled Plus** preview may describe future extras such as exclusive themes and extended insights, but must not gate themes or core features.
 
 ## Technical conventions

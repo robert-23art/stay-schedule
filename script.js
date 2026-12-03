@@ -10,6 +10,7 @@
 const STORAGE_KEY = "stayScheduledDataV2";
 const DEFAULT_ROUTINE_TASK_MINUTES = 5;
 const DEFAULT_THEME_ID = "midnight-navy";
+const ROUTINE_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 const APPEARANCE_THEMES = [
     {
@@ -116,7 +117,10 @@ function loadData() {
             ...structuredClone(DEFAULT_DATA),
             ...parsed,
             routines: Array.isArray(parsed.routines)
-                ? parsed.routines
+                ? parsed.routines.map(routine => ({
+                    ...routine,
+                    days: normalizeRoutineDays(routine?.days)
+                }))
                 : [],
             goals: Array.isArray(parsed.goals)
                 ? parsed.goals
@@ -159,6 +163,39 @@ function loadData() {
 
 function saveData() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+}
+
+
+function normalizeRoutineDays(days) {
+    const selectedDays = Array.isArray(days)
+        ? new Set(days)
+        : new Set(ROUTINE_DAYS);
+
+    return ROUTINE_DAYS.filter(day => selectedDays.has(day));
+}
+
+
+function getTodayRoutineDay() {
+    return ROUTINE_DAYS[(new Date().getDay() + 6) % 7];
+}
+
+
+function getRoutineDaysLabel(days) {
+    const selectedDays = normalizeRoutineDays(days);
+
+    if (selectedDays.length === ROUTINE_DAYS.length) {
+        return "Every day";
+    }
+
+    if (selectedDays.join() === ROUTINE_DAYS.slice(0, 5).join()) {
+        return "Weekdays";
+    }
+
+    if (selectedDays.join() === ROUTINE_DAYS.slice(5).join()) {
+        return "Weekends";
+    }
+
+    return selectedDays.join(" · ") || "No days selected";
 }
 
 
@@ -753,28 +790,38 @@ function renderHomeSchedule() {
 
     clearElementExcept(scheduleSection, header);
 
-    if (appData.routines.length === 0) {
+    const today = getTodayRoutineDay();
+    const todayRoutines = appData.routines.filter(routine =>
+        normalizeRoutineDays(routine.days).includes(today)
+    );
+
+    if (todayRoutines.length === 0) {
+        const hasRoutines = appData.routines.length > 0;
+
         scheduleSection.appendChild(
             createEmptyState({
                 icon: "＋",
-                title: "No routines scheduled yet",
-                description:
-                    "Add a routine to plan your day.",
-                buttonText: "Create Routine",
-                action: "new-routine"
+                title: hasRoutines
+                    ? "Nothing scheduled for today"
+                    : "No routines scheduled yet",
+                description: hasRoutines
+                    ? "Choose today's schedule days for a routine."
+                    : "Add a routine to plan your day.",
+                buttonText: hasRoutines ? "View routines" : "Create Routine",
+                action: hasRoutines ? "open-routines" : "new-routine"
             })
         );
 
         return;
     }
 
-    appData.routines.slice(0, 3).forEach(routine => {
+    todayRoutines.slice(0, 3).forEach(routine => {
         scheduleSection.appendChild(
             createHomeRoutineCard(routine)
         );
     });
 
-    if (appData.routines.length > 3) {
+    if (todayRoutines.length > 3) {
         const seeAll = createElement(
             "button",
             "see-all",
@@ -801,6 +848,44 @@ function clearElementExcept(parent, keepElement) {
 /* =========================================================
    HOME ROUTINE CARD
 ========================================================= */
+
+function createRoutineMenu(routine, buttonClass) {
+    const container = createElement("div", "routine-menu-container");
+    const trigger = createElement("button", buttonClass, "•••");
+    trigger.type = "button";
+    trigger.dataset.action = "toggle-routine-menu";
+    trigger.dataset.id = routine.id;
+    trigger.setAttribute("aria-label", `Options for ${routine.name}`);
+    trigger.setAttribute("aria-haspopup", "menu");
+    trigger.setAttribute("aria-expanded", "false");
+
+    const menu = createElement("div", "routine-actions-menu");
+    menu.hidden = true;
+    menu.setAttribute("role", "menu");
+    menu.setAttribute("aria-label", `${routine.name} options`);
+
+    [
+        ["Edit Routine", "edit-routine"],
+        ["Delete Routine", "delete-routine"]
+    ].forEach(([label, action]) => {
+        const item = createElement(
+            "button",
+            `routine-menu-item${action === "delete-routine" ? " danger" : ""}`,
+            label
+        );
+        item.type = "button";
+        item.dataset.action = action;
+        item.dataset.id = routine.id;
+        item.setAttribute("role", "menuitem");
+        menu.appendChild(item);
+    });
+
+    container.appendChild(trigger);
+    container.appendChild(menu);
+
+    return container;
+}
+
 
 function createHomeRoutineCard(routine) {
     const article = createElement(
@@ -838,23 +923,11 @@ function createHomeRoutineCard(routine) {
     titleArea.appendChild(title);
     titleArea.appendChild(category);
 
-    const moreButton = createElement(
-        "button",
-        "more-button",
-        "•••"
-    );
-
-    moreButton.type = "button";
-    moreButton.dataset.action = "delete-routine";
-    moreButton.dataset.id = routine.id;
-    moreButton.setAttribute(
-        "aria-label",
-        `Delete ${routine.name}`
-    );
+    const menu = createRoutineMenu(routine, "more-button");
 
     top.appendChild(icon);
     top.appendChild(titleArea);
-    top.appendChild(moreButton);
+    top.appendChild(menu);
 
     const progressWrapper = createElement(
         "div",
@@ -1229,7 +1302,9 @@ function renderRoutinesPage() {
     const count = page.querySelector(".routine-count");
 
     if (count) {
-        count.textContent = appData.routines.length;
+        count.textContent = `${appData.routines.length} ${
+            appData.routines.length === 1 ? "routine" : "routines"
+        }`;
     }
 
     if (appData.routines.length === 0) {
@@ -1326,20 +1401,19 @@ function createRoutinePageCard(routine) {
 
     titleArea.appendChild(title);
     titleArea.appendChild(meta);
-
-    const more = createElement(
-        "button",
-        "routine-more",
-        "•••"
+    titleArea.appendChild(
+        createElement(
+            "p",
+            "routine-schedule-days",
+            `Scheduled: ${getRoutineDaysLabel(routine.days)}`
+        )
     );
 
-    more.type = "button";
-    more.dataset.action = "delete-routine";
-    more.dataset.id = routine.id;
+    const menu = createRoutineMenu(routine, "routine-more");
 
     top.appendChild(icon);
     top.appendChild(titleArea);
-    top.appendChild(more);
+    top.appendChild(menu);
 
     const progressArea = createElement(
         "div",
@@ -3296,8 +3370,29 @@ function showToast(message) {
 ========================================================= */
 
 function openNewRoutineModal() {
+    openRoutineModal();
+}
+
+
+function openEditRoutineModal(id) {
+    const routine = appData.routines.find(item => item.id === id);
+
+    if (!routine) {
+        return;
+    }
+
+    if (appData.routineRun?.routineId === id) {
+        showToast("End this routine before editing it.");
+        return;
+    }
+
+    openRoutineModal(routine);
+}
+
+
+function openRoutineModal(routineToEdit = null) {
     const modal = createModal(
-        "Create a new routine"
+        routineToEdit ? "Edit Routine" : "Create a new routine"
     );
 
     const form = createElement(
@@ -3336,6 +3431,79 @@ function openNewRoutineModal() {
         false
     );
 
+    if (routineToEdit) {
+        nameGroup.querySelector("input").value = routineToEdit.name;
+        categoryGroup.querySelector("select").value =
+            routineToEdit.category || "Custom";
+        timeGroup.querySelector("input").value = routineToEdit.time || "";
+    }
+
+    const scheduleGroup = createElement(
+        "fieldset",
+        "routine-days-group"
+    );
+    scheduleGroup.appendChild(
+        createElement("legend", "form-label", "Scheduled days")
+    );
+    scheduleGroup.appendChild(
+        createElement(
+            "p",
+            "form-hint",
+            "Choose when this routine appears in Today's Schedule."
+        )
+    );
+
+    const schedulePresets = createElement("div", "routine-days-presets");
+    const dayGrid = createElement("div", "routine-days-grid");
+    const dayButtons = ROUTINE_DAYS.map(day => {
+        const button = createElement("button", "routine-day-button", day);
+        button.type = "button";
+        button.dataset.day = day;
+        button.setAttribute("aria-pressed", "false");
+        button.addEventListener("click", () => {
+            const isSelected =
+                button.getAttribute("aria-pressed") === "true";
+            button.setAttribute("aria-pressed", String(!isSelected));
+            button.classList.toggle("selected", !isSelected);
+        });
+        dayGrid.appendChild(button);
+        return button;
+    });
+
+    const setSelectedDays = days => {
+        const selected = new Set(days);
+        dayButtons.forEach(button => {
+            const isSelected = selected.has(button.dataset.day);
+            button.setAttribute("aria-pressed", String(isSelected));
+            button.classList.toggle("selected", isSelected);
+        });
+    };
+
+    [
+        { label: "Every day", days: ROUTINE_DAYS },
+        { label: "Weekdays", days: ROUTINE_DAYS.slice(0, 5) }
+    ].forEach(preset => {
+        const button = createElement(
+            "button",
+            "routine-days-preset",
+            preset.label
+        );
+        button.type = "button";
+        button.addEventListener("click", () => {
+            setSelectedDays(preset.days);
+        });
+        schedulePresets.appendChild(button);
+    });
+
+    setSelectedDays(
+        routineToEdit
+            ? normalizeRoutineDays(routineToEdit.days)
+            : ROUTINE_DAYS
+    );
+
+    scheduleGroup.appendChild(schedulePresets);
+    scheduleGroup.appendChild(dayGrid);
+
     const tasksLabel = createElement(
         "label",
         "form-label",
@@ -3352,7 +3520,13 @@ function openNewRoutineModal() {
         "modal-task-list"
     );
 
-    addTaskInput(taskList);
+    if (routineToEdit?.tasks?.length) {
+        routineToEdit.tasks.forEach(task => {
+            addTaskInput(taskList, task);
+        });
+    } else {
+        addTaskInput(taskList);
+    }
 
     const addTask = createElement(
         "button",
@@ -3387,7 +3561,7 @@ function openNewRoutineModal() {
     const create = createElement(
         "button",
         "modal-submit",
-        "Create Routine"
+        routineToEdit ? "Save Changes" : "Create Routine"
     );
 
     create.type = "submit";
@@ -3398,6 +3572,7 @@ function openNewRoutineModal() {
     form.appendChild(nameGroup);
     form.appendChild(categoryGroup);
     form.appendChild(timeGroup);
+    form.appendChild(scheduleGroup);
     form.appendChild(tasksLabel);
     form.appendChild(tasksHint);
     form.appendChild(taskList);
@@ -3416,17 +3591,36 @@ function openNewRoutineModal() {
         const time =
             form.querySelector("#routine-time").value;
 
-        const tasks = [
-            ...taskList.querySelectorAll(".modal-task-input")
-        ].map(row => ({
-            name: row.querySelector(".task-name-input").value.trim(),
-            durationMinutes: Number(
-                row.querySelector(".task-duration-input").value
+        const days = dayButtons
+            .filter(button =>
+                button.getAttribute("aria-pressed") === "true"
             )
-        })).filter(task => task.name);
+            .map(button => button.dataset.day);
+
+        const tasks = [...taskList.querySelectorAll(".modal-task-input")]
+            .map(row => {
+                const oldTask = routineToEdit?.tasks?.find(
+                    task => task.id === row.dataset.taskId
+                );
+
+                return {
+                    id: row.dataset.taskId || generateId("task"),
+                    name: row.querySelector(".task-name-input").value.trim(),
+                    durationMinutes: Number(
+                        row.querySelector(".task-duration-input").value
+                    ),
+                    completed: Boolean(oldTask?.completed)
+                };
+            })
+            .filter(task => task.name);
 
         if (!name) {
             alert("Give your routine a name.");
+            return;
+        }
+
+        if (days.length === 0) {
+            alert("Choose at least one scheduled day.");
             return;
         }
 
@@ -3444,21 +3638,41 @@ function openNewRoutineModal() {
             return;
         }
 
+        if (
+            routineToEdit &&
+            appData.routineRun?.routineId === routineToEdit.id
+        ) {
+            showToast("End this routine before editing it.");
+            return;
+        }
+
         const routine = {
-            id: generateId("routine"),
+            ...(routineToEdit || {}),
+            id: routineToEdit?.id || generateId("routine"),
             name,
             category,
             time,
-            tasks: tasks.map(task => ({
-                id: generateId("task"),
-                name: task.name,
-                durationMinutes: task.durationMinutes,
-                completed: false
-            })),
-            createdAt: new Date().toISOString()
+            days,
+            tasks,
+            ...(routineToEdit
+                ? { updatedAt: new Date().toISOString() }
+                : { createdAt: new Date().toISOString() })
         };
 
-        appData.routines.push(routine);
+        if (routineToEdit) {
+            const routineIndex = appData.routines.findIndex(
+                item => item.id === routineToEdit.id
+            );
+
+            if (routineIndex === -1) {
+                showToast("This routine is no longer available.");
+                return;
+            }
+
+            appData.routines[routineIndex] = routine;
+        } else {
+            appData.routines.push(routine);
+        }
 
         updateTodayHistory();
         saveData();
@@ -3471,17 +3685,19 @@ function openNewRoutineModal() {
 }
 
 
-function addTaskInput(container) {
+function addTaskInput(container, task = null) {
     const wrapper = createElement(
         "div",
         "modal-task-input"
     );
+    wrapper.dataset.taskId = task?.id || "";
 
     const input = createElement("input", "task-name-input");
 
     input.type = "text";
     input.placeholder = "Task name";
     input.setAttribute("aria-label", "Task name");
+    input.value = task?.name || "";
 
     const durationInput = createElement(
         "input",
@@ -3492,7 +3708,11 @@ function addTaskInput(container) {
     durationInput.min = "1";
     durationInput.max = "1440";
     durationInput.step = "1";
-    durationInput.value = String(DEFAULT_ROUTINE_TASK_MINUTES);
+    durationInput.value = String(
+        task
+            ? Math.round(getRoutineTaskDurationMs(task) / 60000)
+            : DEFAULT_ROUTINE_TASK_MINUTES
+    );
     durationInput.inputMode = "numeric";
     durationInput.setAttribute("aria-label", "Task duration in minutes");
     durationInput.title = "Minutes";
@@ -3671,6 +3891,41 @@ function openNewGoalModal() {
    EVENT HANDLING
 ========================================================= */
 
+function closeRoutineMenus() {
+    document
+        .querySelectorAll(".routine-actions-menu:not([hidden])")
+        .forEach(menu => {
+            menu.hidden = true;
+            menu.classList.remove("open");
+            menu.parentElement
+                .querySelector('[data-action="toggle-routine-menu"]')
+                ?.setAttribute("aria-expanded", "false");
+            menu.closest(".routine-card, .routine-page-card")
+                ?.classList.remove("menu-open");
+        });
+}
+
+
+function toggleRoutineMenu(trigger) {
+    const menu = trigger.parentElement.querySelector(
+        ".routine-actions-menu"
+    );
+    const shouldOpen = menu?.hidden;
+
+    closeRoutineMenus();
+
+    if (!menu || !shouldOpen) {
+        return;
+    }
+
+    menu.hidden = false;
+    menu.classList.add("open");
+    trigger.setAttribute("aria-expanded", "true");
+    menu.closest(".routine-card, .routine-page-card")
+        ?.classList.add("menu-open");
+}
+
+
 function setupGlobalEvents() {
 
     document.addEventListener("click", event => {
@@ -3678,10 +3933,15 @@ function setupGlobalEvents() {
         const target = event.target.closest("[data-action]");
 
         if (!target) {
+            closeRoutineMenus();
             return;
         }
 
         const action = target.dataset.action;
+
+        if (action !== "toggle-routine-menu") {
+            closeRoutineMenus();
+        }
 
         switch (action) {
 
@@ -3722,6 +3982,14 @@ function setupGlobalEvents() {
                 deleteRoutine(
                     target.dataset.id
                 );
+                break;
+
+            case "toggle-routine-menu":
+                toggleRoutineMenu(target);
+                break;
+
+            case "edit-routine":
+                openEditRoutineModal(target.dataset.id);
                 break;
 
 
@@ -3787,7 +4055,9 @@ function setupGlobalEvents() {
     document.addEventListener("keydown", event => {
 
         if (event.key === "Escape") {
-            if (document.querySelector(".routine-runner-overlay")) {
+            if (document.querySelector(".routine-actions-menu:not([hidden])")) {
+                closeRoutineMenus();
+            } else if (document.querySelector(".routine-runner-overlay")) {
                 endRoutineRunner();
             } else {
                 closeModal();
@@ -3800,11 +4070,15 @@ function setupGlobalEvents() {
         if (!document.hidden) {
             updateRoutineRunner();
             renderHomeProfile();
+            renderHomeSchedule();
         }
     });
 
     if (document.querySelector(".home-top-bar")) {
-        window.setInterval(renderHomeProfile, 60 * 1000);
+        window.setInterval(() => {
+            renderHomeProfile();
+            renderHomeSchedule();
+        }, 60 * 1000);
     }
 
     window.addEventListener("storage", event => {
@@ -4026,6 +4300,13 @@ function deleteRoutine(id) {
 
     if (!confirmed) {
         return;
+    }
+
+    if (appData.routineRun?.routineId === id) {
+        clearInterval(routineRunInterval);
+        routineRunInterval = null;
+        appData.routineRun = null;
+        document.querySelector(".routine-runner-overlay")?.remove();
     }
 
     appData.routines =
