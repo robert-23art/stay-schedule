@@ -11,6 +11,12 @@ const STORAGE_KEY = "stayScheduledDataV2";
 const DEFAULT_ROUTINE_TASK_MINUTES = 5;
 const DEFAULT_THEME_ID = "midnight-navy";
 const ROUTINE_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const FOCUS_SOUNDS = [
+    "off",
+    "soft-rain",
+    "brown-noise",
+    "gentle-clock"
+];
 
 const APPEARANCE_THEMES = [
     {
@@ -84,6 +90,10 @@ const DEFAULT_DATA = {
         running: false,
         startedAt: null,
         sessionStartedAt: null,
+        goalId: null,
+        sessionGoalId: null,
+        sound: "off",
+        soundVolume: 25,
         lastCompletedAt: null,
         task: ""
     }
@@ -97,6 +107,13 @@ const DEFAULT_DATA = {
 let appData = loadData();
 let focusInterval = null;
 let routineRunInterval = null;
+let focusAudioContext = null;
+let focusAudioMasterGain = null;
+let focusAudioCleanup = null;
+let focusAudioActiveSound = null;
+let focusAudioGeneration = 0;
+let focusAudioPending = false;
+let focusClockTimeout = null;
 
 
 /* =========================================================
@@ -123,7 +140,7 @@ function loadData() {
                 }))
                 : [],
             goals: Array.isArray(parsed.goals)
-                ? parsed.goals
+                ? parsed.goals.map(normalizeGoal).filter(Boolean)
                 : [],
             focusSessions: Array.isArray(parsed.focusSessions)
                 ? parsed.focusSessions
@@ -148,16 +165,52 @@ function loadData() {
             )
                 ? parsed.theme
                 : DEFAULT_THEME_ID,
-            focus: {
-                ...DEFAULT_DATA.focus,
-                ...(parsed.focus || {})
-            }
+            focus: normalizeFocusSettings(parsed.focus)
         };
 
     } catch (error) {
         console.error("Could not load Stay Scheduled data:", error);
         return structuredClone(DEFAULT_DATA);
     }
+}
+
+
+function normalizeGoal(goal) {
+    if (!goal || typeof goal !== "object") {
+        return null;
+    }
+
+    const storedValue = Number(goal.currentValue ?? goal.current ?? 0);
+    const current = Number.isFinite(storedValue) && storedValue >= 0
+        ? storedValue
+        : 0;
+
+    return {
+        ...goal,
+        current,
+        currentValue: current
+    };
+}
+
+
+function normalizeFocusSettings(settings) {
+    const focus = {
+        ...DEFAULT_DATA.focus,
+        ...(settings && typeof settings === "object" ? settings : {})
+    };
+    const volume = Number(focus.soundVolume);
+
+    focus.sound = FOCUS_SOUNDS.includes(focus.sound)
+        ? focus.sound
+        : "off";
+    focus.soundVolume = Number.isFinite(volume)
+        ? Math.min(100, Math.max(0, volume))
+        : DEFAULT_DATA.focus.soundVolume;
+    focus.goalId = focus.goalId || null;
+    focus.sessionGoalId = focus.sessionGoalId
+        || (focus.sessionStartedAt ? focus.goalId : null);
+
+    return focus;
 }
 
 
@@ -270,6 +323,19 @@ function getFocusSessionCountThisWeek() {
     return appData.focusSessions.length === 0
         ? appData.stats.focusSessionsThisWeek
         : sessions.length;
+}
+
+
+function getFocusMinutesToday() {
+    if (appData.focusSessions.length === 0) {
+        return Number(appData.stats.focusMinutesToday) || 0;
+    }
+
+    return appData.focusSessions.reduce((total, session) => {
+        return getFocusSessionDateKey(session) === todayKey()
+            ? total + (Number(session.durationMinutes) || 0)
+            : total;
+    }, 0);
 }
 
 
@@ -461,19 +527,25 @@ function getLifetimeCompletedRoutines() {
 ========================================================= */
 
 function getGoalProgress(goal) {
-    if (!goal.target || goal.target <= 0) {
+    const target = Number(goal.target);
+    const current = Number(goal.currentValue ?? goal.current ?? 0);
+
+    if (!Number.isFinite(target) || target <= 0) {
         return 0;
     }
 
     return Math.min(
         100,
-        Math.round((goal.current / goal.target) * 100)
+        Math.round((current / target) * 100)
     );
 }
 
 
 function getGoalRemaining(goal) {
-    return Math.max(0, goal.target - goal.current);
+    return Math.max(
+        0,
+        Number(goal.target) - Number(goal.currentValue ?? goal.current ?? 0)
+    );
 }
 
 
@@ -1093,7 +1165,7 @@ function renderHomeFocusSummary() {
 
     if (minutes) {
         minutes.textContent = formatFocusDuration(
-            appData.stats.focusMinutesToday
+            getFocusMinutesToday()
         );
     }
 
@@ -1621,10 +1693,18 @@ function updateFocusProgress() {
                 month: "short",
                 day: "numeric"
             });
+        const metadataParts = [
+            dateLabel ? `Completed ${dateLabel}` : "Completed"
+        ];
+
+        if (session.goalName) {
+            metadataParts.push(`Goal: ${session.goalName}`);
+        }
+
         const metadata = createElement(
             "span",
             "",
-            dateLabel ? `Completed ${dateLabel}` : "Completed"
+            metadataParts.join(" · ")
         );
         const duration = createElement(
             "strong",
@@ -2684,6 +2764,7 @@ function openUpdateGoalModal(id) {
 
         const wasComplete = getGoalProgress(goal) >= 100;
         goal.current = current;
+        goal.currentValue = current;
 
         if (getGoalProgress(goal) >= 100) {
             goal.completedAt = goal.completedAt || new Date().toISOString();
@@ -2717,6 +2798,9 @@ function renderFocusPage() {
         return;
     }
 
+    renderFocusGoalOptions();
+    renderFocusSoundControls();
+
     const taskInput = page.querySelector("#focus-task-input");
 
     if (taskInput && taskInput.value !== appData.focus.task) {
@@ -2736,7 +2820,7 @@ function renderFocusPage() {
 
         if (number) {
             number.textContent =
-                `${appData.stats.focusMinutesToday} min`;
+                `${getFocusMinutesToday()} min`;
         }
     }
 
@@ -2748,6 +2832,85 @@ function renderFocusPage() {
             number.textContent =
                 getFocusSessionCountThisWeek();
         }
+    }
+}
+
+
+function renderFocusGoalOptions() {
+    const select = document.querySelector("#focus-goal-select");
+
+    if (!select) {
+        return;
+    }
+
+    const sessionInProgress = Boolean(appData.focus.sessionStartedAt);
+    const selectedGoalId = sessionInProgress
+        ? appData.focus.sessionGoalId
+        : appData.focus.goalId;
+    const activeGoals = appData.goals.filter(
+        goal => getGoalProgress(goal) < 100
+    );
+    const selectedGoal = selectedGoalId
+        ? appData.goals.find(goal => goal.id === selectedGoalId)
+        : null;
+
+    if (
+        selectedGoal &&
+        !activeGoals.some(goal => goal.id === selectedGoal.id)
+    ) {
+        if (sessionInProgress) {
+            activeGoals.push(selectedGoal);
+        } else {
+            appData.focus.goalId = null;
+            saveData();
+        }
+    }
+
+    clearElement(select);
+    const noGoal = createElement("option", "", "No goal linked");
+    noGoal.value = "";
+    select.appendChild(noGoal);
+
+    activeGoals.forEach(goal => {
+        const option = createElement(
+            "option",
+            "",
+            `${goal.name} — ${getGoalUnitText(goal, goal.current)} / ${getGoalUnitText(goal, goal.target)}`
+        );
+        option.value = String(goal.id);
+        select.appendChild(option);
+    });
+
+    select.value = selectedGoalId || "";
+    select.disabled = sessionInProgress;
+}
+
+
+function renderFocusSoundControls() {
+    const select = document.querySelector("#focus-sound-select");
+    const volume = document.querySelector("#focus-sound-volume");
+    const volumeValue = document.querySelector(
+        "[data-focus-sound-volume-value]"
+    );
+
+    if (select) {
+        select.value = appData.focus.sound;
+    }
+
+    if (volume) {
+        volume.value = String(appData.focus.soundVolume);
+    }
+
+    if (volumeValue) {
+        volumeValue.textContent = `${appData.focus.soundVolume}%`;
+    }
+
+    if (!appData.focus.running || appData.focus.sound === "off") {
+        setFocusSoundStatus(
+            appData.focus.sound === "off"
+                ? "Sound is off."
+                : "Sound plays only while your timer is running."
+        );
     }
 }
 
@@ -2801,6 +2964,45 @@ function setupFocusTimer() {
             });
         }
 
+        const goalSelect = page.querySelector("#focus-goal-select");
+
+        if (goalSelect) {
+            goalSelect.addEventListener("change", () => {
+                const goal = appData.goals.find(
+                    item => String(item.id) === goalSelect.value
+                );
+                appData.focus.goalId = goal &&
+                    getGoalProgress(goal) < 100
+                    ? goal.id
+                    : null;
+                saveData();
+            });
+        }
+
+        const soundSelect = page.querySelector("#focus-sound-select");
+
+        if (soundSelect) {
+            soundSelect.addEventListener("change", () => {
+                appData.focus.sound = FOCUS_SOUNDS.includes(soundSelect.value)
+                    ? soundSelect.value
+                    : "off";
+                saveData();
+                syncFocusAudio();
+                renderFocusSoundControls();
+            });
+        }
+
+        const volumeInput = page.querySelector("#focus-sound-volume");
+
+        if (volumeInput) {
+            volumeInput.addEventListener("input", () => {
+                appData.focus.soundVolume = Number(volumeInput.value);
+                updateFocusAudioVolume();
+                renderFocusSoundControls();
+            });
+            volumeInput.addEventListener("change", saveData);
+        }
+
         const customInput = page.querySelector("#focus-custom-minutes");
         const customButton = page.querySelector(".focus-custom-button");
 
@@ -2845,17 +3047,34 @@ function setupFocusTimer() {
 
         if (!appData.focus.sessionStartedAt) {
             appData.focus.sessionStartedAt = appData.focus.startedAt;
-            saveData();
         }
 
+        if (appData.focus.sessionGoalId === null) {
+            appData.focus.sessionGoalId = appData.focus.goalId;
+        }
+
+        saveData();
         startFocusInterval();
+        startFocusAudio();
     }
 
     document.addEventListener("visibilitychange", () => {
-        if (!document.hidden && appData.focus.running) {
+        if (document.hidden) {
+            stopFocusAudio();
+            setFocusSoundStatus("Sound paused while this tab is hidden.");
+            return;
+        }
+
+        if (appData.focus.running) {
             updateFocusTimer();
+
+            if (appData.focus.running) {
+                startFocusAudio();
+            }
         }
     });
+
+    window.addEventListener("pagehide", stopFocusAudio);
 }
 
 
@@ -2873,6 +3092,7 @@ function setFocusDuration(minutes) {
     appData.focus.remainingSeconds = minutes * 60;
     appData.focus.startedAt = null;
     appData.focus.sessionStartedAt = null;
+    appData.focus.sessionGoalId = null;
     appData.focus.lastCompletedAt = null;
 
     document.querySelectorAll(".focus-time-button").forEach(button => {
@@ -2907,16 +3127,21 @@ function startFocusTimer() {
     }
 
     const now = Date.now();
+    const isNewSession = !appData.focus.sessionStartedAt;
 
     appData.focus.running = true;
     appData.focus.startedAt = now;
     appData.focus.sessionStartedAt =
         appData.focus.sessionStartedAt || now;
+    if (isNewSession) {
+        appData.focus.sessionGoalId = appData.focus.goalId || null;
+    }
     appData.focus.lastCompletedAt = null;
 
     saveData();
 
     startFocusInterval();
+    startFocusAudio();
     renderFocusPage();
 }
 
@@ -2978,8 +3203,67 @@ function stopFocusTimer() {
     clearInterval(focusInterval);
     focusInterval = null;
 
+    stopFocusAudio();
+    setFocusSoundStatus(
+        appData.focus.sound === "off"
+            ? "Sound is off."
+            : "Sound paused while your timer is paused."
+    );
     saveData();
     updateFocusTimerDisplay();
+}
+
+
+function applyFocusGoalContribution(goalId, durationMinutes) {
+    if (!goalId) {
+        return null;
+    }
+
+    const goal = appData.goals.find(item => item.id === goalId);
+
+    if (!goal) {
+        return null;
+    }
+
+    const unit = String(goal.unit || "")
+        .trim()
+        .toLowerCase()
+        .replace(/\.+$/, "");
+    let amount;
+    let unitLabel;
+
+    if (["m", "min", "mins", "minute", "minutes"].includes(unit)) {
+        amount = durationMinutes;
+        unitLabel = "min";
+    } else if (["h", "hr", "hrs", "hour", "hours"].includes(unit)) {
+        amount = Math.round((durationMinutes / 60) * 100) / 100;
+        unitLabel = "hr";
+    } else {
+        amount = 1;
+        unitLabel = /^sessions?$/i.test(String(goal.unit || "").trim())
+            ? "session"
+            : String(goal.unit || "").trim() || "step";
+    }
+
+    const current = Number(goal.currentValue ?? goal.current ?? 0);
+    const nextValue = unitLabel === "hr"
+        ? Math.round((current + amount) * 100) / 100
+        : current + amount;
+
+    goal.current = nextValue;
+    goal.currentValue = nextValue;
+
+    if (getGoalProgress(goal) >= 100) {
+        goal.completedAt = goal.completedAt || new Date().toISOString();
+    } else {
+        delete goal.completedAt;
+    }
+
+    return {
+        goal,
+        amount,
+        unitLabel
+    };
 }
 
 
@@ -2992,32 +3276,61 @@ function finishFocusTimer() {
     const durationMinutes = appData.focus.selectedMinutes;
     const startedAt = Number(appData.focus.sessionStartedAt)
         || completedAt.getTime() - durationMinutes * 60 * 1000;
-
-    appData.focusSessions.push({
+    const linkedGoalId = appData.focus.sessionGoalId || null;
+    const contribution = applyFocusGoalContribution(
+        linkedGoalId,
+        durationMinutes
+    );
+    const session = {
         id: generateId("focus"),
         task: appData.focus.task.trim() || "Quick Focus Session",
         durationMinutes,
         startedAt: new Date(startedAt).toISOString(),
         completedAt: completedAt.toISOString(),
         dateKey: getDateKey(completedAt)
-    });
+    };
 
-    appData.stats.focusMinutesToday += durationMinutes;
+    if (linkedGoalId) {
+        session.goalId = linkedGoalId;
+    }
+
+    if (contribution) {
+        session.goalName = contribution.goal.name;
+        session.goalContribution = {
+            amount: contribution.amount,
+            unit: contribution.unitLabel
+        };
+    }
+
+    appData.focusSessions.push(session);
+
+    appData.stats.focusMinutesToday = getFocusMinutesToday();
     appData.stats.focusSessionsThisWeek =
-        getFocusSessionsThisWeek().length;
+        getFocusSessionCountThisWeek();
 
     appData.focus.running = false;
     appData.focus.remainingSeconds = 0;
     appData.focus.startedAt = null;
     appData.focus.sessionStartedAt = null;
+    appData.focus.sessionGoalId = null;
     appData.focus.lastCompletedAt = completedAt.toISOString();
 
     clearInterval(focusInterval);
     focusInterval = null;
 
+    stopFocusAudio();
     saveData();
     renderAll();
-    showToast("Focus session complete.");
+
+    if (contribution) {
+        showToast(
+            `Focus complete! +${contribution.amount} ${contribution.unitLabel} added to ${contribution.goal.name}.`
+        );
+    } else if (linkedGoalId) {
+        showToast("Focus complete! The linked goal is no longer available.");
+    } else {
+        showToast("Focus session complete.");
+    }
 }
 
 
@@ -3078,6 +3391,286 @@ function updateFocusTimerDisplay() {
                     ? "Focus session complete."
                     : "Select a duration to start.";
     }
+}
+
+
+function setFocusSoundStatus(message) {
+    const status = document.querySelector("[data-focus-sound-status]");
+
+    if (status) {
+        status.textContent = message;
+    }
+}
+
+
+function getFocusAudioContext() {
+    if (focusAudioContext && focusAudioContext.state !== "closed") {
+        return focusAudioContext;
+    }
+
+    const AudioContextConstructor =
+        window.AudioContext || window.webkitAudioContext;
+
+    if (typeof AudioContextConstructor !== "function") {
+        setFocusSoundStatus("Web Audio is not available in this browser.");
+        return null;
+    }
+
+    try {
+        focusAudioContext = new AudioContextConstructor();
+        focusAudioMasterGain = focusAudioContext.createGain();
+        focusAudioMasterGain.gain.value =
+            appData.focus.soundVolume / 100;
+        focusAudioMasterGain.connect(focusAudioContext.destination);
+        return focusAudioContext;
+    } catch (error) {
+        console.error("Could not initialize Focus audio:", error);
+        setFocusSoundStatus("Focus audio could not be initialized.");
+        focusAudioContext = null;
+        focusAudioMasterGain = null;
+        return null;
+    }
+}
+
+
+function updateFocusAudioVolume() {
+    if (!focusAudioContext || !focusAudioMasterGain) {
+        return;
+    }
+
+    focusAudioMasterGain.gain.setTargetAtTime(
+        appData.focus.soundVolume / 100,
+        focusAudioContext.currentTime,
+        0.04
+    );
+}
+
+
+function stopFocusAudio(suspendContext = true) {
+    focusAudioGeneration++;
+    focusAudioPending = false;
+    clearTimeout(focusClockTimeout);
+    focusClockTimeout = null;
+
+    if (focusAudioCleanup) {
+        focusAudioCleanup();
+        focusAudioCleanup = null;
+    }
+
+    focusAudioActiveSound = null;
+
+    if (
+        suspendContext &&
+        focusAudioContext &&
+        focusAudioContext.state === "running"
+    ) {
+        focusAudioContext.suspend().catch(error => {
+            console.error("Could not pause Focus audio:", error);
+            setFocusSoundStatus("Focus audio could not be paused.");
+        });
+    }
+}
+
+
+function syncFocusAudio() {
+    if (!appData.focus.running || appData.focus.sound === "off") {
+        stopFocusAudio();
+        setFocusSoundStatus(
+            appData.focus.sound === "off"
+                ? "Sound is off."
+                : "Sound plays only while your timer is running."
+        );
+        return;
+    }
+
+    if (document.hidden) {
+        stopFocusAudio();
+        setFocusSoundStatus("Sound paused while this tab is hidden.");
+        return;
+    }
+
+    startFocusAudio();
+}
+
+
+function startFocusAudio() {
+    const sound = appData.focus.sound;
+
+    if (
+        !appData.focus.running ||
+        document.hidden ||
+        sound === "off"
+    ) {
+        syncFocusAudio();
+        return;
+    }
+
+    if (
+        focusAudioActiveSound === sound &&
+        (
+            focusAudioPending ||
+            (focusAudioContext && focusAudioContext.state === "running")
+        )
+    ) {
+        updateFocusAudioVolume();
+        return;
+    }
+
+    stopFocusAudio(false);
+
+    const context = getFocusAudioContext();
+
+    if (!context || !focusAudioMasterGain) {
+        return;
+    }
+
+    const generation = focusAudioGeneration;
+    focusAudioActiveSound = sound;
+    focusAudioPending = true;
+    updateFocusAudioVolume();
+
+    context.resume().then(() => {
+        if (
+            generation !== focusAudioGeneration ||
+            !appData.focus.running ||
+            document.hidden ||
+            appData.focus.sound !== sound
+        ) {
+            return;
+        }
+
+        focusAudioPending = false;
+
+        if (sound === "gentle-clock") {
+            startGentleClock(context, generation);
+        } else {
+            startFocusNoise(context, sound);
+        }
+
+        setFocusSoundStatus(
+            `${getFocusSoundName(sound)} is playing during this session.`
+        );
+    }).catch(error => {
+        if (generation === focusAudioGeneration) {
+            focusAudioPending = false;
+            focusAudioActiveSound = null;
+            console.error("Could not start Focus audio:", error);
+            setFocusSoundStatus("Focus audio could not start.");
+        }
+    });
+}
+
+
+function getFocusSoundName(sound) {
+    const names = {
+        "soft-rain": "Soft Rain",
+        "brown-noise": "Brown Noise",
+        "gentle-clock": "Gentle Clock"
+    };
+
+    return names[sound] || "Focus sound";
+}
+
+
+function startFocusNoise(context, sound) {
+    const durationSeconds = 2;
+    const buffer = context.createBuffer(
+        1,
+        context.sampleRate * durationSeconds,
+        context.sampleRate
+    );
+    const samples = buffer.getChannelData(0);
+
+    if (sound === "brown-noise") {
+        let previous = 0;
+
+        for (let index = 0; index < samples.length; index++) {
+            const white = Math.random() * 2 - 1;
+            previous = (previous + 0.02 * white) / 1.02;
+            samples[index] = previous * 3.5;
+        }
+    } else {
+        for (let index = 0; index < samples.length; index++) {
+            samples[index] = Math.random() * 2 - 1;
+        }
+    }
+
+    const source = context.createBufferSource();
+    const highPass = context.createBiquadFilter();
+    const lowPass = context.createBiquadFilter();
+    const colorGain = context.createGain();
+
+    source.buffer = buffer;
+    source.loop = true;
+    highPass.type = "highpass";
+    highPass.frequency.value = sound === "soft-rain" ? 350 : 35;
+    lowPass.type = "lowpass";
+    lowPass.frequency.value = sound === "soft-rain" ? 5200 : 650;
+    colorGain.gain.value = sound === "soft-rain" ? 0.12 : 0.34;
+
+    source.connect(highPass);
+    highPass.connect(lowPass);
+    lowPass.connect(colorGain);
+    colorGain.connect(focusAudioMasterGain);
+    source.start();
+
+    focusAudioCleanup = () => {
+        source.stop();
+        [source, highPass, lowPass, colorGain].forEach(node => {
+            node.disconnect();
+        });
+    };
+}
+
+
+function startGentleClock(context, generation) {
+    let activeOscillator = null;
+
+    const tick = () => {
+        if (
+            generation !== focusAudioGeneration ||
+            !appData.focus.running ||
+            document.hidden ||
+            appData.focus.sound !== "gentle-clock"
+        ) {
+            return;
+        }
+
+        const oscillator = context.createOscillator();
+        const envelope = context.createGain();
+        const now = context.currentTime;
+
+        activeOscillator = oscillator;
+        oscillator.type = "sine";
+        oscillator.frequency.value = 880;
+        envelope.gain.setValueAtTime(0.0001, now);
+        envelope.gain.linearRampToValueAtTime(0.11, now + 0.008);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+        oscillator.connect(envelope);
+        envelope.connect(focusAudioMasterGain);
+        oscillator.onended = () => {
+            oscillator.disconnect();
+            envelope.disconnect();
+            if (activeOscillator === oscillator) {
+                activeOscillator = null;
+            }
+        };
+        oscillator.start(now);
+        oscillator.stop(now + 0.1);
+        focusClockTimeout = window.setTimeout(tick, 1000);
+    };
+
+    focusAudioCleanup = () => {
+        clearTimeout(focusClockTimeout);
+        focusClockTimeout = null;
+        if (activeOscillator) {
+            activeOscillator.stop();
+            activeOscillator.disconnect();
+            activeOscillator = null;
+        }
+    };
+
+    tick();
 }
 
 
@@ -3869,6 +4462,7 @@ function openNewGoalModal() {
             name,
             category,
             current: 0,
+            currentValue: 0,
             target,
             unit,
             description,
@@ -4093,6 +4687,23 @@ function setupGlobalEvents() {
                     ? saved.profile
                     : {};
 
+            if (Array.isArray(saved.goals)) {
+                appData.goals = saved.goals
+                    .map(normalizeGoal)
+                    .filter(Boolean);
+            }
+
+            if (Array.isArray(saved.focusSessions)) {
+                appData.focusSessions = saved.focusSessions;
+            }
+
+            if (saved.stats && typeof saved.stats === "object") {
+                appData.stats = {
+                    ...DEFAULT_DATA.stats,
+                    ...saved.stats
+                };
+            }
+
             appData.profile = {
                 ...DEFAULT_DATA.profile,
                 ...savedProfile
@@ -4105,6 +4716,11 @@ function setupGlobalEvents() {
 
             applySavedAppearance();
             renderHomeProfile();
+            renderHomeGoals();
+            renderHomeFocusSummary();
+            renderGoalsPage();
+            renderFocusPage();
+            updateFocusProgress();
             updateThemeSelection();
         } catch (error) {
             console.error("Could not sync Stay Scheduled settings:", error);

@@ -35,6 +35,8 @@ These rules apply to every future change to Stay Scheduled.
 - The Routine Runner shows the current and next activity, step count, and remaining time. Store its active step and timestamp-based timer state in `localStorage` so it can recover after reloads.
 - New routine activities default to **5 minutes**; older activities without a saved duration use the same fallback. Keep activity durations between 1 and 1440 minutes.
 - **Focus** is a standalone concentration session for one specific task with a configurable timer. It is not a routine.
+- Let a Focus session optionally link to one active Goals target. On completion, add the exact focused minutes to minute-based goals, add minutes divided by 60 (rounded to two decimals) to hour-based goals, and add one to other unit-based goals. Persist the session date, duration, task, and linked goal, then refresh Home and Progress totals.
+- Offer **Off**, **Soft Rain**, **Brown Noise**, and **Gentle Clock** as optional Focus sounds generated locally with the Web Audio API; do not require external audio files. Keep sound off by default, provide a volume control, play sound only while the Focus timer runs, and pause it while the page is hidden or the timer is paused. Stop sound when the timer completes or the page is left.
 - Keep **Progress** retrospective: completed activities, history, and statistics. Keep **Goals** forward-looking: longer-term objectives, targets, and milestones.
 - Do not conflate routine completion, focus sessions, historical progress, or future goals; connect them only where the product behavior calls for it.
 - The Home profile button opens **Profile & Appearance**, where the user can edit their display name and choose an app-wide color theme.
@@ -48,6 +50,8 @@ These rules apply to every future change to Stay Scheduled.
 - Use clean HTML, CSS, and JavaScript. Keep the existing approach unless the codebase grows enough to justify splitting styles or scripts into modules.
 - Implement timers from an absolute start/end time or monotonic elapsed time (for example, `Date.now()` or `performance.now()`), not by relying only on a `setInterval` countdown. Reconcile elapsed time after background-tab throttling, reloads, or pauses so timers remain accurate.
 - Store user data in `localStorage` with a clear, consistent structure, and keep persisted state and rendered UI in sync.
+- Keep focus-session records and linked goal updates in the shared `localStorage` data so Focus, Home, Goals, and Progress remain consistent.
+- Generate focus sounds with Web Audio nodes and synthesized noise/tones only; keep them optional, quiet by default, and stopped or suspended whenever a session is not actively audible.
 - Keep the five destinations and their shared navigation consistent across pages.
 - Leave at least **130px** of bottom padding in the main app container so the final content can scroll clear of the fixed navigation.
 

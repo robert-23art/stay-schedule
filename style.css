@@ -5686,6 +5686,79 @@ button:focus-visible {
     line-height: 1.4;
 }
 
+.focus-goal-link {
+    margin-top: 15px;
+}
+
+.focus-goal-link label,
+.focus-sound-card > label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--off-white);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.focus-goal-link select,
+.focus-sound-card select {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--card-blue);
+    color: var(--off-white);
+    font: inherit;
+    font-size: 13px;
+}
+
+.focus-goal-link select:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.focus-sound-section {
+    margin-top: -5px;
+}
+
+.focus-sound-card {
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--midnight-blue);
+}
+
+.focus-sound-card select {
+    margin-bottom: 15px;
+}
+
+.focus-sound-volume-label {
+    display: flex !important;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.focus-sound-volume-label span:last-child {
+    color: var(--muted-gray);
+    font-weight: 500;
+}
+
+.focus-sound-card input[type="range"] {
+    display: block;
+    width: 100%;
+    min-height: 28px;
+    margin: -2px 0 4px;
+    accent-color: var(--mint);
+}
+
+.focus-sound-status {
+    min-height: 16px;
+    margin: 4px 0 0;
+    color: var(--muted-gray);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
 
 /* =========================================================
    FOCUS SUMMARY AND HISTORY

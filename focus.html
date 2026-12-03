@@ -230,8 +230,60 @@
                     Your task is saved automatically and shown during your session.
                 </p>
 
+                <div class="focus-goal-link">
+                    <label for="focus-goal-select">Link to a goal (optional)</label>
+                    <select id="focus-goal-select" aria-label="Link this focus session to a goal">
+                        <option value="">No goal linked</option>
+                    </select>
+                </div>
+
             </div>
 
+        </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         FOCUS SOUND
+    ========================================================== -->
+
+    <section class="focus-section focus-sound-section">
+
+        <div class="focus-section-header">
+
+            <span class="section-small-label">
+                BACKGROUND AUDIO
+            </span>
+
+            <h2>Focus Sound</h2>
+
+        </div>
+
+        <div class="focus-sound-card">
+            <label for="focus-sound-select">Sound</label>
+            <select id="focus-sound-select">
+                <option value="off">Off</option>
+                <option value="soft-rain">Soft Rain</option>
+                <option value="brown-noise">Brown Noise</option>
+                <option value="gentle-clock">Gentle Clock</option>
+            </select>
+
+            <label class="focus-sound-volume-label" for="focus-sound-volume">
+                <span>Volume</span>
+                <span data-focus-sound-volume-value>25%</span>
+            </label>
+            <input
+                id="focus-sound-volume"
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                value="25">
+
+            <p class="focus-sound-status" data-focus-sound-status role="status" aria-live="polite">
+                Sound plays only while your timer is running.
+            </p>
         </div>
 
     </section>
