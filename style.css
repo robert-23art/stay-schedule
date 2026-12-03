@@ -6193,6 +6193,140 @@ button:focus-visible {
     }
 }
 
+.profile-cloud-indicator {
+    display: inline-block;
+    flex: 0 0 9px;
+    width: 9px;
+    height: 9px;
+    border: 2px solid var(--card-blue);
+    border-radius: 50%;
+    background: var(--mint);
+}
+
+.profile-cloud-indicator[hidden] {
+    display: none;
+}
+
+.account-sync-section {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--card-blue);
+}
+
+.account-sync-section .profile-section-title {
+    margin: 0;
+}
+
+.account-sync-email,
+.account-sync-indicator,
+.account-sync-message,
+.account-local-mode,
+.account-auth-message {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.account-sync-email {
+    overflow-wrap: anywhere;
+    color: var(--muted-gray);
+}
+
+.account-sync-indicator {
+    color: var(--off-white);
+    font-weight: 700;
+}
+
+.account-sync-indicator[data-sync-status="synced"] {
+    color: var(--mint);
+}
+
+.account-sync-indicator[data-sync-status="saving"] {
+    color: var(--soft-mint);
+}
+
+.account-sync-indicator[data-sync-status="error"] {
+    color: var(--streak-orange);
+}
+
+.account-sync-message,
+.account-auth-message {
+    color: var(--streak-orange);
+}
+
+.account-local-mode {
+    color: var(--muted-gray);
+    font-size: 12px;
+}
+
+.account-mode-toggle {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--midnight-blue);
+}
+
+.account-mode-button {
+    min-height: 42px;
+    padding: 8px;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted-gray);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.account-mode-button[aria-pressed="true"] {
+    background: var(--soft-blue);
+    color: var(--off-white);
+}
+
+.account-auth-field[hidden] {
+    display: none;
+}
+
+.account-auth-field {
+    margin: 0;
+}
+
+.account-auth-submit {
+    width: 100%;
+    min-height: 46px;
+}
+
+.account-sync-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.account-sync-actions .secondary-form-button {
+    min-height: 44px;
+    padding: 9px 10px;
+}
+
+.account-sync-section button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+@media (max-width: 360px) {
+    .account-sync-section {
+        padding: 11px;
+    }
+
+    .account-sync-actions {
+        grid-template-columns: 1fr;
+    }
+}
+
 
 /* =========================================================
    PROFILE AND APPEARANCE

@@ -12,7 +12,7 @@ const ONBOARDING_STORAGE_KEY = "ss_onboarding_done";
 const EXPERIENCE_STORAGE_KEY = "ss_app_experience";
 const NOTIFICATION_HISTORY_KEY = "ss_notification_history";
 const NOTIFICATION_LAST_CHECK_KEY = "ss_notification_last_check";
-const APP_VERSION = "1.1.0";
+const APP_VERSION = "1.2.0";
 const DEFAULT_ROUTINE_TASK_MINUTES = 5;
 const DEFAULT_STREAK_REMINDER_TIME = "19:30";
 const DEFAULT_THEME_ID = "midnight-navy";
@@ -53,6 +53,11 @@ const APP_FEATURES = [
         id: "routine-notifications",
         title: "Routine Notifications",
         description: "Set routine reminders and an optional daily Streak reminder. Browser notifications require permission."
+    },
+    {
+        id: "account-cloud-sync",
+        title: "Account & Cloud Sync",
+        description: "Create an account to keep your routines, goals, and progress in sync across devices."
     }
 ];
 
@@ -109,6 +114,7 @@ const DEFAULT_DATA = {
     routines: [],
     goals: [],
     focusSessions: [],
+    routineResetDate: "",
     activityDates: [],
     dailyEnergyCheckIns: {},
     streakFreezeUses: [],
@@ -163,6 +169,24 @@ let focusAudioPending = false;
 let focusClockTimeout = null;
 let serviceWorkerRegistration = null;
 let notificationPollHandle = null;
+let cloudSyncUserId = null;
+let cloudSyncUserEmail = "";
+let cloudSyncSession = null;
+let cloudSyncStatus = "local";
+let cloudSyncError = "";
+let cloudSyncReady = false;
+let cloudSyncTimer = null;
+let cloudSyncGeneration = 0;
+let cloudSyncInFlight = false;
+let cloudSyncPending = false;
+let applyingCloudData = false;
+let accountSyncContainer = null;
+let accountAuthMode = "login";
+let accountAuthDraft = {
+    displayName: "",
+    email: ""
+};
+let accountAuthMessage = "";
 
 
 /* =========================================================
@@ -217,6 +241,9 @@ function loadData() {
                 !Array.isArray(parsed.history)
                 ? parsed.history
                 : {},
+            routineResetDate: isValidDateKey(parsed.routineResetDate)
+                ? parsed.routineResetDate
+                : localStorage.getItem("stayScheduledLastDate") || "",
             notifications: normalizeNotificationSettings(
                 parsed.notifications
             ),
@@ -434,6 +461,325 @@ function normalizeNotificationSettings(settings) {
 
 function saveData() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+
+    if (!applyingCloudData) {
+        scheduleCloudSync();
+    }
+}
+
+
+function scheduleCloudSync(delay = 1000) {
+    if (
+        !cloudSyncUserId ||
+        !cloudSyncReady ||
+        applyingCloudData
+    ) {
+        return;
+    }
+
+    window.clearTimeout(cloudSyncTimer);
+    cloudSyncStatus = "saving";
+    cloudSyncError = "";
+    updateAccountSyncUI();
+
+    const userId = cloudSyncUserId;
+    const generation = cloudSyncGeneration;
+    cloudSyncTimer = window.setTimeout(() => {
+        void persistCloudState(userId, generation);
+    }, delay);
+}
+
+
+function formatCloudSyncError(error) {
+    const message = String(error?.message || "").toLowerCase();
+    const code = String(error?.code || "");
+
+    if (message.includes("failed to fetch") || message.includes("network")) {
+        return "Could not reach Supabase. Check your connection and project URL.";
+    }
+    if (
+        code === "42501" ||
+        message.includes("row-level security") ||
+        message.includes("permission denied")
+    ) {
+        return "Cloud access was denied. Check the user_app_state row-level security policy.";
+    }
+    if (
+        code === "42P01" ||
+        message.includes("user_app_state") ||
+        message.includes("schema cache")
+    ) {
+        return "Cloud storage is unavailable. Check the user_app_state table and permissions.";
+    }
+
+    return "Could not sync your data. Try Sync Now.";
+}
+
+
+async function upsertCloudAppState(userId, generation) {
+    const client = window.supabaseClient;
+    if (!client || !userId || generation !== cloudSyncGeneration) {
+        return false;
+    }
+
+    const { data: sessionData, error: sessionError } =
+        await client.auth.getSession();
+    if (sessionError) {
+        throw sessionError;
+    }
+    if (
+        generation !== cloudSyncGeneration ||
+        sessionData.session?.user?.id !== userId
+    ) {
+        return false;
+    }
+
+    const savedState = localStorage.getItem(STORAGE_KEY);
+    const state = savedState ? JSON.parse(savedState) : appData;
+    if (!state || typeof state !== "object" || Array.isArray(state)) {
+        throw new Error("Local app state is invalid.");
+    }
+
+    const { error } = await client
+        .from("user_app_state")
+        .upsert(
+            {
+                user_id: userId,
+                app_data: state,
+                updated_at: new Date().toISOString()
+            },
+            { onConflict: "user_id" }
+        );
+
+    if (error) {
+        throw error;
+    }
+    return true;
+}
+
+
+async function persistCloudState(userId, generation) {
+    if (
+        !cloudSyncReady ||
+        userId !== cloudSyncUserId ||
+        generation !== cloudSyncGeneration
+    ) {
+        return;
+    }
+    if (cloudSyncInFlight) {
+        cloudSyncPending = true;
+        return;
+    }
+
+    cloudSyncInFlight = true;
+    try {
+        const saved = await upsertCloudAppState(userId, generation);
+        if (
+            saved &&
+            generation === cloudSyncGeneration &&
+            userId === cloudSyncUserId
+        ) {
+            cloudSyncStatus = "synced";
+            cloudSyncError = "";
+            updateAccountSyncUI();
+        }
+    } catch (error) {
+        console.error("Could not save Stay Scheduled data to Supabase:", error);
+        if (
+            generation === cloudSyncGeneration &&
+            userId === cloudSyncUserId
+        ) {
+            cloudSyncStatus = "error";
+            cloudSyncError = formatCloudSyncError(error);
+            updateAccountSyncUI();
+        }
+    } finally {
+        cloudSyncInFlight = false;
+        if (cloudSyncPending && cloudSyncReady && cloudSyncUserId) {
+            cloudSyncPending = false;
+            scheduleCloudSync(0);
+        }
+    }
+}
+
+
+function applyCloudAppState(remoteState) {
+    if (
+        !remoteState ||
+        typeof remoteState !== "object" ||
+        Array.isArray(remoteState)
+    ) {
+        throw new Error("Cloud app data is not a valid object.");
+    }
+
+    const previousApplyingState = applyingCloudData;
+    applyingCloudData = true;
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteState));
+        appData = loadData();
+        applySavedAppearance();
+        const routinesWereReset = checkNewDay();
+        renderAll();
+        setupRoutineRunner();
+        return routinesWereReset;
+    } finally {
+        applyingCloudData = previousApplyingState;
+    }
+}
+
+
+async function handleSupabaseSession(session) {
+    const user = session?.user || null;
+
+    if (!user) {
+        if (!cloudSyncUserId && cloudSyncStatus === "local") {
+            return;
+        }
+
+        window.clearTimeout(cloudSyncTimer);
+        cloudSyncGeneration += 1;
+        cloudSyncUserId = null;
+        cloudSyncUserEmail = "";
+        cloudSyncSession = null;
+        cloudSyncStatus = "local";
+        cloudSyncError = "";
+        cloudSyncReady = false;
+        cloudSyncPending = false;
+        accountAuthMessage = "";
+        updateAccountSyncUI();
+        return;
+    }
+
+    if (
+        user.id === cloudSyncUserId &&
+        (cloudSyncReady || cloudSyncStatus === "loading")
+    ) {
+        cloudSyncSession = session;
+        cloudSyncUserEmail = user.email || cloudSyncUserEmail;
+        return;
+    }
+
+    window.clearTimeout(cloudSyncTimer);
+    cloudSyncGeneration += 1;
+    const generation = cloudSyncGeneration;
+    cloudSyncUserId = user.id;
+    cloudSyncUserEmail = user.email || "";
+    cloudSyncSession = session;
+    cloudSyncStatus = "loading";
+    cloudSyncError = "";
+    cloudSyncReady = false;
+    cloudSyncPending = false;
+    accountAuthMessage = "";
+    updateAccountSyncUI();
+
+    try {
+        const { data, error } = await window.supabaseClient
+            .from("user_app_state")
+            .select("app_data")
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+        if (generation !== cloudSyncGeneration) {
+            return;
+        }
+        if (error) {
+            throw error;
+        }
+
+        if (data?.app_data !== null && data?.app_data !== undefined) {
+            const routinesWereReset = applyCloudAppState(data.app_data);
+            cloudSyncReady = true;
+            cloudSyncStatus = "synced";
+            updateAccountSyncUI();
+            if (routinesWereReset) {
+                scheduleCloudSync();
+            }
+            return;
+        }
+
+        cloudSyncStatus = "saving";
+        updateAccountSyncUI();
+        const saved = await upsertCloudAppState(user.id, generation);
+        if (saved && generation === cloudSyncGeneration) {
+            cloudSyncReady = true;
+            cloudSyncStatus = "synced";
+            updateAccountSyncUI();
+        }
+    } catch (error) {
+        console.error("Could not load Stay Scheduled data from Supabase:", error);
+        if (generation === cloudSyncGeneration) {
+            cloudSyncReady = false;
+            cloudSyncStatus = "error";
+            cloudSyncError = formatCloudSyncError(error);
+            updateAccountSyncUI();
+        }
+    }
+}
+
+
+async function initializeSupabaseAuth() {
+    const client = window.supabaseClient;
+    if (!client?.auth) {
+        accountAuthMessage =
+            "Cloud sign-in is unavailable. Check the Supabase configuration.";
+        updateAccountSyncUI();
+        return;
+    }
+
+    try {
+        client.auth.onAuthStateChange((_event, session) => {
+            window.setTimeout(() => {
+                void handleSupabaseSession(session);
+            }, 0);
+        });
+
+        const { data, error } = await client.auth.getSession();
+        if (error) {
+            throw error;
+        }
+        await handleSupabaseSession(data.session);
+    } catch (error) {
+        console.error("Could not initialize Supabase authentication:", error);
+        accountAuthMessage = formatSupabaseAuthError(error);
+        updateAccountSyncUI();
+    }
+}
+
+
+function syncCloudNow() {
+    if (!cloudSyncUserId) {
+        return;
+    }
+
+    if (!cloudSyncReady) {
+        if (cloudSyncSession) {
+            void handleSupabaseSession(cloudSyncSession);
+        }
+        return;
+    }
+
+    scheduleCloudSync(0);
+}
+
+
+async function signOutFromCloud() {
+    const client = window.supabaseClient;
+    if (!client?.auth) {
+        return;
+    }
+
+    try {
+        const { error } = await client.auth.signOut();
+        if (error) {
+            throw error;
+        }
+        await handleSupabaseSession(null);
+    } catch (error) {
+        console.error("Could not log out from Supabase:", error);
+        cloudSyncStatus = "error";
+        cloudSyncError = formatSupabaseAuthError(error);
+        updateAccountSyncUI();
+    }
 }
 
 
@@ -1403,6 +1749,8 @@ function renderHomeProfile() {
             `Open profile and appearance for ${name}`
         );
     }
+
+    updateCloudSyncIndicator();
 
     if (greeting) {
         greeting.textContent = `${getTimeBasedGreeting()}, ${name}`;
@@ -4429,8 +4777,384 @@ function createModal(title) {
 }
 
 
+function updateCloudSyncIndicator() {
+    const indicator = document.querySelector(
+        "[data-cloud-sync-indicator]"
+    );
+
+    if (!indicator) {
+        return;
+    }
+
+    const isSynced = Boolean(
+        cloudSyncUserId && cloudSyncStatus === "synced"
+    );
+    indicator.hidden = !isSynced;
+    indicator.setAttribute(
+        "aria-label",
+        isSynced ? "Synced to cloud" : "Not synced to cloud"
+    );
+    indicator.title = isSynced
+        ? "Synced to cloud"
+        : "Cloud sync is not active";
+}
+
+
+function updateAccountSyncUI() {
+    if (accountSyncContainer?.isConnected) {
+        renderAccountSyncSection(accountSyncContainer);
+    }
+    updateCloudSyncIndicator();
+}
+
+
+function renderAccountSyncSection(container) {
+    clearElement(container);
+    container.appendChild(
+        createElement("h3", "profile-section-title", "Account & Cloud Sync")
+    );
+
+    if (cloudSyncUserId) {
+        container.appendChild(
+            createElement("p", "account-sync-email", cloudSyncUserEmail)
+        );
+
+        const status = createElement(
+            "p",
+            "account-sync-indicator",
+            getCloudSyncStatusText()
+        );
+        status.dataset.syncStatus = cloudSyncStatus;
+        status.setAttribute("role", "status");
+        status.setAttribute("aria-live", "polite");
+        container.appendChild(status);
+
+        if (cloudSyncError) {
+            container.appendChild(
+                createElement(
+                    "p",
+                    "account-sync-message",
+                    cloudSyncError
+                )
+            );
+        }
+
+        const actions = createElement("div", "account-sync-actions");
+        const syncButton = createElement(
+            "button",
+            "secondary-form-button",
+            "Sync Now"
+        );
+        syncButton.type = "button";
+        syncButton.dataset.action = "sync-now";
+        syncButton.disabled = cloudSyncStatus === "loading" ||
+            cloudSyncStatus === "saving";
+
+        const logoutButton = createElement(
+            "button",
+            "secondary-form-button",
+            "Log Out"
+        );
+        logoutButton.type = "button";
+        logoutButton.dataset.action = "cloud-log-out";
+
+        actions.appendChild(syncButton);
+        actions.appendChild(logoutButton);
+        container.appendChild(actions);
+        return;
+    }
+
+    const modeButtons = createElement("div", "account-mode-toggle");
+    [
+        ["login", "Log In"],
+        ["signup", "Create Account"]
+    ].forEach(([mode, label]) => {
+        const button = createElement(
+            "button",
+            "account-mode-button",
+            label
+        );
+        button.type = "button";
+        button.dataset.action = "set-account-mode";
+        button.dataset.mode = mode;
+        button.setAttribute(
+            "aria-pressed",
+            String(accountAuthMode === mode)
+        );
+        modeButtons.appendChild(button);
+    });
+    container.appendChild(modeButtons);
+
+    const nameGroup = createFormGroup(
+        "Display Name",
+        "text",
+        "cloud-auth-display-name",
+        "Your name",
+        true
+    );
+    nameGroup.classList.add("account-auth-field");
+    nameGroup.hidden = accountAuthMode !== "signup";
+    const nameInput = nameGroup.querySelector("input");
+    nameInput.autocomplete = "name";
+    nameInput.value = accountAuthDraft.displayName;
+    nameInput.addEventListener("input", () => {
+        accountAuthDraft.displayName = nameInput.value;
+    });
+
+    const emailGroup = createFormGroup(
+        "Email",
+        "email",
+        "cloud-auth-email",
+        "name@example.com",
+        true
+    );
+    emailGroup.classList.add("account-auth-field");
+    const emailInput = emailGroup.querySelector("input");
+    emailInput.autocomplete = "email";
+    emailInput.value = accountAuthDraft.email;
+    emailInput.addEventListener("input", () => {
+        accountAuthDraft.email = emailInput.value;
+    });
+
+    const passwordGroup = createFormGroup(
+        "Password",
+        "password",
+        "cloud-auth-password",
+        "At least 6 characters",
+        true
+    );
+    passwordGroup.classList.add("account-auth-field");
+    const passwordInput = passwordGroup.querySelector("input");
+    passwordInput.autocomplete = accountAuthMode === "signup"
+        ? "new-password"
+        : "current-password";
+    passwordInput.minLength = 6;
+
+    [nameInput, emailInput, passwordInput].forEach(input => {
+        input.addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                void submitCloudAuthForm();
+            }
+        });
+    });
+
+    container.appendChild(nameGroup);
+    container.appendChild(emailGroup);
+    container.appendChild(passwordGroup);
+
+    const submit = createElement(
+        "button",
+        "modal-submit account-auth-submit",
+        accountAuthMode === "signup" ? "Create Account" : "Log In"
+    );
+    submit.type = "button";
+    submit.dataset.action = "submit-cloud-auth";
+    submit.disabled = !window.supabaseClient;
+    container.appendChild(submit);
+    container.appendChild(
+        createElement(
+            "p",
+            "account-local-mode",
+            "Using local mode — log in to automatically sync your data across devices."
+        )
+    );
+
+    const message = createElement(
+        "p",
+        "account-auth-message",
+        accountAuthMessage
+    );
+    message.setAttribute("role", "status");
+    message.setAttribute("aria-live", "polite");
+    container.appendChild(message);
+}
+
+
+function getCloudSyncStatusText() {
+    if (cloudSyncStatus === "loading") {
+        return "Loading cloud data...";
+    }
+
+    if (cloudSyncStatus === "saving") {
+        return "Saving...";
+    }
+
+    if (cloudSyncStatus === "synced") {
+        return "Synced to cloud ✓";
+    }
+
+    if (cloudSyncStatus === "error") {
+        return "Sync needs attention";
+    }
+
+    return "Using local mode";
+}
+
+
+function setAccountAuthMessage(message) {
+    accountAuthMessage = message;
+    const messageElement = accountSyncContainer?.querySelector(
+        ".account-auth-message"
+    );
+
+    if (messageElement) {
+        messageElement.textContent = message;
+    }
+}
+
+
+function formatSupabaseAuthError(error) {
+    const message = String(error?.message || "").toLowerCase();
+
+    if (
+        message.includes("invalid login credentials") ||
+        message.includes("invalid credentials")
+    ) {
+        return "Email or password is incorrect.";
+    }
+    if (message.includes("already registered")) {
+        return "An account with this email already exists. Try logging in.";
+    }
+    if (message.includes("email not confirmed")) {
+        return "Confirm your email from the link in your inbox, then log in.";
+    }
+    if (message.includes("failed to fetch") || message.includes("network")) {
+        return "Could not reach Supabase. Check your connection and project settings.";
+    }
+
+    return "Could not complete the request. Check your details and try again.";
+}
+
+
+async function submitCloudAuthForm() {
+    const client = window.supabaseClient;
+    const displayName = accountSyncContainer
+        ?.querySelector("#cloud-auth-display-name")
+        ?.value.trim() || "";
+    const email = accountSyncContainer
+        ?.querySelector("#cloud-auth-email")
+        ?.value.trim()
+        .toLowerCase() || "";
+    const password = accountSyncContainer
+        ?.querySelector("#cloud-auth-password")
+        ?.value || "";
+    const submitButton = accountSyncContainer?.querySelector(
+        '[data-action="submit-cloud-auth"]'
+    );
+
+    setAccountAuthMessage("");
+
+    if (!client?.auth) {
+        setAccountAuthMessage(
+            "Cloud sign-in is unavailable. Check the Supabase configuration."
+        );
+        return;
+    }
+    if (accountAuthMode === "signup" && !displayName) {
+        setAccountAuthMessage("Enter your display name.");
+        accountSyncContainer
+            ?.querySelector("#cloud-auth-display-name")
+            ?.focus();
+        return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setAccountAuthMessage("Enter a valid email address.");
+        accountSyncContainer?.querySelector("#cloud-auth-email")?.focus();
+        return;
+    }
+    if (password.length < 6) {
+        setAccountAuthMessage("Password must be at least 6 characters.");
+        accountSyncContainer?.querySelector("#cloud-auth-password")?.focus();
+        return;
+    }
+
+    if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = "Please wait...";
+    }
+    setAccountAuthMessage(
+        accountAuthMode === "signup"
+            ? "Creating your account..."
+            : "Logging in..."
+    );
+
+    try {
+        if (accountAuthMode === "signup") {
+            const { data, error } = await client.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: {
+                        display_name: displayName
+                    }
+                }
+            });
+
+            if (error) {
+                throw error;
+            }
+
+            accountAuthDraft.displayName = displayName;
+            accountAuthDraft.email = email;
+            appData.profile.name = displayName;
+            saveData();
+            renderAll();
+
+            const profileNameInput = document.querySelector(
+                "#profile-display-name"
+            );
+            if (profileNameInput) {
+                profileNameInput.value = displayName;
+                profileNameInput.dispatchEvent(
+                    new Event("input", { bubbles: true })
+                );
+            }
+
+            if (data.session) {
+                await handleSupabaseSession(data.session);
+            } else {
+                setAccountAuthMessage(
+                    "Check your email to confirm your account, then log in."
+                );
+            }
+        } else {
+            const { data, error } = await client.auth.signInWithPassword({
+                email,
+                password
+            });
+
+            if (error) {
+                throw error;
+            }
+
+            accountAuthDraft.email = email;
+            if (data.session) {
+                await handleSupabaseSession(data.session);
+            }
+        }
+    } catch (error) {
+        console.error("Supabase authentication failed:", error);
+        setAccountAuthMessage(formatSupabaseAuthError(error));
+    } finally {
+        if (submitButton?.isConnected) {
+            submitButton.disabled = !window.supabaseClient;
+            submitButton.textContent =
+                accountAuthMode === "signup" ? "Create Account" : "Log In";
+        }
+    }
+}
+
+
 function openProfileModal() {
     const modal = createModal("Profile & Appearance");
+    const accountSection = createElement(
+        "section",
+        "account-sync-section"
+    );
+    accountSyncContainer = accountSection;
+    renderAccountSyncSection(accountSection);
+
     const form = createElement("form", "app-form profile-form");
 
     const nameGroup = createElement("div", "form-group");
@@ -4710,6 +5434,7 @@ function openProfileModal() {
         showToast("Profile updated.");
     });
 
+    modal.body.appendChild(accountSection);
     modal.body.appendChild(form);
     updateThemeSelection();
     updateNotificationPermissionStatus();
@@ -6349,6 +7074,28 @@ function setupGlobalEvents() {
                 openProfileModal();
                 break;
 
+            case "set-account-mode":
+                accountAuthMode = target.dataset.mode === "signup"
+                    ? "signup"
+                    : "login";
+                setAccountAuthMessage("");
+                if (accountSyncContainer?.isConnected) {
+                    renderAccountSyncSection(accountSyncContainer);
+                }
+                break;
+
+            case "submit-cloud-auth":
+                void submitCloudAuthForm();
+                break;
+
+            case "sync-now":
+                syncCloudNow();
+                break;
+
+            case "cloud-log-out":
+                void signOutFromCloud();
+                break;
+
             case "enable-notifications":
                 void enableBrowserNotifications();
                 break;
@@ -7735,24 +8482,13 @@ function updateNavActiveState() {
 ========================================================= */
 
 function checkNewDay() {
-    const storedDate =
-        localStorage.getItem(
-            "stayScheduledLastDate"
-        );
-
+    const storedDate = isValidDateKey(appData.routineResetDate)
+        ? appData.routineResetDate
+        : localStorage.getItem("stayScheduledLastDate") || "";
     const currentDate = todayKey();
+    const dateChanged = Boolean(storedDate && storedDate !== currentDate);
 
-    if (!storedDate) {
-        localStorage.setItem(
-            "stayScheduledLastDate",
-            currentDate
-        );
-
-        return;
-    }
-
-    if (storedDate !== currentDate) {
-
+    if (dateChanged) {
         /*
            Nieuwe dag:
            routine-taken worden weer opengezet.
@@ -7767,14 +8503,17 @@ function checkNewDay() {
         });
 
         appData.stats.focusMinutesToday = 0;
+    }
 
-        localStorage.setItem(
-            "stayScheduledLastDate",
-            currentDate
-        );
+    const dateNeedsPersistence = appData.routineResetDate !== currentDate;
+    appData.routineResetDate = currentDate;
+    localStorage.setItem("stayScheduledLastDate", currentDate);
 
+    if (dateChanged || dateNeedsPersistence) {
         saveData();
     }
+
+    return dateChanged;
 }
 
 
@@ -7801,6 +8540,8 @@ function initializeApp() {
     } else {
         showWhatsNewIfNeeded();
     }
+
+    void initializeSupabaseAuth();
 }
 
 

@@ -58,6 +58,9 @@ These rules apply to every future change to Stay Scheduled.
 - Keep the App Guide visual, concise, and theme-aware. Explain the free, ad-free product; distinguish Routines from Focus; introduce streaks, Streak Freeze, and Daily Energy Check-in; and provide Back, Next, and Skip controls.
 - Add **Replay App Guide** and **What's New** actions to Profile & Appearance. The What's New view summarizes current app features and can be reopened at any time.
 - Maintain an `APP_VERSION` and a persisted `seenFeatures` list for one-time feature tips. Increment the version when releasing new features. Show a short, dismissible **Got it** tip the first time a user opens Streak & Freezes or Focus Sound, and show version updates once until acknowledged. Keep tips restrained, accessible, and consistent with the active theme.
+- Provide **Account & Cloud Sync** in Profile & Appearance. Support Log In/Create Account, show the signed-in email and sync state, allow manual sync and log out, and show a small Home cloud indicator only after a successful sync.
+- Keep local mode fully usable when signed out. On login, load that user's `public.user_app_state.app_data`; if no row exists, upload the current local app state as the starting point. Do not overwrite local data after a failed cloud read.
+- After each app-state change, debounce an upsert to `user_app_state` by `user_id` for the signed-in user. Surface authentication and sync errors in clear English; require passwords to be at least six characters.
 
 ## Technical conventions
 
@@ -68,6 +71,9 @@ These rules apply to every future change to Stay Scheduled.
 - Generate focus sounds with Web Audio nodes and synthesized noise/tones only; keep them optional, quiet by default, and stopped or suspended whenever a session is not actively audible.
 - Link `manifest.json` from every app page and keep PWA paths relative to support GitHub Pages subdirectories. Register `service-worker.js` only in secure contexts; cache all local pages, styles, scripts, the manifest, and referenced images, update the cache version when the shell changes, and handle notification clicks within the app scope.
 - Use `images/panda.png` as the PWA icon and notification icon. Keep notification UI concise, permission-aware, and consistent with the English interface.
+- Load the official Supabase JS v2 CDN, then `supabase-config.js`, before `script.js` on all five pages. Keep the project URL and publishable key in the root config; use only the browser-safe publishable/anon key, never a service-role or secret key.
+- Use the project-specific Supabase URL and the existing `public.user_app_state` table (`user_id`, `app_data`, `updated_at`). Scope reads and upserts to the authenticated user's ID.
+- Enable row-level security on `user_app_state`. Allow `SELECT` only when `auth.uid() = user_id`; allow `INSERT` only with that condition; and allow `UPDATE` only when the existing row and its new value both satisfy that condition. Never permit a user to read or change another account's row.
 - Keep the five destinations and their shared navigation consistent across pages.
 - Leave at least **130px** of bottom padding in the main app container so the final content can scroll clear of the fixed navigation.
 
@@ -79,6 +85,7 @@ These rules apply to every future change to Stay Scheduled.
 - Reference local images, stylesheets, scripts, and pages with relative paths and never a leading slash (for example, `images/panda.png`, `style.css`, or `routines.html`). This keeps links working when GitHub Pages serves the app from a repository subdirectory.
 - Keep project specifications and reference notes in the root-level `docs/` directory.
 - Keep the PWA `manifest.json` and `service-worker.js` in the project root.
+- Keep the Supabase client configuration in the root-level `supabase-config.js`, loaded after the Supabase CDN script and before the shared app script on every page.
 - Preserve these locations when adding or updating pages and assets. Keep every reference in sync when renaming an asset; do not remove image assets.
 
 ## Monetization
