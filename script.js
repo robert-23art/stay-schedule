@@ -8,6 +8,51 @@
 ========================================================= */
 
 const STORAGE_KEY = "stayScheduledDataV2";
+const DEFAULT_ROUTINE_TASK_MINUTES = 5;
+const DEFAULT_THEME_ID = "midnight-navy";
+
+const APPEARANCE_THEMES = [
+    {
+        id: "midnight-navy",
+        name: "Midnight Navy",
+        description: "Rich navy with bright mint accents.",
+        swatches: {
+            page: "#0b1320",
+            card: "#111c2d",
+            accent: "#78dfc1"
+        }
+    },
+    {
+        id: "clean-light",
+        name: "Clean Light",
+        description: "Bright surfaces and clear, dark text.",
+        swatches: {
+            page: "#f1f5f7",
+            card: "#ffffff",
+            accent: "#087f6b"
+        }
+    },
+    {
+        id: "warm-paper",
+        name: "Warm Paper",
+        description: "Soft cream tones for reading and study.",
+        swatches: {
+            page: "#f3eddf",
+            card: "#fffaf0",
+            accent: "#58775d"
+        }
+    },
+    {
+        id: "emerald-dark",
+        name: "Emerald Dark",
+        description: "Deep green with calm gold and mint accents.",
+        swatches: {
+            page: "#071b19",
+            card: "#102a25",
+            accent: "#c5d98a"
+        }
+    }
+];
 
 
 /* =========================================================
@@ -26,6 +71,11 @@ const DEFAULT_DATA = {
     },
 
     history: {},
+    routineRun: null,
+    profile: {
+        name: "Robert"
+    },
+    theme: DEFAULT_THEME_ID,
 
     focus: {
         selectedMinutes: 25,
@@ -45,6 +95,7 @@ const DEFAULT_DATA = {
 
 let appData = loadData();
 let focusInterval = null;
+let routineRunInterval = null;
 
 
 /* =========================================================
@@ -77,6 +128,22 @@ function loadData() {
                 ...DEFAULT_DATA.stats,
                 ...(parsed.stats || {})
             },
+            routineRun:
+                parsed.routineRun &&
+                typeof parsed.routineRun === "object"
+                    ? parsed.routineRun
+                    : null,
+            profile: {
+                ...DEFAULT_DATA.profile,
+                ...(parsed.profile && typeof parsed.profile === "object"
+                    ? parsed.profile
+                    : {})
+            },
+            theme: APPEARANCE_THEMES.some(
+                theme => theme.id === parsed.theme
+            )
+                ? parsed.theme
+                : DEFAULT_THEME_ID,
             focus: {
                 ...DEFAULT_DATA.focus,
                 ...(parsed.focus || {})
@@ -282,6 +349,36 @@ function getRoutineMetaText(routine) {
 }
 
 
+function getRoutineTaskDurationMs(task) {
+    const minutes = Number(task.durationMinutes);
+    const durationMinutes = Number.isSafeInteger(minutes) && minutes > 0
+        ? minutes
+        : DEFAULT_ROUTINE_TASK_MINUTES;
+
+    return durationMinutes * 60 * 1000;
+}
+
+
+function getRoutineRunRemainingMs(run, now = Date.now()) {
+    const remainingMs = Number(run.remainingMs);
+    const safeRemainingMs = Number.isFinite(remainingMs)
+        ? Math.max(0, remainingMs)
+        : 0;
+
+    if (run.status !== "running") {
+        return safeRemainingMs;
+    }
+
+    const startedAt = Number(run.startedAt);
+
+    if (!Number.isFinite(startedAt)) {
+        return safeRemainingMs;
+    }
+
+    return Math.max(0, safeRemainingMs - Math.max(0, now - startedAt));
+}
+
+
 function getTodayTaskStats() {
     let total = 0;
     let completed = 0;
@@ -344,9 +441,9 @@ function getGoalRemaining(goal) {
 
 
 function getGoalUnitText(goal, value) {
-    const unit = goal.unit || "";
+    const unit = String(goal.unit || "").trim();
 
-    return `${value}${unit ? " " + unit : ""}`;
+    return unit ? `${value} ${unit}` : String(value);
 }
 
 
@@ -568,11 +665,64 @@ function renderHome() {
 
 
 function renderHomeProfile() {
+    const name = getProfileName();
     const profileName = document.querySelector(".profile-name");
+    const profileInitials = document.querySelector(".profile-icon");
+    const profileButton = document.querySelector(".profile-button");
+    const greeting = document.querySelector(".panda-message h1");
 
     if (profileName) {
-        profileName.textContent = "Robert";
+        profileName.textContent = name;
     }
+
+    if (profileInitials) {
+        profileInitials.textContent = getProfileInitials(name);
+    }
+
+    if (profileButton) {
+        profileButton.setAttribute(
+            "aria-label",
+            `Open profile and appearance for ${name}`
+        );
+    }
+
+    if (greeting) {
+        greeting.textContent = `${getTimeBasedGreeting()}, ${name}`;
+    }
+}
+
+
+function getTimeBasedGreeting() {
+    const hour = new Date().getHours();
+
+    if (hour >= 5 && hour < 12) {
+        return "Good morning";
+    }
+
+    if (hour >= 12 && hour < 18) {
+        return "Good afternoon";
+    }
+
+    return "Good evening";
+}
+
+
+function getProfileName() {
+    const name = typeof appData.profile?.name === "string"
+        ? appData.profile.name.trim()
+        : "";
+
+    return name || DEFAULT_DATA.profile.name;
+}
+
+
+function getProfileInitials(name) {
+    return name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part.charAt(0).toUpperCase())
+        .join("") || "R";
 }
 
 
@@ -607,9 +757,9 @@ function renderHomeSchedule() {
         scheduleSection.appendChild(
             createEmptyState({
                 icon: "＋",
-                title: "Your day starts here",
+                title: "No routines scheduled yet",
                 description:
-                    "Create your first routine and build a schedule that works for you.",
+                    "Add a routine to plan your day.",
                 buttonText: "Create Routine",
                 action: "new-routine"
             })
@@ -657,6 +807,8 @@ function createHomeRoutineCard(routine) {
         "article",
         `routine-card ${normalizeCategory(routine.category)}`
     );
+    article.dataset.action = "open-routine-runner";
+    article.dataset.id = routine.id;
 
     const progress = getRoutineProgress(routine);
     const status = getRoutineStatus(routine);
@@ -807,7 +959,7 @@ function createHomeRoutineCard(routine) {
     );
 
     openButton.type = "button";
-    openButton.dataset.action = "open-routine-detail";
+    openButton.dataset.action = "open-routine-runner";
     openButton.dataset.id = routine.id;
 
     bottom.appendChild(statusElement);
@@ -904,9 +1056,9 @@ function renderHomeGoals() {
         goalSection.appendChild(
             createEmptyState({
                 icon: "◎",
-                title: "No active goals yet",
+                title: "No goals yet",
                 description:
-                    "Set a goal, keep moving forward, and watch your progress grow.",
+                    "Add a long-term goal to track progress here.",
                 buttonText: "Create Goal",
                 action: "new-goal"
             })
@@ -975,7 +1127,7 @@ function createHomeGoalCard(goal) {
     const description = createElement(
         "p",
         "",
-        goal.description || "Keep working toward your goal."
+        goal.description || "Update this goal as you make progress."
     );
 
     info.appendChild(category);
@@ -1084,9 +1236,9 @@ function renderRoutinesPage() {
         section.appendChild(
             createEmptyState({
                 icon: "＋",
-                title: "Your routines are waiting",
+                title: "No routines yet",
                 description:
-                    "Create your first routine and build a schedule that fits your day.",
+                    "Create a routine for a regular part of your day.",
                 buttonText: "New Routine",
                 action: "new-routine"
             })
@@ -1138,6 +1290,8 @@ function createRoutinePageCard(routine) {
         "article",
         `routine-page-card ${normalizeCategory(routine.category)}`
     );
+    card.dataset.action = "open-routine-runner";
+    card.dataset.id = routine.id;
 
     const progress = getRoutineProgress(routine);
     const status = getRoutineStatus(routine);
@@ -1283,7 +1437,7 @@ function createRoutinePageCard(routine) {
     );
 
     openButton.type = "button";
-    openButton.dataset.action = "open-routine-detail";
+    openButton.dataset.action = "open-routine-runner";
     openButton.dataset.id = routine.id;
 
     bottom.appendChild(statusElement);
@@ -2198,7 +2352,7 @@ function createGoalPageCard(goal) {
     const description = createElement(
         "p",
         "",
-        goal.description || "Keep moving forward."
+        goal.description || "Track updates toward this target."
     );
 
     info.appendChild(category);
@@ -2421,7 +2575,7 @@ function openUpdateGoalModal(id) {
         previewPercentage.textContent = `${percentage}%`;
         previewFill.style.width = `${percentage}%`;
         feedback.textContent = percentage >= 100
-            ? "Goal reached — nice work!"
+            ? "Target reached."
             : `${getGoalUnitText(goal, getGoalRemaining(previewGoal))} to go`;
     }
 
@@ -2468,7 +2622,7 @@ function openUpdateGoalModal(id) {
         renderAll();
 
         if (!wasComplete && getGoalProgress(goal) >= 100) {
-            showToast("Goal reached — nice work!");
+            showToast("Goal completed.");
         }
     });
 
@@ -2789,7 +2943,7 @@ function finishFocusTimer() {
 
     saveData();
     renderAll();
-    showToast("Focus session complete — great work!");
+    showToast("Focus session complete.");
 }
 
 
@@ -2843,12 +2997,12 @@ function updateFocusTimerDisplay() {
 
     if (label) {
         label.textContent = appData.focus.running
-            ? "Your focus session is in progress."
+            ? "Focus session in progress."
             : appData.focus.sessionStartedAt
-                ? "Your session is paused."
+                ? "Session paused."
                 : appData.focus.lastCompletedAt
                     ? "Focus session complete."
-                    : "Choose a session to get started.";
+                    : "Select a duration to start.";
     }
 }
 
@@ -2869,6 +3023,8 @@ function createModal(title) {
         "div",
         "app-modal"
     );
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
 
     const header = createElement(
         "div",
@@ -2880,6 +3036,8 @@ function createModal(title) {
         "",
         title
     );
+    heading.id = "app-modal-title";
+    modal.setAttribute("aria-labelledby", heading.id);
 
     const close = createElement(
         "button",
@@ -2909,6 +3067,198 @@ function createModal(title) {
         modal,
         body
     };
+}
+
+
+function openProfileModal() {
+    const modal = createModal("Profile & Appearance");
+    const form = createElement("form", "app-form profile-form");
+
+    const nameGroup = createElement("div", "form-group");
+    const nameLabel = createElement("label", "form-label", "Display name");
+    const nameInput = createElement("input", "profile-name-input");
+    nameInput.type = "text";
+    nameInput.id = "profile-display-name";
+    nameInput.name = "displayName";
+    nameInput.value = getProfileName();
+    nameInput.maxLength = 40;
+    nameInput.required = true;
+    nameInput.autocomplete = "name";
+    nameLabel.htmlFor = nameInput.id;
+    nameGroup.appendChild(nameLabel);
+    nameGroup.appendChild(nameInput);
+
+    const preview = createElement("div", "profile-live-preview");
+    const previewInitials = createElement(
+        "span",
+        "profile-preview-initials",
+        getProfileInitials(getProfileName())
+    );
+    const previewText = createElement("div", "profile-preview-text");
+    const previewName = createElement(
+        "strong",
+        "profile-preview-name",
+        getProfileName()
+    );
+    const previewGreeting = createElement(
+        "span",
+        "profile-preview-greeting",
+        `${getTimeBasedGreeting()}, ${getProfileName()}`
+    );
+    previewText.appendChild(previewName);
+    previewText.appendChild(previewGreeting);
+    preview.appendChild(previewInitials);
+    preview.appendChild(previewText);
+
+    nameInput.addEventListener("input", () => {
+        const previewValue = nameInput.value.trim() || getProfileName();
+        previewInitials.textContent = getProfileInitials(previewValue);
+        previewName.textContent = previewValue;
+        previewGreeting.textContent =
+            `${getTimeBasedGreeting()}, ${previewValue}`;
+        nameInput.setCustomValidity("");
+    });
+
+    const appearance = createElement("section", "profile-appearance");
+    appearance.appendChild(
+        createElement("h3", "profile-section-title", "Appearance")
+    );
+    appearance.appendChild(
+        createElement(
+            "p",
+            "profile-section-description",
+            "Choose a theme to apply and save across all pages."
+        )
+    );
+
+    const themeGrid = createElement("div", "theme-grid");
+
+    APPEARANCE_THEMES.forEach(theme => {
+        const option = createElement("button", "theme-option");
+        option.type = "button";
+        option.dataset.action = "select-theme";
+        option.dataset.theme = theme.id;
+        option.setAttribute("aria-label", `Choose ${theme.name} theme`);
+        option.setAttribute("aria-pressed", String(appData.theme === theme.id));
+
+        const swatch = createElement("span", "theme-swatch");
+        swatch.style.setProperty("--swatch-page", theme.swatches.page);
+        swatch.style.setProperty("--swatch-card", theme.swatches.card);
+        swatch.style.setProperty("--swatch-accent", theme.swatches.accent);
+        swatch.appendChild(createElement("span", "theme-swatch-page"));
+        swatch.appendChild(createElement("span", "theme-swatch-card"));
+        swatch.appendChild(createElement("span", "theme-swatch-accent"));
+
+        const details = createElement("span", "theme-option-details");
+        details.appendChild(createElement("strong", "", theme.name));
+        details.appendChild(createElement("small", "", theme.description));
+
+        const selected = createElement(
+            "span",
+            "theme-option-check",
+            "Selected"
+        );
+
+        option.appendChild(swatch);
+        option.appendChild(details);
+        option.appendChild(selected);
+        themeGrid.appendChild(option);
+    });
+
+    appearance.appendChild(themeGrid);
+
+    const plusPreview = createElement("aside", "plus-preview");
+    plusPreview.appendChild(
+        createElement("span", "plus-preview-label", "STAY SCHEDULED PLUS")
+    );
+    plusPreview.appendChild(
+        createElement(
+            "strong",
+            "plus-preview-title",
+            "More ways to review your progress."
+        )
+    );
+    plusPreview.appendChild(
+        createElement(
+            "p",
+            "plus-preview-description",
+            "A future Plus plan may include exclusive themes and extended insights. All four themes are available now."
+        )
+    );
+
+    const actions = createElement("div", "modal-actions");
+    const cancel = createElement("button", "modal-cancel", "Cancel");
+    cancel.type = "button";
+    cancel.dataset.action = "close-modal";
+
+    const save = createElement("button", "modal-submit", "Save Profile");
+    save.type = "submit";
+
+    actions.appendChild(cancel);
+    actions.appendChild(save);
+
+    form.appendChild(nameGroup);
+    form.appendChild(preview);
+    form.appendChild(appearance);
+    form.appendChild(plusPreview);
+    form.appendChild(actions);
+
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+
+        const name = nameInput.value.trim();
+
+        if (!name) {
+            nameInput.setCustomValidity("Enter a display name.");
+            nameInput.reportValidity();
+            return;
+        }
+
+        appData.profile.name = name;
+        saveData();
+        renderAll();
+        closeModal();
+        showToast("Profile updated.");
+    });
+
+    modal.body.appendChild(form);
+    updateThemeSelection();
+    nameInput.focus();
+}
+
+
+function applySavedAppearance() {
+    const theme = APPEARANCE_THEMES.find(
+        item => item.id === appData.theme
+    ) || APPEARANCE_THEMES[0];
+
+    appData.theme = theme.id;
+    document.documentElement.dataset.theme = theme.id;
+}
+
+
+function selectAppearanceTheme(themeId) {
+    const theme = APPEARANCE_THEMES.find(
+        item => item.id === themeId
+    );
+
+    if (!theme) {
+        return;
+    }
+
+    appData.theme = theme.id;
+    document.documentElement.dataset.theme = theme.id;
+    saveData();
+    updateThemeSelection();
+}
+
+
+function updateThemeSelection() {
+    document.querySelectorAll(".theme-option").forEach(option => {
+        const isSelected = option.dataset.theme === appData.theme;
+        option.classList.toggle("selected", isSelected);
+        option.setAttribute("aria-pressed", String(isSelected));
+    });
 }
 
 
@@ -2991,6 +3341,11 @@ function openNewRoutineModal() {
         "form-label",
         "Tasks"
     );
+    const tasksHint = createElement(
+        "p",
+        "form-hint",
+        "Set a duration in minutes for each task."
+    );
 
     const taskList = createElement(
         "div",
@@ -3044,6 +3399,7 @@ function openNewRoutineModal() {
     form.appendChild(categoryGroup);
     form.appendChild(timeGroup);
     form.appendChild(tasksLabel);
+    form.appendChild(tasksHint);
     form.appendChild(taskList);
     form.appendChild(addTask);
     form.appendChild(actions);
@@ -3060,12 +3416,14 @@ function openNewRoutineModal() {
         const time =
             form.querySelector("#routine-time").value;
 
-        const taskInputs =
-            taskList.querySelectorAll("input");
-
-        const tasks = [...taskInputs]
-            .map(input => input.value.trim())
-            .filter(Boolean);
+        const tasks = [
+            ...taskList.querySelectorAll(".modal-task-input")
+        ].map(row => ({
+            name: row.querySelector(".task-name-input").value.trim(),
+            durationMinutes: Number(
+                row.querySelector(".task-duration-input").value
+            )
+        })).filter(task => task.name);
 
         if (!name) {
             alert("Give your routine a name.");
@@ -3077,6 +3435,15 @@ function openNewRoutineModal() {
             return;
         }
 
+        if (tasks.some(task =>
+            !Number.isSafeInteger(task.durationMinutes) ||
+            task.durationMinutes < 1 ||
+            task.durationMinutes > 1440
+        )) {
+            alert("Set each task duration between 1 and 1440 minutes.");
+            return;
+        }
+
         const routine = {
             id: generateId("routine"),
             name,
@@ -3084,7 +3451,8 @@ function openNewRoutineModal() {
             time,
             tasks: tasks.map(task => ({
                 id: generateId("task"),
-                name: task,
+                name: task.name,
+                durationMinutes: task.durationMinutes,
                 completed: false
             })),
             createdAt: new Date().toISOString()
@@ -3109,12 +3477,25 @@ function addTaskInput(container) {
         "modal-task-input"
     );
 
-    const input = createElement(
-        "input"
-    );
+    const input = createElement("input", "task-name-input");
 
     input.type = "text";
     input.placeholder = "Task name";
+    input.setAttribute("aria-label", "Task name");
+
+    const durationInput = createElement(
+        "input",
+        "task-duration-input"
+    );
+
+    durationInput.type = "number";
+    durationInput.min = "1";
+    durationInput.max = "1440";
+    durationInput.step = "1";
+    durationInput.value = String(DEFAULT_ROUTINE_TASK_MINUTES);
+    durationInput.inputMode = "numeric";
+    durationInput.setAttribute("aria-label", "Task duration in minutes");
+    durationInput.title = "Minutes";
 
     const remove = createElement(
         "button",
@@ -3129,6 +3510,7 @@ function addTaskInput(container) {
     });
 
     wrapper.appendChild(input);
+    wrapper.appendChild(durationInput);
     wrapper.appendChild(remove);
 
     container.appendChild(wrapper);
@@ -3366,11 +3748,35 @@ function setupGlobalEvents() {
                 window.location.href = "goals.html";
                 break;
 
+            case "open-profile":
+                openProfileModal();
+                break;
 
-            case "open-routine-detail":
-                openRoutineDetail(
+            case "select-theme":
+                selectAppearanceTheme(target.dataset.theme);
+                break;
+
+
+            case "open-routine-runner":
+                openRoutineRunner(
                     target.dataset.id
                 );
+                break;
+
+            case "routine-run-toggle":
+                toggleRoutineRunner();
+                break;
+
+            case "routine-run-previous":
+                moveToPreviousRoutineTask();
+                break;
+
+            case "routine-run-skip":
+                skipRoutineTask();
+                break;
+
+            case "routine-run-end":
+                endRoutineRunner();
                 break;
         }
     });
@@ -3381,9 +3787,54 @@ function setupGlobalEvents() {
     document.addEventListener("keydown", event => {
 
         if (event.key === "Escape") {
-            closeModal();
+            if (document.querySelector(".routine-runner-overlay")) {
+                endRoutineRunner();
+            } else {
+                closeModal();
+            }
         }
 
+    });
+
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+            updateRoutineRunner();
+            renderHomeProfile();
+        }
+    });
+
+    if (document.querySelector(".home-top-bar")) {
+        window.setInterval(renderHomeProfile, 60 * 1000);
+    }
+
+    window.addEventListener("storage", event => {
+        if (event.key !== STORAGE_KEY || !event.newValue) {
+            return;
+        }
+
+        try {
+            const saved = JSON.parse(event.newValue);
+            const savedProfile =
+                saved.profile && typeof saved.profile === "object"
+                    ? saved.profile
+                    : {};
+
+            appData.profile = {
+                ...DEFAULT_DATA.profile,
+                ...savedProfile
+            };
+            appData.theme = APPEARANCE_THEMES.some(
+                theme => theme.id === saved.theme
+            )
+                ? saved.theme
+                : DEFAULT_THEME_ID;
+
+            applySavedAppearance();
+            renderHomeProfile();
+            updateThemeSelection();
+        } catch (error) {
+            console.error("Could not sync Stay Scheduled settings:", error);
+        }
     });
 
 
@@ -3620,75 +4071,733 @@ function deleteGoal(id) {
 
 
 /* =========================================================
-   ROUTINE DETAIL
+   ROUTINE RUNNER
 ========================================================= */
 
-function openRoutineDetail(id) {
+function openRoutineRunner(id) {
+    const routine = appData.routines.find(item => item.id === id);
+
+    if (!routine) {
+        return;
+    }
+
+    if (!routine.tasks.length) {
+        showToast("Add a task before starting this routine.");
+        return;
+    }
+
+    const existingRun = appData.routineRun;
+
+    if (
+        existingRun &&
+        existingRun.routineId !== id &&
+        existingRun.status !== "completed"
+    ) {
+        showToast("End the active routine before opening another.");
+        return;
+    }
+
+    const firstIncompleteStep = findNextIncompleteRoutineStep(routine);
+
+    if (
+        !existingRun ||
+        existingRun.routineId !== id ||
+        (
+            existingRun.status === "completed" &&
+            firstIncompleteStep !== -1
+        )
+    ) {
+        const isComplete = firstIncompleteStep === -1;
+        const stepIndex = isComplete
+            ? routine.tasks.length - 1
+            : firstIncompleteStep;
+
+        appData.routineRun = {
+            routineId: id,
+            stepIndex,
+            remainingMs: isComplete
+                ? 0
+                : getRoutineTaskDurationMs(routine.tasks[stepIndex]),
+            startedAt: null,
+            status: isComplete ? "completed" : "ready",
+            completedAt: isComplete ? new Date().toISOString() : null
+        };
+    }
+
+    saveData();
+    renderRoutineRunner();
+
+    if (appData.routineRun.status === "running") {
+        startRoutineRunnerClock();
+    }
+}
+
+
+function findNextIncompleteRoutineStep(routine, fromIndex = 0) {
+    return routine.tasks.findIndex(
+        (task, index) => index >= fromIndex && !task.completed
+    );
+}
+
+
+function formatRoutineRunnerTime(milliseconds) {
+    const totalSeconds = Math.ceil(Math.max(0, milliseconds) / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    return hours > 0
+        ? `${hours}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`
+        : `${String(Math.floor(totalSeconds / 60)).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+
+function setupRoutineRunner() {
+    const run = appData.routineRun;
+
+    if (!run) {
+        return;
+    }
+
     const routine = appData.routines.find(
-        item => item.id === id
+        item => item.id === run.routineId
+    );
+
+    if (!routine || !routine.tasks.length) {
+        appData.routineRun = null;
+        saveData();
+        return;
+    }
+
+    const firstIncompleteStep = findNextIncompleteRoutineStep(routine);
+
+    if (run.status === "completed" && firstIncompleteStep !== -1) {
+        run.status = "ready";
+        run.stepIndex = firstIncompleteStep;
+        run.remainingMs = getRoutineTaskDurationMs(
+            routine.tasks[firstIncompleteStep]
+        );
+        run.startedAt = null;
+        run.completedAt = null;
+    } else if (firstIncompleteStep === -1) {
+        run.status = "completed";
+        run.stepIndex = routine.tasks.length - 1;
+        run.remainingMs = 0;
+        run.startedAt = null;
+    } else {
+        const storedIndex = Number(run.stepIndex);
+        const indexIsValid =
+            Number.isInteger(storedIndex) &&
+            storedIndex >= 0 &&
+            storedIndex < routine.tasks.length &&
+            !routine.tasks[storedIndex].completed;
+
+        if (!indexIsValid) {
+            run.stepIndex = firstIncompleteStep;
+            run.remainingMs = getRoutineTaskDurationMs(
+                routine.tasks[firstIncompleteStep]
+            );
+            run.startedAt = null;
+
+            if (run.status === "running") {
+                run.status = "paused";
+            }
+        }
+
+        if (!["ready", "running", "paused"].includes(run.status)) {
+            run.status = "ready";
+        }
+
+        const remainingMs = Number(run.remainingMs);
+
+        if (
+            !Number.isFinite(remainingMs) ||
+            remainingMs < 0 ||
+            (remainingMs === 0 && run.status !== "running")
+        ) {
+            run.remainingMs = getRoutineTaskDurationMs(
+                routine.tasks[run.stepIndex]
+            );
+        }
+
+        if (
+            run.status === "running" &&
+            !Number.isFinite(Number(run.startedAt))
+        ) {
+            run.startedAt = Date.now();
+        }
+    }
+
+    saveData();
+    renderRoutineRunner();
+
+    if (run.status === "running") {
+        startRoutineRunnerClock();
+    }
+
+}
+
+
+function renderRoutineRunner() {
+    document.querySelector(".routine-runner-overlay")?.remove();
+
+    const run = appData.routineRun;
+
+    if (!run) {
+        return;
+    }
+
+    const routine = appData.routines.find(
+        item => item.id === run.routineId
+    );
+
+    if (!routine || !routine.tasks.length) {
+        appData.routineRun = null;
+        saveData();
+        return;
+    }
+
+    const isComplete = run.status === "completed";
+    const stepIndex = Math.min(
+        Math.max(0, Number(run.stepIndex) || 0),
+        routine.tasks.length - 1
+    );
+    const currentTask = routine.tasks[stepIndex];
+    const nextStepIndex = findNextIncompleteRoutineStep(
+        routine,
+        stepIndex + 1
+    );
+    const nextTask = nextStepIndex === -1
+        ? null
+        : routine.tasks[nextStepIndex];
+
+    const overlay = createElement("div", "routine-runner-overlay");
+    const runner = createElement("section", "routine-runner");
+    runner.setAttribute("role", "dialog");
+    runner.setAttribute("aria-modal", "true");
+    runner.setAttribute("aria-labelledby", "routine-runner-title");
+
+    const header = createElement("header", "routine-runner-header");
+    const eyebrow = createElement(
+        "span",
+        "routine-runner-eyebrow",
+        isComplete ? "ROUTINE COMPLETE" : "ROUTINE RUNNER"
+    );
+    const title = createElement(
+        "h1",
+        "routine-runner-title",
+        routine.name
+    );
+
+    header.appendChild(eyebrow);
+    header.appendChild(title);
+
+    const stepLabel = createElement(
+        "p",
+        "routine-runner-step",
+        `Step ${stepIndex + 1} of ${routine.tasks.length}`
+    );
+
+    const progressTrack = createElement(
+        "div",
+        "routine-runner-progress-track"
+    );
+    progressTrack.setAttribute("aria-hidden", "true");
+
+    const progressFill = createElement(
+        "div",
+        "routine-runner-progress-fill"
+    );
+    progressFill.dataset.runnerProgress = "";
+    progressFill.style.width = isComplete
+        ? "100%"
+        : `${((stepIndex + 1) / routine.tasks.length) * 100}%`;
+    progressTrack.appendChild(progressFill);
+
+    const activity = createElement(
+        "div",
+        "routine-runner-activity"
+    );
+    const activityLabel = createElement(
+        "span",
+        "routine-runner-label",
+        isComplete ? "STATUS" : "CURRENT ACTIVITY"
+    );
+    const activityName = createElement(
+        "h2",
+        "routine-runner-activity-name",
+        isComplete ? "All tasks complete" : currentTask.name
+    );
+    const timer = createElement(
+        "div",
+        "routine-runner-timer",
+        isComplete
+            ? "00:00"
+            : formatRoutineRunnerTime(
+                getRoutineRunRemainingMs(run)
+            )
+    );
+    timer.dataset.routineRunnerTimer = "";
+    timer.setAttribute("aria-live", "off");
+
+    activity.appendChild(activityLabel);
+    activity.appendChild(activityName);
+    activity.appendChild(timer);
+
+    if (!isComplete) {
+        const duration = Math.round(
+            getRoutineTaskDurationMs(currentTask) / 60000
+        );
+        activity.appendChild(
+            createElement(
+                "p",
+                "routine-runner-duration",
+                `${duration} min activity`
+            )
+        );
+    }
+
+    const nextActivity = createElement(
+        "div",
+        "routine-runner-next"
+    );
+    nextActivity.appendChild(
+        createElement("span", "routine-runner-label", "UP NEXT")
+    );
+    nextActivity.appendChild(
+        createElement(
+            "strong",
+            "routine-runner-next-name",
+            isComplete ? "Routine finished" : nextTask?.name || "No next activity"
+        )
+    );
+
+    const controls = createElement(
+        "div",
+        "routine-runner-controls"
+    );
+    const toggle = createElement(
+        "button",
+        "routine-runner-primary",
+        "Start"
+    );
+    toggle.type = "button";
+    toggle.dataset.action = "routine-run-toggle";
+
+    const secondaryControls = createElement(
+        "div",
+        "routine-runner-secondary-controls"
+    );
+    const previous = createElement(
+        "button",
+        "routine-runner-secondary",
+        "Previous"
+    );
+    previous.type = "button";
+    previous.dataset.action = "routine-run-previous";
+    previous.disabled = isComplete || stepIndex === 0;
+
+    const skip = createElement(
+        "button",
+        "routine-runner-secondary",
+        "Skip"
+    );
+    skip.type = "button";
+    skip.dataset.action = "routine-run-skip";
+    skip.disabled = isComplete || !nextTask;
+
+    secondaryControls.appendChild(previous);
+    secondaryControls.appendChild(skip);
+
+    const end = createElement(
+        "button",
+        "routine-runner-end",
+        "End Routine"
+    );
+    end.type = "button";
+    end.dataset.action = "routine-run-end";
+
+    controls.appendChild(toggle);
+    controls.appendChild(secondaryControls);
+    controls.appendChild(end);
+
+    runner.appendChild(header);
+    runner.appendChild(stepLabel);
+    runner.appendChild(progressTrack);
+    runner.appendChild(activity);
+    runner.appendChild(nextActivity);
+    runner.appendChild(controls);
+    overlay.appendChild(runner);
+    document.body.appendChild(overlay);
+
+    updateRoutineRunnerDisplay();
+
+    if (!isComplete) {
+        toggle.focus();
+    }
+}
+
+
+function updateRoutineRunnerDisplay() {
+    const run = appData.routineRun;
+    const overlay = document.querySelector(".routine-runner-overlay");
+
+    if (!run || !overlay) {
+        return;
+    }
+
+    const routine = appData.routines.find(
+        item => item.id === run.routineId
     );
 
     if (!routine) {
         return;
     }
 
-    const modal = createModal(
-        routine.name
+    const timer = overlay.querySelector("[data-routine-runner-timer]");
+    const toggle = overlay.querySelector(
+        '[data-action="routine-run-toggle"]'
+    );
+    const previous = overlay.querySelector(
+        '[data-action="routine-run-previous"]'
+    );
+    const skip = overlay.querySelector(
+        '[data-action="routine-run-skip"]'
+    );
+    const progress = overlay.querySelector("[data-runner-progress]");
+    const stepLabel = overlay.querySelector(".routine-runner-step");
+    const isComplete = run.status === "completed";
+    const stepIndex = Math.min(
+        Math.max(0, Number(run.stepIndex) || 0),
+        routine.tasks.length - 1
+    );
+    const nextTaskIndex = findNextIncompleteRoutineStep(
+        routine,
+        stepIndex + 1
     );
 
-    const progress = getRoutineProgress(routine);
+    if (timer) {
+        timer.textContent = isComplete
+            ? "00:00"
+            : formatRoutineRunnerTime(getRoutineRunRemainingMs(run));
+    }
 
-    const intro = createElement(
-        "p",
-        "routine-detail-intro",
-        `${progress.completed} of ${progress.total} tasks completed`
+    if (toggle) {
+        toggle.textContent = run.status === "running"
+            ? "Pause"
+            : run.status === "paused"
+                ? "Resume"
+                : isComplete
+                    ? "Routine complete"
+                    : "Start";
+        toggle.disabled = isComplete;
+    }
+
+    if (previous) {
+        previous.disabled = isComplete || stepIndex === 0;
+    }
+
+    if (skip) {
+        skip.disabled = isComplete || nextTaskIndex === -1;
+    }
+
+    if (progress) {
+        progress.style.width = isComplete
+            ? "100%"
+            : `${((stepIndex + 1) / routine.tasks.length) * 100}%`;
+    }
+
+    if (stepLabel) {
+        stepLabel.textContent = isComplete
+            ? `${routine.tasks.length} of ${routine.tasks.length} steps complete`
+            : `Step ${stepIndex + 1} of ${routine.tasks.length}`;
+    }
+}
+
+
+function toggleRoutineRunner() {
+    const run = appData.routineRun;
+
+    if (!run || run.status === "completed") {
+        return;
+    }
+
+    if (run.status === "running") {
+        pauseRoutineRunner();
+    } else {
+        startRoutineRunner();
+    }
+}
+
+
+function startRoutineRunner() {
+    const run = appData.routineRun;
+
+    if (!run || run.status === "completed") {
+        return;
+    }
+
+    const routine = appData.routines.find(
+        item => item.id === run.routineId
+    );
+    const task = routine?.tasks[run.stepIndex];
+
+    if (!task) {
+        endRoutineRunner();
+        return;
+    }
+
+    const remainingMs = getRoutineRunRemainingMs(run);
+    run.remainingMs = remainingMs > 0
+        ? remainingMs
+        : getRoutineTaskDurationMs(task);
+    run.startedAt = Date.now();
+    run.status = "running";
+    saveData();
+    startRoutineRunnerClock();
+    updateRoutineRunnerDisplay();
+}
+
+
+function pauseRoutineRunner() {
+    const run = appData.routineRun;
+
+    if (!run || run.status !== "running") {
+        return;
+    }
+
+    const remainingMs = getRoutineRunRemainingMs(run);
+
+    if (remainingMs === 0) {
+        updateRoutineRunner();
+        return;
+    }
+
+    run.remainingMs = remainingMs;
+    run.startedAt = null;
+    run.status = "paused";
+    clearInterval(routineRunInterval);
+    routineRunInterval = null;
+    saveData();
+    updateRoutineRunnerDisplay();
+}
+
+
+function startRoutineRunnerClock() {
+    clearInterval(routineRunInterval);
+    routineRunInterval = null;
+
+    updateRoutineRunner();
+
+    if (appData.routineRun?.status === "running") {
+        routineRunInterval = setInterval(updateRoutineRunner, 250);
+    }
+}
+
+
+function updateRoutineRunner() {
+    const run = appData.routineRun;
+
+    if (!run || run.status !== "running") {
+        return;
+    }
+
+    const routine = appData.routines.find(
+        item => item.id === run.routineId
     );
 
-    modal.body.appendChild(intro);
+    if (!routine) {
+        endRoutineRunner();
+        return;
+    }
 
-    routine.tasks.forEach(task => {
-        const row = createElement(
-            "div",
-            "modal-detail-task"
+    const now = Date.now();
+    let changed = false;
+    let completed = false;
+
+    while (run.status === "running") {
+        const task = routine.tasks[run.stepIndex];
+
+        if (!task) {
+            run.status = "completed";
+            run.remainingMs = 0;
+            run.startedAt = null;
+            completed = true;
+            changed = true;
+            break;
+        }
+
+        if (getRoutineRunRemainingMs(run, now) > 0) {
+            break;
+        }
+
+        const startedAt = Number(run.startedAt);
+        const deadline = Number.isFinite(startedAt)
+            ? startedAt + Number(run.remainingMs)
+            : now;
+
+        task.completed = true;
+        changed = true;
+
+        const nextStepIndex = findNextIncompleteRoutineStep(
+            routine,
+            run.stepIndex + 1
         );
 
-        const checkbox = createElement(
-            "button",
-            `task-checkbox ${task.completed ? "checked" : ""}`,
-            task.completed ? "✓" : ""
+        if (nextStepIndex === -1) {
+            const firstIncompleteStep =
+                findNextIncompleteRoutineStep(routine);
+
+            if (firstIncompleteStep === -1) {
+                run.status = "completed";
+                run.stepIndex = routine.tasks.length - 1;
+                run.remainingMs = 0;
+                run.completedAt = new Date(deadline).toISOString();
+                completed = true;
+            } else {
+                run.status = "paused";
+                run.stepIndex = firstIncompleteStep;
+                run.remainingMs = getRoutineTaskDurationMs(
+                    routine.tasks[firstIncompleteStep]
+                );
+            }
+
+            run.startedAt = null;
+            break;
+        }
+
+        run.stepIndex = nextStepIndex;
+        run.remainingMs = getRoutineTaskDurationMs(
+            routine.tasks[nextStepIndex]
         );
+        run.startedAt = deadline;
+    }
 
-        checkbox.type = "button";
-        checkbox.dataset.action = "toggle-task";
-        checkbox.dataset.routineId = routine.id;
-        checkbox.dataset.taskId = task.id;
+    if (changed) {
+        updateTodayHistory();
+        renderAll();
+        renderRoutineRunner();
 
-        const text = createElement(
-            "span",
-            "",
-            task.name
-        );
+        if (completed) {
+            clearInterval(routineRunInterval);
+            routineRunInterval = null;
+            showToast("Routine complete.");
+        }
 
-        row.appendChild(checkbox);
-        row.appendChild(text);
+        return;
+    }
 
-        modal.body.appendChild(row);
-    });
+    updateRoutineRunnerDisplay();
+}
 
-    const close = createElement(
-        "button",
-        "modal-submit",
-        "Done"
+
+function moveToPreviousRoutineTask() {
+    const run = appData.routineRun;
+
+    if (!run || run.status === "completed" || run.stepIndex <= 0) {
+        return;
+    }
+
+    if (
+        run.status === "running" &&
+        getRoutineRunRemainingMs(run) === 0
+    ) {
+        updateRoutineRunner();
+        return;
+    }
+
+    const routine = appData.routines.find(
+        item => item.id === run.routineId
     );
 
-    close.type = "button";
+    if (!routine) {
+        return;
+    }
 
-    close.addEventListener(
-        "click",
-        closeModal
+    const wasRunning = run.status === "running";
+    const previousIndex = run.stepIndex - 1;
+    const previousTask = routine.tasks[previousIndex];
+
+    previousTask.completed = false;
+    run.stepIndex = previousIndex;
+    run.remainingMs = getRoutineTaskDurationMs(previousTask);
+    run.startedAt = wasRunning ? Date.now() : null;
+    run.status = wasRunning
+        ? "running"
+        : run.status === "paused"
+            ? "paused"
+            : "ready";
+
+    updateTodayHistory();
+    renderAll();
+    renderRoutineRunner();
+
+    if (wasRunning) {
+        startRoutineRunnerClock();
+    }
+}
+
+
+function skipRoutineTask() {
+    const run = appData.routineRun;
+
+    if (!run || run.status === "completed") {
+        return;
+    }
+
+    if (
+        run.status === "running" &&
+        getRoutineRunRemainingMs(run) === 0
+    ) {
+        updateRoutineRunner();
+        return;
+    }
+
+    const routine = appData.routines.find(
+        item => item.id === run.routineId
     );
 
-    modal.body.appendChild(close);
+    if (!routine) {
+        return;
+    }
+
+    const nextStepIndex = findNextIncompleteRoutineStep(
+        routine,
+        run.stepIndex + 1
+    );
+
+    if (nextStepIndex === -1) {
+        return;
+    }
+
+    const wasRunning = run.status === "running";
+    run.stepIndex = nextStepIndex;
+    run.remainingMs = getRoutineTaskDurationMs(
+        routine.tasks[nextStepIndex]
+    );
+    run.startedAt = wasRunning ? Date.now() : null;
+    run.status = wasRunning
+        ? "running"
+        : run.status === "paused"
+            ? "paused"
+            : "ready";
+
+    saveData();
+    renderRoutineRunner();
+
+    if (wasRunning) {
+        startRoutineRunnerClock();
+    }
+}
+
+
+function endRoutineRunner() {
+    clearInterval(routineRunInterval);
+    routineRunInterval = null;
+    appData.routineRun = null;
+    saveData();
+    document.querySelector(".routine-runner-overlay")?.remove();
+    renderAll();
 }
 
 
@@ -3732,11 +4841,11 @@ function getGoalIcon(category) {
 
 function setupNavigation() {
     const links = {
-        "progress image icon.png": "progress.html",
-        "routine image icon.png": "routines.html",
-        "home page icon.png": "index.html",
-        "focus image icon.png": "focus.html",
-        "goals image icon.png": "goals.html"
+        "icon-progress.png": "progress.html",
+        "icon-routines.png": "routines.html",
+        "icon-home.png": "index.html",
+        "icon-focus.png": "focus.html",
+        "icon-goals.png": "goals.html"
     };
 
     document.querySelectorAll(
@@ -3837,35 +4946,35 @@ function updateNavActiveState() {
             if (
                 (path === "index.html" ||
                     path === "") &&
-                filename === "home page icon.png"
+                filename === "icon-home.png"
             ) {
                 item.classList.add("active");
             }
 
             if (
                 path === "routines.html" &&
-                filename === "routine image icon.png"
+                filename === "icon-routines.png"
             ) {
                 item.classList.add("active");
             }
 
             if (
                 path === "progress.html" &&
-                filename === "progress image icon.png"
+                filename === "icon-progress.png"
             ) {
                 item.classList.add("active");
             }
 
             if (
                 path === "focus.html" &&
-                filename === "focus image icon.png"
+                filename === "icon-focus.png"
             ) {
                 item.classList.add("active");
             }
 
             if (
                 path === "goals.html" &&
-                filename === "goals image icon.png"
+                filename === "icon-goals.png"
             ) {
                 item.classList.add("active");
             }
@@ -3926,6 +5035,7 @@ function checkNewDay() {
 ========================================================= */
 
 function initializeApp() {
+    applySavedAppearance();
     checkNewDay();
 
     setupGlobalEvents();
@@ -3935,6 +5045,7 @@ function initializeApp() {
     setupFocusTimer();
 
     renderAll();
+    setupRoutineRunner();
 }
 
 

@@ -14,16 +14,30 @@ These rules apply to every future change to Stay Scheduled.
 
 - Design mobile-first and keep the main interface compact and centered, with a maximum width of approximately **520px** on larger screens.
 - Use rounded cards, generous whitespace, clear hierarchy, and large, comfortable touch targets on phones.
-- Use deep navy as the calm foundation, mint for positive actions and progress, and orange sparingly as a secondary accent.
-- Keep the panda recognizable, friendly, and subtly supportive (for example, on Home or at milestones). Do not let it take up too much space or interrupt the user.
+- Use a calm, matte palette: deep navy (`#0b1320`) for the page and dark blue (`#111c2d` / `#132033`) for cards.
+- Give information cards one subtle border (`1px solid rgba(255, 255, 255, 0.07)`). Do not use neon outlines, colored card borders, or glowing card shadows.
+- Reserve mint for primary actions and active progress. Use orange sparingly for streaks or a single important accent.
+- Give each of the five bottom-navigation icons its own clear accent color; mark the active destination with a separate, clean mint indicator.
+- Integrate the panda into the Home header or a card with soft edges and no prominent glow; keep it supportive and compact.
 - Preserve the five connected main navigation destinations: **Progress**, **Routines**, **Home** (the central starting point), **Focus**, and **Goals**. Keep Home visually central in the navigation.
+
+## Interface writing
+
+- Write concise, natural, practical English for labels, empty states, and notifications.
+- Avoid generic motivational slogans, vague encouragement, and AI-sounding copy. Prefer direct wording that describes the next useful action or the information shown.
 
 ## Product behavior
 
 - **Routines** are user-created sequences of multiple activities in a fixed order. Each activity can have its own automatic timer. Routine execution must provide **Pause, Resume, Skip, Previous, and End** controls.
+- The Routine Runner shows the current and next activity, step count, and remaining time. Store its active step and timestamp-based timer state in `localStorage` so it can recover after reloads.
+- New routine activities default to **5 minutes**; older activities without a saved duration use the same fallback. Keep activity durations between 1 and 1440 minutes.
 - **Focus** is a standalone concentration session for one specific task with a configurable timer. It is not a routine.
 - Keep **Progress** retrospective: completed activities, history, and statistics. Keep **Goals** forward-looking: longer-term objectives, targets, and milestones.
 - Do not conflate routine completion, focus sessions, historical progress, or future goals; connect them only where the product behavior calls for it.
+- The Home profile button opens **Profile & Appearance**, where the user can edit their display name and choose an app-wide color theme.
+- Persist the profile name and selected theme in `localStorage`; update the Home initials and greeting immediately, and apply the theme to all five pages through `data-theme` CSS variables.
+- Keep all four themes selectable in the free app: **Midnight Navy** (default, rich navy with mint accents), **Clean Light** (white surfaces and dark text), **Warm Paper** (cream and sand tones), and **Emerald Dark** (deep green with calm gold/mint accents).
+- Present theme choices clearly in the mobile-friendly profile screen. A restrained **Stay Scheduled Plus** preview may describe future extras such as exclusive themes and extended insights, but must not gate themes or core features.
 
 ## Technical conventions
 
@@ -31,14 +45,16 @@ These rules apply to every future change to Stay Scheduled.
 - Implement timers from an absolute start/end time or monotonic elapsed time (for example, `Date.now()` or `performance.now()`), not by relying only on a `setInterval` countdown. Reconcile elapsed time after background-tab throttling, reloads, or pauses so timers remain accurate.
 - Store user data in `localStorage` with a clear, consistent structure, and keep persisted state and rendered UI in sync.
 - Keep the five destinations and their shared navigation consistent across pages.
+- Leave at least **130px** of bottom padding in the main app container so the final content can scroll clear of the fixed navigation.
 
 ## Project layout
 
 - Keep the five app pages in the project root: `index.html`, `routines.html`, `focus.html`, `progress.html`, and `goals.html`.
 - Keep the shared app styles and behavior in the root-level `style.css` and `script.js`.
-- Keep all app images, including navigation icons and the panda, in the root-level `foto's/` directory. Reference them with paths relative to the HTML page, such as `./foto's/panda.png`.
+- Keep all app images, including navigation icons and the panda, in the root-level `images/` directory. Use clean lowercase filenames with hyphens, such as `panda.png` and `icon-progress.png`.
+- Reference local images, stylesheets, scripts, and pages with relative paths and never a leading slash (for example, `images/panda.png`, `style.css`, or `routines.html`). This keeps links working when GitHub Pages serves the app from a repository subdirectory.
 - Keep project specifications and reference notes in the root-level `docs/` directory.
-- Preserve these locations when adding or updating pages and assets so existing relative links remain valid.
+- Preserve these locations when adding or updating pages and assets. Keep every reference in sync when renaming an asset; do not remove image assets.
 
 ## Monetization
 
@@ -48,6 +64,6 @@ These rules apply to every future change to Stay Scheduled.
 
 ## Change and verification rules
 
-- Preserve existing functionality; do not remove or rename assets in `foto's/`.
+- Preserve existing functionality and image assets. When an asset needs a new filename or location, update all references and keep the path relative.
 - Check mobile layouts and touch interactions for UI changes.
 - Keep interface copy in English and follow the visual identity above in new or revised UI.
