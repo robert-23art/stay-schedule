@@ -12,7 +12,7 @@ const ONBOARDING_STORAGE_KEY = "ss_onboarding_done";
 const EXPERIENCE_STORAGE_KEY = "ss_app_experience";
 const NOTIFICATION_HISTORY_KEY = "ss_notification_history";
 const NOTIFICATION_LAST_CHECK_KEY = "ss_notification_last_check";
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.4.0";
 const DEFAULT_ROUTINE_TASK_MINUTES = 5;
 const DEFAULT_STREAK_REMINDER_TIME = "19:30";
 const DEFAULT_THEME_ID = "midnight-navy";
@@ -67,6 +67,21 @@ const APP_FEATURES = [
         id: "stay-scheduled-plus",
         title: "Stay Scheduled Plus",
         description: "Plus adds more routines and goals, extra themes and focus tools, Panda Studio, and a 30-day activity heatmap."
+    },
+    {
+        id: "profile-hub",
+        title: "Profile Hub",
+        description: "Find account, appearance, Plus, notification, and help settings in five focused sections."
+    },
+    {
+        id: "app-backups",
+        title: "App Backups",
+        description: "Export your app data to a JSON backup or import a saved backup from Help & Backup."
+    },
+    {
+        id: "timer-chime",
+        title: "Timer Chime",
+        description: "Turn on a gentle, locally generated sound when a Focus timer finishes."
     }
 ];
 
@@ -176,6 +191,7 @@ const DEFAULT_DATA = {
         sessionGoalId: null,
         sound: "off",
         soundVolume: 25,
+        timerChimeEnabled: false,
         pomodoroAutoCycle: false,
         pomodoroCompletedRounds: 0,
         pomodoroPhase: "focus",
@@ -217,6 +233,7 @@ let cloudSyncInFlight = false;
 let cloudSyncPending = false;
 let applyingCloudData = false;
 let accountSyncContainer = null;
+let profileModalInstance = null;
 let accountAuthMode = "login";
 let accountAuthDraft = {
     displayName: "",
@@ -587,6 +604,7 @@ function normalizeFocusSettings(settings) {
     focus.sound = FOCUS_SOUNDS.includes(focus.sound)
         ? focus.sound
         : "off";
+    focus.timerChimeEnabled = focus.timerChimeEnabled === true;
     focus.soundVolume = Number.isFinite(volume)
         ? Math.min(100, Math.max(0, volume))
         : DEFAULT_DATA.focus.soundVolume;
@@ -1888,7 +1906,7 @@ function setDemoPlan(plan) {
     applySavedAppearance();
     renderAll();
     closeModal();
-    openProfileModal();
+    openProfileModal("plus");
     showToast(`Demo plan switched to ${plan === "plus" ? "Plus" : "Free"}.`);
 }
 
@@ -5143,6 +5161,7 @@ function finishFocusTimer() {
     focusInterval = null;
 
     stopFocusAudio();
+    playTimerChime();
     if (
         appData.focus.pomodoroAutoCycle &&
         isPlusUser()
@@ -5195,6 +5214,7 @@ function finishPomodoroBreak() {
     clearInterval(focusInterval);
     focusInterval = null;
     stopFocusAudio();
+    playTimerChime();
 
     if (
         !appData.focus.pomodoroAutoCycle ||
@@ -5227,6 +5247,68 @@ function finishPomodoroBreak() {
     showToast(
         `Break over. Focus round ${appData.focus.pomodoroCompletedRounds + 1} of ${POMODORO_SESSIONS_PER_CYCLE} is starting.`
     );
+}
+
+
+function playTimerChime() {
+    if (
+        appData.focus.timerChimeEnabled !== true ||
+        document.hidden
+    ) {
+        return;
+    }
+
+    const context = getFocusAudioContext();
+    if (!context || !focusAudioMasterGain) {
+        return;
+    }
+
+    context.resume().then(() => {
+        if (appData.focus.timerChimeEnabled !== true) {
+            return;
+        }
+
+        const startAt = context.currentTime + 0.02;
+        [
+            [880, 0],
+            [1174.66, 0.23]
+        ].forEach(([frequency, offset]) => {
+            const oscillator = context.createOscillator();
+            const envelope = context.createGain();
+            const noteStart = startAt + offset;
+            const noteEnd = noteStart + 0.2;
+            oscillator.type = "sine";
+            oscillator.frequency.setValueAtTime(frequency, noteStart);
+            envelope.gain.setValueAtTime(0.0001, noteStart);
+            envelope.gain.exponentialRampToValueAtTime(
+                0.4,
+                noteStart + 0.025
+            );
+            envelope.gain.exponentialRampToValueAtTime(
+                0.0001,
+                noteEnd
+            );
+            oscillator.connect(envelope);
+            envelope.connect(focusAudioMasterGain);
+            oscillator.onended = () => {
+                oscillator.disconnect();
+                envelope.disconnect();
+            };
+            oscillator.start(noteStart);
+            oscillator.stop(noteEnd);
+        });
+
+        window.setTimeout(() => {
+            if (!appData.focus.running || isPomodoroBreak()) {
+                context.suspend().catch(error => {
+                    console.error("Could not pause timer chime audio:", error);
+                });
+            }
+        }, 650);
+    }).catch(error => {
+        console.error("Could not play timer chime:", error);
+        setFocusSoundStatus("Timer chime could not be played.");
+    });
 }
 
 
@@ -6103,74 +6185,40 @@ async function submitCloudAuthForm() {
 }
 
 
-function openProfileModal() {
-    const modal = createModal("Profile & Appearance");
-    const accountSection = createElement(
-        "section",
-        "account-sync-section"
-    );
-    accountSyncContainer = accountSection;
-    renderAccountSyncSection(accountSection);
-
-    const form = createElement("form", "app-form profile-form");
-
-    const nameGroup = createElement("div", "form-group");
-    const nameLabel = createElement("label", "form-label", "Display name");
-    const nameInput = createElement("input", "profile-name-input");
-    nameInput.type = "text";
-    nameInput.id = "profile-display-name";
-    nameInput.name = "displayName";
-    nameInput.value = getProfileName();
-    nameInput.maxLength = 40;
-    nameInput.required = true;
-    nameInput.autocomplete = "name";
-    nameLabel.htmlFor = nameInput.id;
-    nameGroup.appendChild(nameLabel);
-    nameGroup.appendChild(nameInput);
-
-    const preview = createElement("div", "profile-live-preview");
-    const previewInitials = createElement(
-        "span",
-        "profile-preview-initials",
-        getProfileInitials(getProfileName())
-    );
-    const previewText = createElement("div", "profile-preview-text");
-    const previewName = createElement(
-        "strong",
-        "profile-preview-name",
-        getProfileName()
-    );
-    const previewGreeting = createElement(
-        "span",
-        "profile-preview-greeting",
-        `${getTimeBasedGreeting()}, ${getProfileName()}`
-    );
-    previewText.appendChild(previewName);
-    previewText.appendChild(previewGreeting);
-    preview.appendChild(previewInitials);
-    preview.appendChild(previewText);
-
-    nameInput.addEventListener("input", () => {
-        const previewValue = nameInput.value.trim() || getProfileName();
-        previewInitials.textContent = getProfileInitials(previewValue);
-        previewName.textContent = previewValue;
-        previewGreeting.textContent =
-            `${getTimeBasedGreeting()}, ${previewValue}`;
-        nameInput.setCustomValidity("");
-    });
-
-    const appearance = createElement("section", "profile-appearance");
-    appearance.appendChild(
-        createElement("h3", "profile-section-title", "Appearance")
-    );
-    appearance.appendChild(
-        createElement(
-            "p",
-            "profile-section-description",
-            "Choose a theme to apply and save across all pages."
-        )
+function createProfileCategoryButton(section, icon, title, description) {
+    const button = createElement("button", "profile-category-button");
+    button.type = "button";
+    button.dataset.action = "open-profile-section";
+    button.dataset.section = section;
+    button.setAttribute("aria-label", title);
+    button.appendChild(
+        createElement("span", "profile-category-icon", icon)
     );
 
+    const copy = createElement("span", "profile-category-copy");
+    copy.appendChild(createElement("strong", "", title));
+    copy.appendChild(createElement("small", "", description));
+    button.appendChild(copy);
+    button.appendChild(
+        createElement("span", "profile-category-arrow", "›")
+    );
+    return button;
+}
+
+
+function createProfileBackButton() {
+    const button = createElement(
+        "button",
+        "profile-back-button",
+        "← Back to Profile"
+    );
+    button.type = "button";
+    button.dataset.action = "profile-back";
+    return button;
+}
+
+
+function createProfileThemeGrid() {
     const themeGrid = createElement("div", "theme-grid");
 
     APPEARANCE_THEMES.forEach(theme => {
@@ -6203,26 +6251,23 @@ function openProfileModal() {
         details.appendChild(createElement("strong", "", theme.name));
         details.appendChild(createElement("small", "", theme.description));
 
-        const selected = createElement(
-            "span",
-            "theme-option-check",
-            available ? "Selected" : "Plus"
-        );
-
         option.appendChild(swatch);
         option.appendChild(details);
-        option.appendChild(selected);
+        option.appendChild(
+            createElement(
+                "span",
+                "theme-option-check",
+                available ? "Selected" : "Plus"
+            )
+        );
         themeGrid.appendChild(option);
     });
 
-    appearance.appendChild(themeGrid);
+    return themeGrid;
+}
 
-    const pandaStudio = createElement(
-        "section",
-        "profile-panda-studio"
-    );
-    renderPandaStudio(pandaStudio);
 
+function createProfileNotifications() {
     const notifications = createElement(
         "section",
         "profile-notifications"
@@ -6261,22 +6306,19 @@ function openProfileModal() {
         "div",
         "notification-actions"
     );
-    const enableNotifications = createElement(
-        "button",
-        "secondary-form-button",
-        "Enable Notifications"
-    );
-    enableNotifications.type = "button";
-    enableNotifications.dataset.action = "enable-notifications";
-    const testNotification = createElement(
-        "button",
-        "secondary-form-button",
-        "Send Test Notification"
-    );
-    testNotification.type = "button";
-    testNotification.dataset.action = "send-test-notification";
-    notificationActions.appendChild(enableNotifications);
-    notificationActions.appendChild(testNotification);
+    [
+        ["Enable Notifications", "enable-notifications"],
+        ["Send Test Notification", "send-test-notification"]
+    ].forEach(([label, action]) => {
+        const button = createElement(
+            "button",
+            "secondary-form-button",
+            label
+        );
+        button.type = "button";
+        button.dataset.action = action;
+        notificationActions.appendChild(button);
+    });
     notifications.appendChild(notificationActions);
     notifications.appendChild(
         createElement(
@@ -6333,114 +6375,382 @@ function openProfileModal() {
     notifications.appendChild(streakReminderToggle);
     notifications.appendChild(streakReminderTimeGroup);
 
-    const plusPreview = createElement("aside", "plus-preview");
-    plusPreview.appendChild(
-        createElement("span", "plus-preview-label", "STAY SCHEDULED PLUS")
+    const timerChimeToggle = createElement(
+        "label",
+        "notification-setting-toggle"
     );
-    plusPreview.appendChild(
-        createElement(
-            "strong",
-            "plus-preview-title",
-            "More ways to review your progress."
-        )
+    const timerChimeEnabled = createElement("input");
+    timerChimeEnabled.type = "checkbox";
+    timerChimeEnabled.checked = appData.focus.timerChimeEnabled === true;
+    timerChimeEnabled.addEventListener("change", () => {
+        appData.focus.timerChimeEnabled = timerChimeEnabled.checked;
+        saveData();
+        if (timerChimeEnabled.checked) {
+            const context = getFocusAudioContext();
+            if (context && context.state !== "running") {
+                context.resume().then(() => {
+                    if (
+                        !appData.focus.running ||
+                        appData.focus.sound === "off" ||
+                        isPomodoroBreak()
+                    ) {
+                        return context.suspend();
+                    }
+                    return undefined;
+                }).catch(error => {
+                    console.error(
+                        "Could not enable timer chime audio:",
+                        error
+                    );
+                    showToast("Timer chime audio could not be enabled.");
+                });
+            }
+        }
+    });
+    timerChimeToggle.appendChild(timerChimeEnabled);
+    timerChimeToggle.appendChild(
+        createElement("span", "", "Timer Chime")
     );
-    plusPreview.appendChild(
-        createElement(
-            "p",
-            "plus-preview-description",
-            "Earn 1 Freeze every 7-day streak. Plus adds 5 bonus Freezes each month, Royal Gold, Panda Studio, and extended activity insights. Cloud Sync stays free."
-        )
-    );
-    const viewPlus = createElement(
-        "a",
-        "plus-inline-link",
-        "View Stay Scheduled Plus"
-    );
-    viewPlus.href = "plus.html";
-    plusPreview.appendChild(viewPlus);
+    notifications.appendChild(timerChimeToggle);
+    return notifications;
+}
 
-    const planTools = createElement("section", "profile-plus-tools");
-    planTools.appendChild(
-        createElement("h3", "profile-section-title", "Plan preview")
-    );
-    planTools.appendChild(
+
+function renderProfileModalContent(section) {
+    const modal = profileModalInstance;
+    if (!modal || !modal.modal.isConnected) {
+        return;
+    }
+
+    const titles = {
+        hub: "Profile",
+        account: "Account & Sync",
+        style: "Style & Panda",
+        plus: "Stay Scheduled Plus",
+        notifications: "Notifications & Sound",
+        help: "Help & Backup"
+    };
+    const title = titles[section] ? section : "hub";
+    modal.body.classList.add("profile-screen-body");
+    modal.modal.querySelector("#app-modal-title").textContent =
+        titles[title];
+    clearElement(modal.body);
+    accountSyncContainer = null;
+    modal.body.classList.toggle("profile-hub-body", title === "hub");
+    modal.body.dataset.profileSection = title;
+
+    if (title === "hub") {
+        const summary = createElement("div", "profile-hub-summary");
+        summary.appendChild(
+            createElement(
+                "span",
+                "profile-preview-initials",
+                getProfileInitials(getProfileName())
+            )
+        );
+        const identity = createElement("div", "profile-hub-identity");
+        identity.appendChild(
+            createElement("strong", "profile-hub-name", getProfileName())
+        );
+        identity.appendChild(
+            createElement(
+                "small",
+                "",
+                "Your Stay Scheduled profile"
+            )
+        );
+        summary.appendChild(identity);
+        summary.appendChild(
+            createElement(
+                "span",
+                `profile-plan-badge${isPlusUser() ? " plus" : ""}`,
+                isPlusUser() ? "Plus" : "Free"
+            )
+        );
+        modal.body.appendChild(summary);
+
+        const categories = createElement("div", "profile-category-list");
+        [
+            ["account", "☁", "Account & Sync", "Sign-in, name, and cloud status"],
+            ["style", "◈", "Style & Panda", "Themes and Panda Studio"],
+            ["plus", "✦", "Stay Scheduled Plus", "Plan details and demo switch"],
+            ["notifications", "♫", "Notifications & Sound", "Reminders and timer chime"],
+            ["help", "?", "Help & Backup", "App guide and data backup"]
+        ].forEach(item => {
+            categories.appendChild(
+                createProfileCategoryButton(...item)
+            );
+        });
+        modal.body.appendChild(categories);
+        return;
+    }
+
+    modal.body.appendChild(createProfileBackButton());
+
+    if (title === "account") {
+        const accountSection = createElement(
+            "section",
+            "account-sync-section"
+        );
+        accountSyncContainer = accountSection;
+        renderAccountSyncSection(accountSection);
+        modal.body.appendChild(accountSection);
+
+        const form = createElement("form", "app-form profile-form");
+        const nameGroup = createElement("div", "form-group");
+        const nameLabel = createElement(
+            "label",
+            "form-label",
+            "Display Name"
+        );
+        const nameInput = createElement("input", "profile-name-input");
+        nameInput.type = "text";
+        nameInput.id = "profile-display-name";
+        nameInput.name = "displayName";
+        nameInput.value = getProfileName();
+        nameInput.maxLength = 40;
+        nameInput.required = true;
+        nameInput.autocomplete = "name";
+        nameLabel.htmlFor = nameInput.id;
+        nameGroup.appendChild(nameLabel);
+        nameGroup.appendChild(nameInput);
+        form.appendChild(nameGroup);
+
+        const saveName = createElement(
+            "button",
+            "modal-submit",
+            "Save Name"
+        );
+        saveName.type = "submit";
+        form.appendChild(saveName);
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+            const name = nameInput.value.trim();
+            if (!name) {
+                nameInput.setCustomValidity("Enter a display name.");
+                nameInput.reportValidity();
+                return;
+            }
+
+            appData.profile.name = name;
+            saveData();
+            renderAll();
+            showToast("Profile updated.");
+            renderProfileModalContent("account");
+        });
+        modal.body.appendChild(form);
+        updateAccountSyncUI();
+        return;
+    }
+
+    if (title === "style") {
+        const appearance = createElement("section", "profile-appearance");
+        appearance.appendChild(
+            createElement("h3", "profile-section-title", "App Theme")
+        );
+        appearance.appendChild(
+            createElement(
+                "p",
+                "profile-section-description",
+                "Choose a theme to apply across the app."
+            )
+        );
+        appearance.appendChild(createProfileThemeGrid());
+        modal.body.appendChild(appearance);
+
+        const pandaStudio = createElement(
+            "section",
+            "profile-panda-studio"
+        );
+        renderPandaStudio(pandaStudio);
+        modal.body.appendChild(pandaStudio);
+        updateThemeSelection();
+        return;
+    }
+
+    if (title === "plus") {
+        const plusPreview = createElement("aside", "plus-preview");
+        plusPreview.appendChild(
+            createElement("span", "plus-preview-label", "STAY SCHEDULED PLUS")
+        );
+        plusPreview.appendChild(
+            createElement(
+                "strong",
+                "plus-preview-title",
+                "More room for your routines and goals."
+            )
+        );
+        plusPreview.appendChild(
+            createElement(
+                "p",
+                "plus-preview-description",
+                "Cloud Sync and backups stay free for everyone."
+            )
+        );
+        const viewPlus = createElement(
+            "a",
+            "plus-inline-link",
+            "View Plus Plans →"
+        );
+        viewPlus.href = "plus.html";
+        plusPreview.appendChild(viewPlus);
+        modal.body.appendChild(plusPreview);
+
+        const planTools = createElement("section", "profile-plus-tools");
+        planTools.appendChild(
+            createElement("h3", "profile-section-title", "Plan Preview")
+        );
+        planTools.appendChild(
+            createElement(
+                "p",
+                "profile-section-description",
+                `Current demo plan: ${isPlusUser() ? "Plus" : "Free"}. This switch does not change billing.`
+            )
+        );
+        const demoSwitch = createElement(
+            "button",
+            "secondary-form-button demo-plan-switch",
+            "Demo: Switch Free / Plus"
+        );
+        demoSwitch.type = "button";
+        demoSwitch.dataset.action = "switch-demo-plan";
+        planTools.appendChild(demoSwitch);
+        modal.body.appendChild(planTools);
+        return;
+    }
+
+    if (title === "notifications") {
+        modal.body.appendChild(createProfileNotifications());
+        updateNotificationPermissionStatus();
+        return;
+    }
+
+    const helpActions = createElement("section", "profile-help-section");
+    helpActions.appendChild(
         createElement(
             "p",
             "profile-section-description",
-            `Current demo plan: ${isPlusUser() ? "Plus" : "Free"}. This switch is for testing and does not change billing.`
+            "Review the guide or keep a copy of your app data."
         )
     );
-    const demoSwitch = createElement(
-        "button",
-        "secondary-form-button demo-plan-switch",
-        "Demo: Switch Free / Plus"
-    );
-    demoSwitch.type = "button";
-    demoSwitch.dataset.action = "switch-demo-plan";
-    planTools.appendChild(demoSwitch);
-
     const guideActions = createElement("div", "profile-guide-actions");
-    const replayGuide = createElement(
-        "button",
-        "secondary-form-button",
-        "Replay App Guide"
+    [
+        ["Replay App Guide", "replay-app-guide"],
+        ["What's New", "open-whats-new"],
+        ["Export Backup", "export-app-backup"],
+        ["Import Backup", "select-app-backup"]
+    ].forEach(([label, action]) => {
+        const button = createElement(
+            "button",
+            "secondary-form-button",
+            label
+        );
+        button.type = "button";
+        button.dataset.action = action;
+        guideActions.appendChild(button);
+    });
+    helpActions.appendChild(guideActions);
+
+    const backupInput = createElement("input");
+    backupInput.type = "file";
+    backupInput.accept = "application/json,.json";
+    backupInput.hidden = true;
+    backupInput.id = "profile-backup-file";
+    backupInput.addEventListener("change", () => {
+        const file = backupInput.files?.[0];
+        if (file) {
+            void importAppBackup(file);
+        }
+        backupInput.value = "";
+    });
+    helpActions.appendChild(backupInput);
+    modal.body.appendChild(helpActions);
+}
+
+
+function openProfileModal(section = "hub") {
+    const modal = createModal("Profile");
+    profileModalInstance = modal;
+    renderProfileModalContent(section);
+}
+
+
+function exportAppBackup() {
+    const backup = {
+        format: "stay-scheduled-backup",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: appData
+    };
+    const blob = new Blob(
+        [JSON.stringify(backup, null, 2)],
+        { type: "application/json" }
     );
-    replayGuide.type = "button";
-    replayGuide.dataset.action = "replay-app-guide";
-    const whatsNew = createElement(
-        "button",
-        "secondary-form-button",
-        "What's New"
-    );
-    whatsNew.type = "button";
-    whatsNew.dataset.action = "open-whats-new";
-    guideActions.appendChild(replayGuide);
-    guideActions.appendChild(whatsNew);
+    const url = URL.createObjectURL(blob);
+    const link = createElement("a");
+    link.href = url;
+    link.download = `stay-scheduled-backup-${getDateKey(new Date())}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("Backup exported.");
+}
 
-    const actions = createElement("div", "modal-actions");
-    const cancel = createElement("button", "modal-cancel", "Cancel");
-    cancel.type = "button";
-    cancel.dataset.action = "close-modal";
 
-    const save = createElement("button", "modal-submit", "Save Profile");
-    save.type = "submit";
+async function importAppBackup(file) {
+    if (
+        !window.confirm(
+            "Importing a backup replaces the app data on this device. Continue?"
+        )
+    ) {
+        return;
+    }
 
-    actions.appendChild(cancel);
-    actions.appendChild(save);
+    try {
+        const backup = JSON.parse(await file.text());
+        const data = backup?.data;
+        const isRecord = value =>
+            value !== null &&
+            typeof value === "object" &&
+            !Array.isArray(value);
 
-    form.appendChild(nameGroup);
-    form.appendChild(preview);
-    form.appendChild(appearance);
-    form.appendChild(pandaStudio);
-    form.appendChild(notifications);
-    form.appendChild(plusPreview);
-    form.appendChild(planTools);
-    form.appendChild(guideActions);
-    form.appendChild(actions);
-
-    form.addEventListener("submit", event => {
-        event.preventDefault();
-
-        const name = nameInput.value.trim();
-
-        if (!name) {
-            nameInput.setCustomValidity("Enter a display name.");
-            nameInput.reportValidity();
-            return;
+        if (
+            backup?.format !== "stay-scheduled-backup" ||
+            backup.version !== 1 ||
+            !isRecord(data) ||
+            !Array.isArray(data.routines) ||
+            !data.routines.every(isRecord) ||
+            !Array.isArray(data.goals) ||
+            !data.goals.every(isRecord) ||
+            !isRecord(data.profile) ||
+            typeof data.profile.name !== "string" ||
+            !data.profile.name.trim() ||
+            (data.focusSessions !== undefined &&
+                !Array.isArray(data.focusSessions))
+        ) {
+            throw new Error("The selected file is not a valid app backup.");
         }
 
-        appData.profile.name = name;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        appData = loadData();
+        applySavedAppearance();
+        clearInterval(focusInterval);
+        focusInterval = null;
+        if (appData.focus.running) {
+            startFocusInterval();
+        }
         saveData();
         renderAll();
+        syncFocusAudio();
         closeModal();
-        showToast("Profile updated.");
-    });
-
-    modal.body.appendChild(accountSection);
-    modal.body.appendChild(form);
-    updateThemeSelection();
-    updateNotificationPermissionStatus();
-    nameInput.focus();
+        showToast("Backup imported.");
+    } catch (error) {
+        console.error("Could not import Stay Scheduled backup:", error);
+        showToast(
+            "Backup import failed. Choose a valid Stay Scheduled backup."
+        );
+    }
 }
 
 
@@ -6993,6 +7303,8 @@ function closeModal() {
     if (modal) {
         modal.remove();
     }
+    profileModalInstance = null;
+    accountSyncContainer = null;
 }
 
 
@@ -8249,6 +8561,22 @@ function setupGlobalEvents() {
 
             case "open-profile":
                 openProfileModal();
+                break;
+
+            case "open-profile-section":
+                renderProfileModalContent(target.dataset.section);
+                break;
+
+            case "profile-back":
+                renderProfileModalContent("hub");
+                break;
+
+            case "export-app-backup":
+                exportAppBackup();
+                break;
+
+            case "select-app-backup":
+                document.querySelector("#profile-backup-file")?.click();
                 break;
 
             case "open-plus":
