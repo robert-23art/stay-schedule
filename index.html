@@ -7,8 +7,10 @@
 
     <title>Stay Scheduled</title>
 
-    <meta name="theme-color" content="#0b1320">
+        <meta name="theme-color" content="#0b1320">
     <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="images/app-icon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/app-icon.svg">
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -84,13 +86,13 @@
 
     <section class="panda-section">
 
-        <div class="panda-mascot-wrap">
-            <img
-                class="panda-image"
-                src="images/panda.png"
-                alt="Stay Scheduled panda mascot"
-                width="96"
-                height="96">
+                <div class="panda-mascot-wrap">
+            <div
+                class="panda-svg-container"
+                data-panda-svg-container
+                role="img"
+                aria-label="Stay Scheduled panda mascot">
+            </div>
             <span
                 class="panda-accessory"
                 data-panda-accessory
@@ -102,6 +104,7 @@
         <div class="panda-message">
 
             <span class="message-label">YOUR PANDA</span>
+
 
             <h1>Good morning, Robert</h1>
 
@@ -503,6 +506,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
+<script src="panda-mascot.js"></script>
 <script src="script.js"></script>
 
 </body>
