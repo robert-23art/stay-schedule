@@ -27,7 +27,7 @@
   function getPandaSVG(mood) {
     const isFitness = mood === "fitness", isFocus = mood === "focus", isCozy = mood === "cozy";
     const isSleepy = mood === "sleepy", isKing = mood === "king", isFreeze = mood === "freeze";
-    const svgNS = "http://w3.org";
+   const svgNS = "http://w3.org";
     return `<svg class="ss-duo-panda mood-${mood}" viewBox="0 0 220 210" width="110" height="106" xmlns="${svgNS}" role="img" aria-label="Stay Scheduled Panda">
       <defs><style>
         .ss-duo-panda{overflow:visible;cursor:pointer;user-select:none;display:block}
