@@ -12,7 +12,8 @@ const ONBOARDING_STORAGE_KEY = "ss_onboarding_done";
 const EXPERIENCE_STORAGE_KEY = "ss_app_experience";
 const NOTIFICATION_HISTORY_KEY = "ss_notification_history";
 const NOTIFICATION_LAST_CHECK_KEY = "ss_notification_last_check";
-const APP_VERSION = "1.5.0";
+const APP_STORAGE_KEY_PREFIXES = ["ss_", "stayScheduled"];
+const APP_VERSION = "1.6.0";
 const DEFAULT_ROUTINE_TASK_MINUTES = 5;
 const DEFAULT_STREAK_REMINDER_TIME = "19:30";
 const DEFAULT_THEME_ID = "midnight-navy";
@@ -87,6 +88,11 @@ const APP_FEATURES = [
         id: "quick-pick-library",
         title: "Quick-Pick Library",
         description: "Search routine tasks and goal presets, or enter fully custom items first."
+    },
+    {
+        id: "privacy-data-controls",
+        title: "Privacy & Data Controls",
+        description: "Review how Stay Scheduled handles your data and remove local or synced app data from Account & Sync."
     }
 ];
 
@@ -478,9 +484,14 @@ let cloudSyncReady = false;
 let cloudSyncTimer = null;
 let cloudSyncGeneration = 0;
 let cloudSyncInFlight = false;
+let cloudSyncInFlightPromise = null;
 let cloudSyncPending = false;
 let applyingCloudData = false;
 let accountSyncContainer = null;
+let accountDeletionContainer = null;
+let accountDeletionConfirming = false;
+let accountDeletionInProgress = false;
+let accountDeletionMessage = "";
 let profileModalInstance = null;
 let accountAuthMode = "login";
 let accountAuthDraft = {
@@ -488,6 +499,7 @@ let accountAuthDraft = {
     email: ""
 };
 let accountAuthMessage = "";
+let supabaseAuthInitialized = false;
 
 
 /* =========================================================
@@ -910,7 +922,8 @@ function scheduleCloudSync(delay = 1000) {
     if (
         !cloudSyncUserId ||
         !cloudSyncReady ||
-        applyingCloudData
+        applyingCloudData ||
+        accountDeletionInProgress
     ) {
         return;
     }
@@ -1000,7 +1013,8 @@ async function persistCloudState(userId, generation) {
     if (
         !cloudSyncReady ||
         userId !== cloudSyncUserId ||
-        generation !== cloudSyncGeneration
+        generation !== cloudSyncGeneration ||
+        accountDeletionInProgress
     ) {
         return;
     }
@@ -1010,34 +1024,44 @@ async function persistCloudState(userId, generation) {
     }
 
     cloudSyncInFlight = true;
-    try {
-        const saved = await upsertCloudAppState(userId, generation);
-        if (
-            saved &&
-            generation === cloudSyncGeneration &&
-            userId === cloudSyncUserId
-        ) {
-            cloudSyncStatus = "synced";
-            cloudSyncError = "";
-            updateAccountSyncUI();
+    const operation = (async () => {
+        try {
+            const saved = await upsertCloudAppState(userId, generation);
+            if (
+                saved &&
+                generation === cloudSyncGeneration &&
+                userId === cloudSyncUserId
+            ) {
+                cloudSyncStatus = "synced";
+                cloudSyncError = "";
+                updateAccountSyncUI();
+            }
+        } catch (error) {
+            console.error("Could not save Stay Scheduled data to Supabase:", error);
+            if (
+                generation === cloudSyncGeneration &&
+                userId === cloudSyncUserId
+            ) {
+                cloudSyncStatus = "error";
+                cloudSyncError = formatCloudSyncError(error);
+                updateAccountSyncUI();
+            }
+        } finally {
+            cloudSyncInFlight = false;
+            cloudSyncInFlightPromise = null;
+            if (
+                cloudSyncPending &&
+                cloudSyncReady &&
+                cloudSyncUserId &&
+                !accountDeletionInProgress
+            ) {
+                cloudSyncPending = false;
+                scheduleCloudSync(0);
+            }
         }
-    } catch (error) {
-        console.error("Could not save Stay Scheduled data to Supabase:", error);
-        if (
-            generation === cloudSyncGeneration &&
-            userId === cloudSyncUserId
-        ) {
-            cloudSyncStatus = "error";
-            cloudSyncError = formatCloudSyncError(error);
-            updateAccountSyncUI();
-        }
-    } finally {
-        cloudSyncInFlight = false;
-        if (cloudSyncPending && cloudSyncReady && cloudSyncUserId) {
-            cloudSyncPending = false;
-            scheduleCloudSync(0);
-        }
-    }
+    })();
+    cloudSyncInFlightPromise = operation;
+    await operation;
 }
 
 
@@ -1077,6 +1101,10 @@ function applyCloudAppState(remoteState) {
 
 
 async function handleSupabaseSession(session) {
+    if (accountDeletionInProgress) {
+        return;
+    }
+
     const user = session?.user || null;
 
     if (!user) {
@@ -1170,6 +1198,7 @@ async function initializeSupabaseAuth() {
     if (!client?.auth) {
         accountAuthMessage =
             "Cloud sign-in is unavailable. Check the Supabase configuration.";
+        supabaseAuthInitialized = true;
         updateAccountSyncUI();
         return;
     }
@@ -1186,6 +1215,7 @@ async function initializeSupabaseAuth() {
             throw error;
         }
         await handleSupabaseSession(data.session);
+        supabaseAuthInitialized = true;
     } catch (error) {
         console.error("Could not initialize Supabase authentication:", error);
         accountAuthMessage = formatSupabaseAuthError(error);
@@ -1226,6 +1256,202 @@ async function signOutFromCloud() {
         console.error("Could not log out from Supabase:", error);
         cloudSyncStatus = "error";
         cloudSyncError = formatSupabaseAuthError(error);
+        updateAccountSyncUI();
+    }
+}
+
+
+function clearStayScheduledLocalStorage() {
+    const keysToRemove = [];
+    for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (
+            key &&
+            APP_STORAGE_KEY_PREFIXES.some(prefix => key.startsWith(prefix))
+        ) {
+            keysToRemove.push(key);
+        }
+    }
+    keysToRemove.forEach(key => localStorage.removeItem(key));
+}
+
+
+function renderAccountDeletionSection(container) {
+    clearElement(container);
+
+    const deleteButton = createElement(
+        "button",
+        "account-delete-button",
+        "Delete Account & Data"
+    );
+    deleteButton.type = "button";
+    deleteButton.dataset.action = "request-account-deletion";
+    deleteButton.disabled = accountDeletionInProgress;
+    container.appendChild(deleteButton);
+
+    if (accountDeletionConfirming) {
+        const confirmation = createElement(
+            "div",
+            "account-deletion-confirmation"
+        );
+        confirmation.setAttribute("role", "group");
+        confirmation.setAttribute(
+            "aria-label",
+            "Confirm account and data deletion"
+        );
+        confirmation.appendChild(
+            createElement("strong", "", "Delete your Stay Scheduled data?")
+        );
+        confirmation.appendChild(
+            createElement(
+                "p",
+                "",
+                "This permanently removes your app data from this device and, if signed in, your cloud app data, then signs you out. Your Supabase sign-in account itself is not deleted."
+            )
+        );
+
+        const actions = createElement("div", "account-deletion-actions");
+        const cancel = createElement(
+            "button",
+            "secondary-form-button",
+            "Cancel"
+        );
+        cancel.type = "button";
+        cancel.dataset.action = "cancel-account-deletion";
+        cancel.disabled = accountDeletionInProgress;
+
+        const confirm = createElement(
+            "button",
+            "account-delete-confirm-button",
+            accountDeletionInProgress ? "Deleting..." : "Delete My Data"
+        );
+        confirm.type = "button";
+        confirm.dataset.action = "confirm-account-deletion";
+        confirm.disabled = accountDeletionInProgress;
+        actions.appendChild(cancel);
+        actions.appendChild(confirm);
+        confirmation.appendChild(actions);
+        container.appendChild(confirmation);
+    }
+
+    if (accountDeletionMessage) {
+        const message = createElement(
+            "p",
+            "account-deletion-message",
+            accountDeletionMessage
+        );
+        message.setAttribute("role", "alert");
+        container.appendChild(message);
+    }
+}
+
+
+async function deleteStayScheduledAccountData() {
+    if (accountDeletionInProgress) {
+        return;
+    }
+    if (!supabaseAuthInitialized) {
+        accountDeletionMessage =
+            "Account status is still loading. Wait a moment, then try again.";
+        if (accountDeletionContainer?.isConnected) {
+            renderAccountDeletionSection(accountDeletionContainer);
+        }
+        return;
+    }
+
+    accountDeletionInProgress = true;
+    accountDeletionMessage = "";
+    const previousCloudSyncReady = cloudSyncReady;
+    const previousCloudSyncStatus = cloudSyncStatus;
+    const knownUserId = cloudSyncUserId;
+    let cloudStateDeleted = false;
+    let signedOut = false;
+
+    window.clearTimeout(cloudSyncTimer);
+    cloudSyncGeneration += 1;
+    cloudSyncPending = false;
+    if (accountDeletionContainer?.isConnected) {
+        renderAccountDeletionSection(accountDeletionContainer);
+    }
+
+    try {
+        if (cloudSyncInFlightPromise) {
+            await cloudSyncInFlightPromise;
+        }
+
+        const client = window.supabaseClient;
+        let session = null;
+        if (client?.auth) {
+            const { data, error } = await client.auth.getSession();
+            if (error) {
+                throw error;
+            }
+            session = data.session;
+        } else if (knownUserId) {
+            throw new Error("Cloud sign-out is unavailable.");
+        }
+
+        const userId = session?.user?.id || knownUserId;
+        if (knownUserId && session?.user?.id !== knownUserId) {
+            throw new Error("The signed-in cloud account changed. Please reopen this screen and try again.");
+        }
+
+        if (userId) {
+            if (!client?.auth) {
+                throw new Error("Cloud sign-out is unavailable.");
+            }
+
+            cloudSyncReady = false;
+            const { error: deleteError } = await client
+                .from("user_app_state")
+                .delete()
+                .eq("user_id", userId);
+            if (deleteError) {
+                throw deleteError;
+            }
+            cloudStateDeleted = true;
+
+            const { error: signOutError } = await client.auth.signOut();
+            if (signOutError) {
+                const { data: sessionData, error: sessionError } =
+                    await client.auth.getSession();
+                if (sessionError || sessionData.session?.user?.id) {
+                    throw signOutError;
+                }
+            }
+            signedOut = true;
+            cloudSyncUserId = null;
+            cloudSyncUserEmail = "";
+            cloudSyncSession = null;
+            cloudSyncReady = false;
+            cloudSyncStatus = "local";
+            cloudSyncError = "";
+        }
+
+        clearStayScheduledLocalStorage();
+        window.location.replace("./index.html");
+    } catch (error) {
+        console.error("Could not delete Stay Scheduled account data:", error);
+        if (!cloudStateDeleted) {
+            cloudSyncReady = previousCloudSyncReady;
+            cloudSyncStatus = previousCloudSyncStatus;
+            accountDeletionMessage =
+                "Could not delete your data. Nothing was cleared; check your connection and try again.";
+        } else if (!signedOut) {
+            cloudSyncReady = false;
+            cloudSyncStatus = "error";
+            cloudSyncError = "Cloud app data was deleted, but sign-out could not be completed. Try again before leaving this screen.";
+            accountDeletionMessage =
+                "Your cloud app data was deleted, but sign-out failed. Retry to finish signing out; your local data has not been cleared.";
+        } else {
+            accountDeletionMessage =
+                "Your data was deleted from the cloud, but local data could not be cleared. Check browser storage permissions and try again.";
+        }
+    } finally {
+        accountDeletionInProgress = false;
+        if (accountDeletionContainer?.isConnected) {
+            renderAccountDeletionSection(accountDeletionContainer);
+        }
         updateAccountSyncUI();
     }
 }
@@ -6756,6 +6982,13 @@ function renderProfileModalContent(section) {
             );
         });
         modal.body.appendChild(categories);
+        const privacyLink = createElement(
+            "a",
+            "profile-privacy-link",
+            "Privacy Policy"
+        );
+        privacyLink.href = "privacy.html";
+        modal.body.appendChild(privacyLink);
         return;
     }
 
@@ -6813,6 +7046,15 @@ function renderProfileModalContent(section) {
             renderProfileModalContent("account");
         });
         modal.body.appendChild(form);
+
+        const deletionSection = createElement(
+            "section",
+            "account-deletion-section"
+        );
+        accountDeletionContainer = deletionSection;
+        renderAccountDeletionSection(deletionSection);
+        modal.body.appendChild(deletionSection);
+
         updateAccountSyncUI();
         return;
     }
@@ -9263,6 +9505,26 @@ function setupGlobalEvents() {
                 renderProfileModalContent("hub");
                 break;
 
+            case "request-account-deletion":
+                accountDeletionConfirming = true;
+                accountDeletionMessage = "";
+                if (accountDeletionContainer?.isConnected) {
+                    renderAccountDeletionSection(accountDeletionContainer);
+                }
+                break;
+
+            case "cancel-account-deletion":
+                accountDeletionConfirming = false;
+                accountDeletionMessage = "";
+                if (accountDeletionContainer?.isConnected) {
+                    renderAccountDeletionSection(accountDeletionContainer);
+                }
+                break;
+
+            case "confirm-account-deletion":
+                void deleteStayScheduledAccountData();
+                break;
+
             case "export-app-backup":
                 exportAppBackup();
                 break;
@@ -10908,6 +11170,11 @@ function checkNewDay() {
 ========================================================= */
 
 function initializeApp() {
+    if (document.body.dataset.staticPage === "privacy") {
+        applySavedAppearance();
+        return;
+    }
+
     expirePlusTrialIfNeeded();
     ensureMonthlyPlusFreezeBonus();
     const restrictionsChanged = applyFreePlanRestrictions();

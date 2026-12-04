@@ -56,6 +56,8 @@ These rules apply to every future change to Stay Scheduled.
 - Keep cloud login, sync status, manual sync, logout, and display-name editing inside **Account & Sync**. Put all theme choices and Panda Studio accessories in **Style & Panda**. Put the Plus page link and clearly marked demo plan switch in **Stay Scheduled Plus**.
 - Keep routine notification permission, test notification, Daily Streak Reminder, and Timer Chime settings together in **Notifications & Sound**. Keep **Replay App Guide**, **What's New**, and backup actions in **Help & Backup**.
 - Provide **Export Backup** and **Import Backup** in **Help & Backup**. Export only the app's local state as a versioned JSON file; validate the backup format and required data before replacing local state, ask for confirmation, and report errors clearly. Backups remain free for all accounts.
+- Link to the root-level `privacy.html` from the Profile Hub and `plus.html`. Keep the policy mobile-first, theme-aware, and clear about local storage, optional Supabase sync, data use, and deletion.
+- Put **Delete Account & Data** at the bottom of **Account & Sync** behind an explicit confirmation. Stop pending cloud writes, delete the signed-in user's `user_app_state` row, sign out, remove only Stay Scheduled-owned `localStorage` keys, then return to a clean app. If deletion fails, preserve local data and show an error. Browser-only code must not claim to delete the Supabase Auth identity; that requires a secure server-side deletion service.
 - Persist the profile name and selected theme in `localStorage`; update the Home initials and greeting immediately, and apply the theme to all five pages through `data-theme` CSS variables.
 - Keep **Midnight Navy** (default, rich navy with mint accents) and **Clean Light** (white surfaces and dark text) available on Free. **Warm Paper**, **Emerald Dark**, and **Royal Gold** are Stay Scheduled Plus themes.
 - Use active-theme CSS variables for Focus duration buttons so their backgrounds, numbers, and labels retain strong contrast in all four themes. Frame the Home panda image with a soft background that adapts to the selected theme.
@@ -87,10 +89,12 @@ These rules apply to every future change to Stay Scheduled.
 
 - Keep the five core app pages and the supporting `plus.html` page in the project root: `index.html`, `routines.html`, `focus.html`, `progress.html`, `goals.html`, and `plus.html`.
 - Keep the shared app styles and behavior in the root-level `style.css` and `script.js`.
-- Keep all app images, including navigation icons and the panda, in the root-level `images/` directory. Use clean lowercase filenames with hyphens, such as `panda.png` and `icon-progress.png`.
+- Keep all app images, including navigation icons and the panda, in the root-level `images/` directory. Use clean lowercase filenames with hyphens, such as `panda.png`, `panda-192.png`, `panda-512.png`, and `icon-progress.png`.
 - Reference local images, stylesheets, scripts, and pages with relative paths and never a leading slash (for example, `images/panda.png`, `style.css`, or `routines.html`). This keeps links working when GitHub Pages serves the app from a repository subdirectory.
 - Keep project specifications and reference notes in the root-level `docs/` directory.
+- Keep the privacy policy in root-level `privacy.html`; it is a supporting page, not a sixth main-navigation destination.
 - Keep the PWA `manifest.json` and `service-worker.js` in the project root.
+- Keep the manifest app identity stable with `id`, a relative `start_url`/`scope`, standalone display, portrait orientation, theme/background colors, and a valid PNG icon marked for `any maskable` use.
 - Keep the Supabase client configuration in the root-level `supabase-config.js`, loaded after the Supabase CDN script and before the shared app script on every page.
 - Preserve these locations when adding or updating pages and assets. Keep every reference in sync when renaming an asset; do not remove image assets.
 

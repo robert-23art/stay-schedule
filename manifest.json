@@ -1,17 +1,32 @@
 {
+  "id": "./index.html",
   "name": "Stay Scheduled",
-  "short_name": "Stay Scheduled",
+  "short_name": "StaySched",
   "description": "Plan your day. Build your habits. Reach your goals.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0b1320",
   "theme_color": "#0b1320",
   "icons": [
     {
+      "src": "images/panda-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "images/panda-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "images/panda.png",
       "sizes": "1254x1254",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

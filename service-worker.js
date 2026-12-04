@@ -1,6 +1,7 @@
-const CACHE_NAME = "stay-scheduled-shell-v9";
+const CACHE_NAME = "stay-scheduled-shell-v10";
 const APP_SHELL = [
     "./index.html",
+    "./privacy.html",
     "./routines.html",
     "./focus.html",
     "./progress.html",
@@ -10,6 +11,8 @@ const APP_SHELL = [
     "./script.js",
     "./supabase-config.js",
     "./manifest.json",
+    "./images/panda-192.png",
+    "./images/panda-512.png",
     "./images/panda.png",
     "./images/icon-progress.png",
     "./images/icon-routines.png",
