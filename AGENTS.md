@@ -21,6 +21,19 @@ These rules apply to every future change to Stay Scheduled.
 - Integrate the panda into the Home header or a card with soft edges and no prominent glow; keep it supportive and compact.
 - Preserve the five connected main navigation destinations: **Progress**, **Routines**, **Home** (the central starting point), **Focus**, and **Goals**. Keep Home visually central in the navigation.
 
+## Panda Mascot (auto-reactive + Panda Studio)
+
+- The panda on Home and next to the Focus timer automatically switches style based on user activity — no manual outfit buttons on Home.
+- **Sport / Fitness mode** (Sport/Fitness routine scheduled or active today): sixpack abs, mint sweatband, dumbbell with bicep curls.
+- **Focus / Study mode** (Focus timer running or School/Study routine scheduled today): mint headphones and study glasses.
+- **Cozy / Low Energy mode** (Daily Check-in set to Low today): soft blanket and warm tea mug.
+- **Sleepy mode** (after 21:00 or Evening routine scheduled today): nightcap and sleepy eyes.
+- **Streak King / Freeze Shield**: golden crown at 7+ day streak, ice-blue shield when Streak Freezes are available.
+- Accessories are drawn as part of the panda SVG and never overlap text.
+- **Pop-up celebrations** (`window.pandaMascot.showPopup` / `triggerCelebration`) appear at the bottom of the screen when: a routine is fully completed ("Routine complete!"), a task is checked off (short bounce), a streak milestone is reached (3, 7, 14, 30 days), or a Focus session is completed.
+- **Panda Studio** (Style & Panda in Profile): live preview with customizable Eyes (Classic, Sparkle, Chill), Ears (Classic, Fluffy, Pink inside), Top (None, Mint Hoodie, Varsity Jacket, Sport Tank), Bottom (Standard, Joggers, Shorts, Denim). Active routine styles always remain clearly visible on top of studio clothes.
+- Panda Studio customization is stored in `pandaStudioLook` localStorage key; applies across all pages via `window.pandaMascot.updateAppearance()`.
+
 ## Interface writing
 
 - Write concise, natural, practical English for labels, empty states, and notifications.

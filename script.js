@@ -2246,6 +2246,18 @@ function recordActiveDate(dateKey = todayKey()) {
 function awardStreakFreezeMilestone(dateKey) {
     const streak = getStreakLengthEndingAt(dateKey);
 
+    // Celebration popups for streak milestones: 3, 7, 14, 30 days
+    const celebrationMilestones = [3, 7, 14, 30];
+    if (
+        celebrationMilestones.includes(streak.days) &&
+        typeof window.pandaMascot?.showPopup === "function"
+    ) {
+        window.pandaMascot.showPopup(
+            `Streak milestone: ${streak.days} days!`,
+            "Keep it going!"
+        );
+    }
+
     if (streak.days === 0 || streak.days % 7 !== 0) {
         return;
     }
@@ -2778,7 +2790,7 @@ function renderPandaStudio(container) {
             createElement(
                 "p",
                 "profile-section-description",
-                "Choose a Panda outfit with Stay Scheduled Plus."
+                "Customize your panda's look with Stay Scheduled Plus."
             )
         );
         const link = createElement("a", "plus-inline-link", "Explore Plus");
@@ -2791,31 +2803,46 @@ function renderPandaStudio(container) {
         createElement(
             "p",
             "profile-section-description",
-            "Add a small accessory to your Home panda."
+            "Mix and match your panda's look. Active routine styles (workout, focus, cozy, sleepy, streak) always stay clearly visible on top."
         )
     );
-    const options = createElement("div", "panda-accessory-options");
-    [
-        ["none", "None"],
-        ["study-glasses", "Study Glasses"],
-        ["headphones", "Headphones"],
-        ["crown", "Gold Crown"]
-    ].forEach(([value, label]) => {
-        const option = createElement(
-            "button",
-            "panda-accessory-option",
-            label
-        );
-        option.type = "button";
-        option.dataset.action = "select-panda-accessory";
-        option.dataset.accessory = value;
-        option.setAttribute(
-            "aria-pressed",
-            String(appData.profile.pandaAccessory === value)
-        );
-        options.appendChild(option);
+
+    const studioGrid = createElement("div", "panda-studio-grid");
+    const look = getPandaStudioLook();
+    const activeMood = getAutoPandaMood();
+
+    const preview = createElement("div", "panda-studio-preview");
+    preview.innerHTML = getPandaStudioPreviewSVG(look, activeMood, 120);
+    studioGrid.appendChild(preview);
+
+    const controls = createElement("div", "panda-studio-controls");
+    const categories = [
+        { id: "eyes", label: "Eyes", items: [["classic", "Classic"], ["sparkle", "Sparkle"], ["chill", "Chill"]] },
+        { id: "ears", label: "Ears", items: [["classic", "Classic"], ["fluffy", "Fluffy"], ["inner", "Pink inside"]] },
+        { id: "top", label: "Top", items: [["none", "None"], ["hoodie", "Mint Hoodie"], ["varsity", "Varsity Jacket"], ["tank", "Sport Tank"]] },
+        { id: "bottom", label: "Bottom", items: [["none", "Standard"], ["joggers", "Joggers"], ["shorts", "Shorts"], ["denim", "Denim"]] }
+    ];
+
+    categories.forEach((cat) => {
+        const group = createElement("div", "panda-studio-group");
+        group.appendChild(createElement("div", "panda-studio-group-label", cat.label));
+        const itemsWrap = createElement("div", "panda-studio-items");
+        cat.items.forEach(([value, label]) => {
+            const btn = createElement("button", "panda-studio-item", label);
+            btn.type = "button";
+            btn.dataset.action = "set-panda-look";
+            btn.dataset.part = cat.id;
+            btn.dataset.value = value;
+            btn.setAttribute("aria-pressed", String(look[cat.id] === value));
+            if (look[cat.id] === value) btn.classList.add("active");
+            itemsWrap.appendChild(btn);
+        });
+        group.appendChild(itemsWrap);
+        controls.appendChild(group);
     });
-    container.appendChild(options);
+
+    studioGrid.appendChild(controls);
+    container.appendChild(studioGrid);
 }
 
 
@@ -2835,6 +2862,124 @@ function selectPandaAccessory(accessory) {
     }
 }
 
+function getPandaStudioLook() {
+    try {
+        return Object.assign(
+            { eyes: "classic", ears: "classic", top: "none", bottom: "none" },
+            JSON.parse(localStorage.getItem("pandaStudioLook") || "{}")
+        );
+    } catch (e) {
+        return { eyes: "classic", ears: "classic", top: "none", bottom: "none" };
+    }
+}
+
+function getAutoPandaMood() {
+    try {
+        if (document.body?.dataset?.focusRunning === "true") return "focus";
+        const data = appData || {};
+        const routines = Array.isArray(data.routines) ? data.routines : [];
+        const today = new Date().getDay();
+        const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const todayName = dayNames[today];
+
+        const hasSportToday = routines.some((r) => {
+            const days = Array.isArray(r.days) ? r.days : [];
+            const scheduled = days.length === 0 || days.includes("Every day") || days.includes(todayName);
+            if (!scheduled) return false;
+            return /sport|fitness/i.test(r.category || "") || (r.tasks || []).some((t) => /push|pull|squat|plank|curl|run|workout|yoga|cardio|dumbbell|gym/i.test(t.name || t.title || ""));
+        });
+        if (hasSportToday) return "fitness";
+
+        const hasStudyToday = routines.some((r) => {
+            const days = Array.isArray(r.days) ? r.days : [];
+            const scheduled = days.length === 0 || days.includes("Every day") || days.includes(todayName);
+            if (!scheduled) return false;
+            return /school|study/i.test(r.category || "");
+        });
+        const hasEveningToday = routines.some((r) => {
+            const days = Array.isArray(r.days) ? r.days : [];
+            const scheduled = days.length === 0 || days.includes("Every day") || days.includes(todayName);
+            if (!scheduled) return false;
+            return /evening/i.test(r.category || "");
+        });
+
+        const hour = new Date().getHours();
+        if ((data.stats?.focusMinutesToday || 0) > 0 || hasStudyToday) return "focus";
+        if (hour >= 21 || hasEveningToday) return "sleepy";
+        if (data.dailyEnergy === "low") return "cozy";
+        return "default";
+    } catch (e) {
+        return "default";
+    }
+}
+
+function getPandaStudioPreviewSVG(look, mood, size) {
+    const isFitness = mood === "fitness";
+    const isFocus = mood === "focus";
+    const isCozy = mood === "cozy";
+    const isSleepy = mood === "sleepy";
+    const isKing = mood === "king";
+    const isFreeze = mood === "freeze";
+
+    const topColor = { hoodie: "#10b981", varsity: "#3b82f6", tank: "#f59e0b" }[look.top] || "";
+    const pantColor = { joggers: "#334155", shorts: "#0ea5e9", denim: "#2563eb" }[look.bottom] || "#182232";
+    const topPath = look.top === "hoodie"
+        ? `<path d="M62 120 Q105 130 148 120 L148 154 Q105 162 62 154 Z" fill="${topColor}" opacity="0.95"/>`
+        : look.top === "varsity"
+          ? `<path d="M62 120 Q105 130 148 120 L148 154 Q105 162 62 154 Z" fill="${topColor}" opacity="0.95"/><rect x="62" y="120" width="86" height="6" rx="3" fill="#182232" opacity="0.35"/>`
+          : look.top === "tank"
+            ? `<path d="M70 122 Q105 128 140 122 L140 148 Q105 156 70 148 Z" fill="${topColor}" opacity="0.95"/>`
+            : "";
+
+    return `<svg class="ss-duo-panda mood-${mood}" viewBox="0 0 220 210" width="${size}" height="${Math.round(size * 0.96)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Panda Studio preview" style="display:block;max-width:100%;height:auto;">
+      <defs><style>
+        .ss-duo-panda{overflow:visible}
+        .panda-body-group{animation:ssPandaBreathe 3.4s ease-in-out infinite;transform-origin:105px 165px}
+        .panda-head-group{animation:ssPandaHeadTilt 6s ease-in-out infinite;transform-origin:105px 115px}
+        .panda-left-arm{transform-origin:64px 124px;animation:ssPandaLeftIdle 4s ease-in-out infinite}
+        .panda-right-arm{transform-origin:146px 124px}
+        .mood-fitness .panda-right-arm{animation:ssPandaCurl 2.2s ease-in-out infinite}
+        @keyframes ssPandaBreathe{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-3px) scaleY(1.02)}}
+        @keyframes ssPandaHeadTilt{0%,100%{transform:rotate(0)}30%{transform:rotate(-3deg)}70%{transform:rotate(3deg)}}
+        @keyframes ssPandaLeftIdle{0%,100%{transform:rotate(0)}50%{transform:rotate(-6deg)}}
+        @keyframes ssPandaCurl{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-45deg)}}
+      </style></defs>
+      <g class="panda-body-group">
+        <ellipse cx="105" cy="194" rx="46" ry="8" fill="rgba(0,0,0,0.26)"/>
+        <rect x="71" y="160" width="24" height="30" rx="12" fill="${pantColor}"/>
+        <rect x="115" y="160" width="24" height="30" rx="12" fill="${pantColor}"/>
+        <rect x="61" y="112" width="88" height="66" rx="34" fill="#ffffff" stroke="#182232" stroke-width="5"/>
+        <ellipse cx="105" cy="146" rx="28" ry="22" fill="#eef4fa"/>
+        ${topPath}
+        ${isFitness ? `<g fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"><path d="M90 134 Q105 137 120 134"/><path d="M89 145 Q105 148 121 145"/><path d="M91 156 Q105 159 119 156"/><line x1="105" y1="130" x2="105" y2="160"/></g>` : ""}
+        ${isCozy ? `<path d="M56 138 Q105 128 154 138 L150 176 Q105 184 60 176 Z" fill="#38bdf8" opacity="0.95"/>` : ""}
+        <g class="panda-left-arm"><rect x="44" y="118" width="22" height="40" rx="11" transform="rotate(14 55 118)" fill="#182232"/></g>
+        <g class="panda-right-arm">
+          <rect x="142" y="118" width="22" height="40" rx="11" transform="rotate(-14 153 118)" fill="#182232"/>
+          ${isFitness ? `<g transform="translate(156,152)"><rect x="-16" y="-3" width="32" height="6" rx="3" fill="#64748b"/><rect x="-20" y="-10" width="7" height="20" rx="3" fill="#10b981"/><rect x="13" y="-10" width="7" height="20" rx="3" fill="#10b981"/></g>` : ""}
+          ${isCozy ? `<g transform="translate(150,148)"><rect x="-7" y="-7" width="16" height="16" rx="4" fill="#f59e0b"/><path d="M9 -3 Q14 -3 14 1 Q14 5 9 5" stroke="#f59e0b" stroke-width="2.5" fill="none"/></g>` : ""}
+          ${isFreeze ? `<path d="M150 128 L166 134 L164 151 Q157 161 150 164 Q143 161 140 151 L138 134 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/>` : ""}
+        </g>
+        <g class="panda-head-group">
+          <circle cx="63" cy="50" r="${look.ears === "fluffy" ? 21 : 18}" fill="#182232"/><circle cx="147" cy="50" r="${look.ears === "fluffy" ? 21 : 18}" fill="#182232"/>
+          ${look.ears === "inner" ? `<circle cx="63" cy="50" r="9" fill="#fda4af"/><circle cx="147" cy="50" r="9" fill="#fda4af"/>` : ""}
+          <rect x="49" y="44" width="112" height="84" rx="42" fill="#ffffff" stroke="#182232" stroke-width="5"/>
+          ${isFitness ? `<rect x="52" y="58" width="106" height="9" rx="4" fill="#10b981"/>` : ""}
+          ${isKing ? `<polygon points="80,46 88,24 105,38 122,24 130,46" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>` : ""}
+          ${isSleepy ? `<path d="M60 54 Q105 18 160 52 L168 68 L152 64 Q105 40 60 54 Z" fill="#6366f1"/><circle cx="169" cy="69" r="6" fill="#ffffff"/>` : ""}
+          ${isFocus ? `<g stroke="#10b981" stroke-width="3.5" fill="none"><circle cx="81" cy="84" r="16"/><circle cx="129" cy="84" r="16"/><line x1="97" y1="84" x2="113" y2="84"/><path d="M44 82 C44 40, 166 40, 166 82" stroke="#10b981" stroke-width="6"/><rect x="37" y="70" width="12" height="26" rx="6" fill="#10b981"/><rect x="161" y="70" width="12" height="26" rx="6" fill="#10b981"/></g>` : ""}
+          <ellipse cx="81" cy="84" rx="16" ry="13" transform="rotate(-14 81 84)" fill="#182232"/><ellipse cx="129" cy="84" rx="16" ry="13" transform="rotate(14 129 84)" fill="#182232"/>
+          <g class="normal-eyes">
+            ${isSleepy ? `<path d="M73 84 Q81 90 89 84" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M121 84 Q129 90 137 84" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/>` : isCozy ? `<path d="M75 85 Q81 88 87 85" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M123 85 Q129 88 135 85" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" fill="none"/>` : look.eyes === "sparkle" ? `<circle cx="82" cy="83" r="7.5" fill="#fff"/><circle cx="84" cy="81" r="3" fill="#182232"/><circle cx="79" cy="79" r="1.6" fill="#fff"/><circle cx="128" cy="83" r="7.5" fill="#fff"/><circle cx="126" cy="81" r="3" fill="#182232"/><circle cx="123" cy="79" r="1.6" fill="#fff"/>` : look.eyes === "chill" ? `<rect x="73" y="81" width="17" height="5" rx="2.5" fill="#fff"/><rect x="120" y="81" width="17" height="5" rx="2.5" fill="#fff"/>` : `<circle cx="82" cy="83" r="6.5" fill="#fff"/><circle cx="84" cy="81" r="2.5" fill="#182232"/><circle cx="128" cy="83" r="6.5" fill="#fff"/><circle cx="126" cy="81" r="2.5" fill="#182232"/><rect class="panda-lid" x="73" y="75" width="18" height="16" rx="6" fill="#182232"/><rect class="panda-lid" x="119" y="75" width="18" height="16" rx="6" fill="#182232"/>`}
+          </g>
+          <g class="happy-eyes"><path d="M73 86 Q81 77 89 86" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M121 86 Q129 77 137 86" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/></g>
+          <ellipse cx="67" cy="99" rx="7" ry="4" fill="#fda4af" opacity="0.7"/><ellipse cx="143" cy="99" rx="7" ry="4" fill="#fda4af" opacity="0.7"/>
+          <ellipse cx="105" cy="97" rx="7" ry="5" fill="#182232"/><path d="M96 105 Q105 113 114 105" stroke="#182232" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        </g>
+      </g>
+      ${isFreeze ? `<g transform="translate(158,118)"><path d="M0 0 L16 6 L14 23 Q7 33 0 26 Q-7 33 -9 23 L-11 6 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/><circle cx="8" cy="14" r="2" fill="#ffffff" opacity="0.9"/></g>` : ""}
+    </svg>`;
+}
 
 function getTimeBasedGreeting() {
     const hour = new Date().getHours();
@@ -5706,6 +5851,9 @@ function finishFocusTimer() {
         showToast("Focus complete! The linked goal is no longer available.");
     } else {
         showToast("Focus session complete.");
+        if (typeof window.pandaMascot?.showPopup === "function") {
+            window.pandaMascot.showPopup("Focus complete!", "One task at a time.");
+        }
     }
 }
 
@@ -9549,6 +9697,22 @@ function setupGlobalEvents() {
                 selectPandaAccessory(target.dataset.accessory);
                 break;
 
+            case "set-panda-look": {
+                const part = target.dataset.part;
+                const value = target.dataset.value;
+                if (!part || !value) break;
+                const cur = getPandaStudioLook();
+                cur[part] = value;
+                localStorage.setItem("pandaStudioLook", JSON.stringify(cur));
+                saveData();
+                const studio = document.querySelector(".profile-panda-studio");
+                if (studio) renderPandaStudio(studio);
+                if (typeof window.pandaMascot?.updateAppearance === "function") {
+                    window.pandaMascot.updateAppearance();
+                }
+                break;
+            }
+
             case "set-account-mode":
                 accountAuthMode = target.dataset.mode === "signup"
                     ? "signup"
@@ -10741,6 +10905,9 @@ function updateRoutineRunner() {
         task.completed = true;
         taskCompleted = true;
         changed = true;
+        if (typeof window.pandaMascot?.triggerCelebration === "function") {
+            window.pandaMascot.triggerCelebration();
+        }
 
         const nextStepIndex = findNextIncompleteRoutineStep(
             routine,
@@ -10803,6 +10970,9 @@ function updateRoutineRunner() {
             clearInterval(routineRunInterval);
             routineRunInterval = null;
             showToast("Routine complete.");
+            if (typeof window.pandaMascot?.showPopup === "function") {
+                window.pandaMascot.showPopup("Routine complete!", "Every task checked off.");
+            }
         }
 
         return;
@@ -11056,6 +11226,10 @@ function renderAll() {
     renderPlusPage();
 
     updateNavActiveState();
+
+    if (typeof window.pandaMascot?.updateAppearance === "function") {
+        window.pandaMascot.updateAppearance();
+    }
 }
 
 
