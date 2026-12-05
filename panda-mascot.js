@@ -68,6 +68,13 @@
     if (data?.dailyEnergy === "low") return "cozy";
 
     const streak = getStreakDays();
+    const todayKey = getDateKey(new Date());
+    const hasActivityToday = Array.isArray(data?.activityDates)
+      ? data.activityDates.includes(todayKey)
+      : false;
+
+    // Streak Danger: streak >= 1, no activity today, after 19:00
+    if (streak >= 1 && !hasActivityToday && hour >= 19) return "danger";
     if (streak >= 7) return "king";
     if ((data?.streakFreezeBalance || 0) > 0 && streak > 0) return "freeze";
     return "default";
@@ -81,6 +88,7 @@
     const isSleepy = mood === "sleepy";
     const isKing = mood === "king";
     const isFreeze = mood === "freeze";
+    const isDanger = mood === "danger";
 
     const svgNS = ["http:", "", "www.w3.org", "2000", "svg"].join("/");
     const topColor = { hoodie: "#10b981", varsity: "#3b82f6", tank: "#f59e0b" }[look.top] || "";
@@ -102,12 +110,17 @@
         .panda-left-arm{transform-origin:64px 124px;animation:ssPandaLeftIdle 4s ease-in-out infinite}
         .panda-right-arm{transform-origin:146px 124px;transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
         .mood-fitness .panda-right-arm{animation:ssPandaCurl 2.2s ease-in-out infinite}
+        .mood-danger .panda-body-group{animation:ssPandaWobble 1.2s ease-in-out infinite}
         .ss-duo-panda.is-cheering .panda-body-group{animation:ssPandaJump .7s cubic-bezier(.34,1.56,.64,1)}
         .ss-duo-panda.is-cheering .panda-left-arm{animation:ssPandaWave .7s ease}
         .ss-duo-panda.is-cheering .panda-right-arm{transform:rotate(-60deg)}
         .ss-duo-panda .happy-eyes{display:none}
         .ss-duo-panda.is-cheering .normal-eyes{display:none}
         .ss-duo-panda.is-cheering .happy-eyes{display:block}
+        .ss-duo-panda.mood-danger .normal-eyes{display:none}
+        .ss-duo-panda.mood-danger .worried-eyes{display:block}
+        .ss-duo-panda.mood-danger .worried-brows{display:block}
+        .ss-duo-panda.mood-danger .relaxed-brows{display:none}
         @keyframes ssPandaBreathe{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-3px) scaleY(1.02)}}
         @keyframes ssPandaHeadTilt{0%,100%{transform:rotate(0)}30%{transform:rotate(-3deg)}70%{transform:rotate(3deg)}}
         @keyframes ssPandaLeftIdle{0%,100%{transform:rotate(0)}50%{transform:rotate(-6deg)}}
@@ -115,6 +128,7 @@
         @keyframes ssPandaCurl{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-45deg)}}
         @keyframes ssPandaJump{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px) scale(1.05)}}
         @keyframes ssPandaWave{0%,100%{transform:rotate(0)}30%{transform:rotate(55deg)}60%{transform:rotate(25deg)}}
+        @keyframes ssPandaWobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
       </style></defs>
       <g class="panda-body-group">
         <ellipse cx="105" cy="194" rx="46" ry="8" fill="rgba(0,0,0,0.26)"/>
@@ -131,6 +145,7 @@
           ${isFitness ? `<g transform="translate(156,152)"><rect x="-16" y="-3" width="32" height="6" rx="3" fill="#64748b"/><rect x="-20" y="-10" width="7" height="20" rx="3" fill="#10b981"/><rect x="13" y="-10" width="7" height="20" rx="3" fill="#10b981"/></g>` : ""}
           ${isCozy ? `<g transform="translate(150,148)"><rect x="-7" y="-7" width="16" height="16" rx="4" fill="#f59e0b"/><path d="M9 -3 Q14 -3 14 1 Q14 5 9 5" stroke="#f59e0b" stroke-width="2.5" fill="none"/></g>` : ""}
           ${isFreeze ? `<path d="M150 128 L166 134 L164 151 Q157 161 150 164 Q143 161 140 151 L138 134 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/>` : ""}
+        ${isDanger ? `<g transform="translate(152,116)"><ellipse cx="6" cy="4" rx="5" ry="7" fill="#e2e8f0" opacity="0.95"/><ellipse cx="6" cy="4" rx="2" ry="2" fill="#ffffff" opacity="0.9"/></g>` : ""}
         </g>
         <g class="panda-head-group">
           <circle cx="63" cy="50" r="${look.ears === "fluffy" ? 21 : 18}" fill="#182232"/><circle cx="147" cy="50" r="${look.ears === "fluffy" ? 21 : 18}" fill="#182232"/>
@@ -141,8 +156,22 @@
           ${isSleepy ? `<path d="M61 52 Q105 16 159 50 L168 68 L151 62 Q105 38 61 52 Z" fill="#6366f1"/><circle cx="169" cy="69" r="6" fill="#ffffff"/>` : ""}
           <ellipse cx="81" cy="84" rx="16" ry="13" transform="rotate(-14 81 84)" fill="#182232"/>
           <ellipse cx="129" cy="84" rx="16" ry="13" transform="rotate(14 129 84)" fill="#182232"/>
+          <g class="relaxed-brows">
+            <path d="M65 68 Q73 68 81 68" stroke="#182232" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M139 68 Q147 68 155 68" stroke="#182232" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          </g>
+          <g class="worried-brows" style="display:none">
+            <path d="M63 70 Q73 62 83 70" stroke="#182232" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M137 70 Q147 62 157 70" stroke="#182232" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          </g>
           <g class="normal-eyes">
             ${isSleepy ? `<path d="M73 84 Q81 90 89 84" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M121 84 Q129 90 137 84" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/>` : isCozy ? `<path d="M75 85 Q81 88 87 85" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M123 85 Q129 88 135 85" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" fill="none"/>` : look.eyes === "sparkle" ? `<circle cx="82" cy="83" r="7.5" fill="#fff"/><circle cx="84" cy="81" r="3" fill="#182232"/><circle cx="79" cy="79" r="1.6" fill="#fff"/><circle cx="128" cy="83" r="7.5" fill="#fff"/><circle cx="126" cy="81" r="3" fill="#182232"/><circle cx="123" cy="79" r="1.6" fill="#fff"/>` : look.eyes === "chill" ? `<rect x="73" y="81" width="17" height="5" rx="2.5" fill="#fff"/><rect x="120" y="81" width="17" height="5" rx="2.5" fill="#fff"/>` : `<circle cx="82" cy="83" r="6.5" fill="#fff"/><circle cx="84" cy="81" r="2.5" fill="#182232"/><circle cx="128" cy="83" r="6.5" fill="#fff"/><circle cx="126" cy="81" r="2.5" fill="#182232"/><rect class="panda-lid" x="73" y="75" width="18" height="16" rx="6" fill="#182232"/><rect class="panda-lid" x="119" y="75" width="18" height="16" rx="6" fill="#182232"/>`}
+          </g>
+          <g class="worried-eyes" style="display:none">
+            <circle cx="82" cy="86" r="5.5" fill="#fff"/><circle cx="84" cy="84" r="2" fill="#182232"/>
+            <circle cx="128" cy="86" r="5.5" fill="#fff"/><circle cx="126" cy="84" r="2" fill="#182232"/>
+            <rect x="76" y="78" width="12" height="4" rx="2" fill="#182232"/>
+            <rect x="122" y="78" width="12" height="4" rx="2" fill="#182232"/>
           </g>
           <g class="happy-eyes"><path d="M73 86 Q81 77 89 86" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M121 86 Q129 77 137 86" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/></g>
           ${isFocus ? `<g stroke="#10b981" stroke-width="3.5" fill="none"><circle cx="81" cy="84" r="16"/><circle cx="129" cy="84" r="16"/><line x1="97" y1="84" x2="113" y2="84"/><path d="M44 82 C44 40, 166 40, 166 82" stroke="#10b981" stroke-width="6"/><rect x="37" y="70" width="12" height="26" rx="6" fill="#10b981"/><rect x="161" y="70" width="12" height="26" rx="6" fill="#10b981"/></g>` : ""}
