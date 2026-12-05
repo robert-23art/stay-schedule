@@ -1,4 +1,4 @@
-/* Stay Scheduled — Living Duolingo-Style SVG Panda Mascot */
+/* Stay Scheduled — Living Duolingo-Style SVG Panda Mascot (v2) */
 (function () {
   function getSafeAppData() {
     if (typeof appData !== "undefined" && appData) return appData;
