@@ -1,34 +1,42 @@
-/* Stay Scheduled — Living Duolingo-Style SVG Panda Mascot (v2) */
+/* Stay Scheduled — Smart Auto-Reactive Duolingo Panda + Studio Looks */
 (function () {
   function getSafeAppData() {
     if (typeof appData !== "undefined" && appData) return appData;
     try { return JSON.parse(localStorage.getItem("stayScheduledData") || "{}"); } catch (e) { return {}; }
   }
 
-  function detectPandaMood() {
+  function getPandaLook() {
+    try {
+      return Object.assign({ eyes: "classic", ears: "classic", top: "none", bottom: "none" }, JSON.parse(localStorage.getItem("pandaStudioLook") || "{}"));
+    } catch (e) { return { eyes: "classic", ears: "classic", top: "none", bottom: "none" }; }
+  }
+
+  function detectAutoMood() {
     const data = getSafeAppData();
-    let manual = "";
-    try { manual = JSON.parse(localStorage.getItem("pandaUserSettings") || "{}").manualAccessory || ""; } catch (e) {}
-    if (manual && manual !== "auto") return manual;
+    if (document.body?.dataset?.focusRunning === "true") return "focus";
     if (data?.dailyEnergy === "low") return "cozy";
-    const hour = new Date().getHours();
-    if (hour >= 21 || hour < 6) return "sleepy";
     const routines = Array.isArray(data?.routines) ? data.routines : [];
     const hasSport = routines.some((r) => /sport|fitness/i.test(r.category || "") || (r.tasks || []).some((t) => /push|pull|squat|plank|curl|run|workout|yoga|cardio|dumbbell|gym/i.test(t.name || t.title || "")));
     if (hasSport) return "fitness";
     const hasStudy = routines.some((r) => /school|study/i.test(r.category || ""));
     if ((data?.stats?.focusMinutesToday || 0) > 0 || hasStudy) return "focus";
+    const hour = new Date().getHours();
+    if (hour >= 21 || hour < 6) return "sleepy";
     const dates = Array.isArray(data?.activityDates) ? data.activityDates : [];
     if (dates.length >= 7) return "king";
     if ((data?.streakFreezeBalance || 0) > 0 && dates.length > 0) return "freeze";
     return "default";
   }
 
-  function getPandaSVG(mood) {
+  function getPandaSVG(mood, size = 108) {
+    const look = getPandaLook();
     const isFitness = mood === "fitness", isFocus = mood === "focus", isCozy = mood === "cozy";
     const isSleepy = mood === "sleepy", isKing = mood === "king", isFreeze = mood === "freeze";
-   const svgNS = "http://w3.org";
-    return `<svg class="ss-duo-panda mood-${mood}" viewBox="0 0 220 210" width="110" height="106" xmlns="${svgNS}" role="img" aria-label="Stay Scheduled Panda">
+    const svgNS = ["http:", "", "www.w3.org", "2000", "svg"].join("/");
+    const topColor = { hoodie: "#10b981", varsity: "#3b82f6", tank: "#f59e0b" }[look.top] || "";
+    const pantColor = { joggers: "#334155", shorts: "#0ea5e9", denim: "#2563eb" }[look.bottom] || "#182232";
+
+    return `<svg class="ss-duo-panda mood-${mood}" viewBox="0 0 220 210" width="${size}" height="${Math.round(size * 0.96)}" xmlns="${svgNS}" role="img" aria-label="Stay Scheduled Panda">
       <defs><style>
         .ss-duo-panda{overflow:visible;cursor:pointer;user-select:none;display:block}
         .panda-body-group{animation:ssPandaBreathe 3.4s ease-in-out infinite;transform-origin:105px 165px}
@@ -53,10 +61,11 @@
       </style></defs>
       <g class="panda-body-group">
         <ellipse cx="105" cy="194" rx="46" ry="8" fill="rgba(0,0,0,0.26)"/>
-        <rect x="71" y="162" width="24" height="28" rx="12" fill="#182232"/>
-        <rect x="115" y="162" width="24" height="28" rx="12" fill="#182232"/>
+        <rect x="71" y="160" width="24" height="30" rx="12" fill="${pantColor}"/>
+        <rect x="115" y="160" width="24" height="30" rx="12" fill="${pantColor}"/>
         <rect x="61" y="112" width="88" height="66" rx="34" fill="#ffffff" stroke="#182232" stroke-width="5"/>
         <ellipse cx="105" cy="146" rx="28" ry="22" fill="#eef4fa"/>
+        ${topColor && !isFitness ? `<path d="M62 122 Q105 132 148 122 L148 156 Q105 162 62 156 Z" fill="${topColor}" opacity="0.92"/>` : ""}
         ${isFitness ? `<g stroke="#64748b" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M92 133 Q105 136 118 133"/><path d="M91 144 Q105 147 119 144"/><path d="M93 155 Q105 158 117 155"/><line x1="105" y1="129" x2="105" y2="159"/></g>` : ""}
         ${isCozy ? `<path d="M57 140 Q105 130 153 140 L149 178 Q105 186 61 178 Z" fill="#38bdf8" opacity="0.95"/>` : ""}
         <g class="panda-left-arm"><rect x="44" y="118" width="22" height="40" rx="11" transform="rotate(14 55 118)" fill="#182232"/></g>
@@ -67,14 +76,15 @@
           ${isFreeze ? `<path d="M150 128 L166 134 L164 151 Q157 161 150 164 Q143 161 140 151 L138 134 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/>` : ""}
         </g>
         <g class="panda-head-group">
-          <circle cx="63" cy="50" r="18" fill="#182232"/><circle cx="147" cy="50" r="18" fill="#182232"/>
+          <circle cx="63" cy="50" r="${look.ears === "fluffy" ? 21 : 18}" fill="#182232"/><circle cx="147" cy="50" r="${look.ears === "fluffy" ? 21 : 18}" fill="#182232"/>
+          ${look.ears === "inner" ? `<circle cx="63" cy="50" r="9" fill="#fda4af"/><circle cx="147" cy="50" r="9" fill="#fda4af"/>` : ""}
           <rect x="49" y="44" width="112" height="84" rx="42" fill="#ffffff" stroke="#182232" stroke-width="5"/>
           ${isFitness ? `<rect x="52" y="58" width="106" height="9" rx="4" fill="#10b981"/>` : ""}
           ${isKing ? `<polygon points="81,44 89,23 105,36 121,23 129,44" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>` : ""}
           ${isSleepy ? `<path d="M61 52 Q105 16 159 50 L168 68 L151 62 Q105 38 61 52 Z" fill="#6366f1"/><circle cx="169" cy="69" r="6" fill="#ffffff"/>` : ""}
           <ellipse cx="81" cy="84" rx="16" ry="13" transform="rotate(-14 81 84)" fill="#182232"/>
           <ellipse cx="129" cy="84" rx="16" ry="13" transform="rotate(14 129 84)" fill="#182232"/>
-          <g class="normal-eyes">${isSleepy || isCozy ? `<path d="M73 84 Q81 90 89 84" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M121 84 Q129 90 137 84" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/>` : `<circle cx="82" cy="83" r="6.5" fill="#fff"/><circle cx="84" cy="81" r="2.5" fill="#182232"/><circle cx="128" cy="83" r="6.5" fill="#fff"/><circle cx="126" cy="81" r="2.5" fill="#182232"/><rect class="panda-lid" x="73" y="75" width="18" height="16" rx="6" fill="#182232"/><rect class="panda-lid" x="119" y="75" width="18" height="16" rx="6" fill="#182232"/>`}</g>
+          <g class="normal-eyes">${isSleepy || isCozy ? `<path d="M73 84 Q81 90 89 84" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M121 84 Q129 90 137 84" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/>` : look.eyes === "sparkle" ? `<circle cx="82" cy="83" r="7.5" fill="#fff"/><circle cx="84" cy="81" r="3" fill="#182232"/><circle cx="79" cy="79" r="1.6" fill="#fff"/><circle cx="128" cy="83" r="7.5" fill="#fff"/><circle cx="126" cy="81" r="3" fill="#182232"/><circle cx="123" cy="79" r="1.6" fill="#fff"/>` : look.eyes === "chill" ? `<rect x="73" y="81" width="17" height="5" rx="2.5" fill="#fff"/><rect x="120" y="81" width="17" height="5" rx="2.5" fill="#fff"/>` : `<circle cx="82" cy="83" r="6.5" fill="#fff"/><circle cx="84" cy="81" r="2.5" fill="#182232"/><circle cx="128" cy="83" r="6.5" fill="#fff"/><circle cx="126" cy="81" r="2.5" fill="#182232"/><rect class="panda-lid" x="73" y="75" width="18" height="16" rx="6" fill="#182232"/><rect class="panda-lid" x="119" y="75" width="18" height="16" rx="6" fill="#182232"/>`}</g>
           <g class="happy-eyes"><path d="M73 86 Q81 77 89 86" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M121 86 Q129 77 137 86" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/></g>
           ${isFocus ? `<g stroke="#10b981" stroke-width="3.5" fill="none"><circle cx="81" cy="84" r="16"/><circle cx="129" cy="84" r="16"/><line x1="97" y1="84" x2="113" y2="84"/><path d="M45 82 C45 40, 165 40, 165 82" stroke="#10b981" stroke-width="6"/><rect x="38" y="70" width="12" height="26" rx="6" fill="#10b981"/><rect x="160" y="70" width="12" height="26" rx="6" fill="#10b981"/></g>` : ""}
           <ellipse cx="67" cy="99" rx="7" ry="4" fill="#fda4af" opacity="0.7"/><ellipse cx="143" cy="99" rx="7" ry="4" fill="#fda4af" opacity="0.7"/>
@@ -82,33 +92,40 @@
         </g></g></svg>`;
   }
 
-  function renderMoodSwitcher(wrap) {
-    const parent = wrap.parentElement;
-    if (!parent) return;
-    let bar = parent.querySelector(".ss-panda-outfit-bar");
-    if (!bar) { bar = document.createElement("div"); bar.className = "ss-panda-outfit-bar"; bar.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;width:100%"; parent.appendChild(bar); }
-    const outfits = [{ id: "auto", label: "Auto" }, { id: "fitness", label: "💪 Fitness" }, { id: "focus", label: "🎧 Focus" }, { id: "cozy", label: "🍵 Cozy" }, { id: "sleepy", label: "😴 Sleep" }, { id: "king", label: "👑 King" }];
-    let saved = "auto";
-    try { saved = JSON.parse(localStorage.getItem("pandaUserSettings") || "{}").manualAccessory || "auto"; } catch (e) {}
-    bar.innerHTML = outfits.map((o) => `<button type="button" data-mood="${o.id}" style="font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid ${saved === o.id ? "#10b981" : "rgba(255,255,255,0.14)"};background:${saved === o.id ? "rgba(16,185,129,0.18)" : "rgba(255,255,255,0.04)"};color:#e2e8f0;cursor:pointer">${o.label}</button>`).join("");
-    bar.querySelectorAll("button").forEach((btn) => { btn.onclick = () => { localStorage.setItem("pandaUserSettings", JSON.stringify({ manualAccessory: btn.dataset.mood })); renderPandaMascot(); triggerCelebration(); }; });
+  function showPopup(title, subtitle, forcedMood) {
+    let pop = document.getElementById("ss-panda-popup");
+    if (!pop) {
+      pop = document.createElement("div");
+      pop.id = "ss-panda-popup";
+      pop.style.cssText = "position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(20px);background:#111c2e;border:1px solid rgba(16,185,129,0.45);border-radius:20px;padding:12px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 16px 40px rgba(0,0,0,0.45);z-index:9999;opacity:0;transition:all .32s ease;max-width:340px;width:90%";
+      document.body.appendChild(pop);
+    }
+    const mood = forcedMood || detectAutoMood();
+    pop.innerHTML = `<div style="flex-shrink:0">${getPandaSVG(mood, 64)}</div><div><div style="font-weight:700;font-size:14px;color:#f8fafc">${title}</div><div style="font-size:12px;color:#94a3b8;margin-top:2px">${subtitle}</div></div>`;
+    requestAnimationFrame(() => { pop.style.opacity = "1"; pop.style.transform = "translateX(-50%) translateY(0)"; });
+    clearTimeout(pop._t);
+    pop._t = setTimeout(() => { pop.style.opacity = "0"; pop.style.transform = "translateX(-50%) translateY(20px)"; }, 4200);
   }
 
   function renderPandaMascot() {
-    const mood = detectPandaMood(), wrap = document.querySelector(".panda-mascot-wrap");
-    if (!wrap) return;
-    wrap.style.marginRight = "12px"; wrap.style.flexShrink = "0";
-    wrap.innerHTML = getPandaSVG(mood);
-    wrap.onclick = triggerCelebration;
-    renderMoodSwitcher(wrap);
+    const mood = detectAutoMood();
+    document.querySelectorAll(".panda-mascot-wrap, .focus-panda-slot").forEach((wrap) => {
+      wrap.style.marginRight = "12px"; wrap.style.flexShrink = "0";
+      wrap.innerHTML = getPandaSVG(mood, wrap.classList.contains("focus-panda-slot") ? 88 : 108);
+      wrap.onclick = triggerCelebration;
+    });
   }
 
-  function triggerCelebration() {
-    const svg = document.querySelector(".ss-duo-panda");
-    if (!svg) return;
-    svg.classList.remove("is-cheering"); void svg.offsetWidth; svg.classList.add("is-cheering");
+  function triggerCelebration(msg) {
+    document.querySelectorAll(".ss-duo-panda").forEach((svg) => { svg.classList.remove("is-cheering"); void svg.offsetWidth; svg.classList.add("is-cheering"); });
+    if (typeof msg === "string" && msg) showPopup(msg, "Lekker bezig, Robert!");
   }
 
-  window.pandaMascot = { updateAppearance: renderPandaMascot, triggerCelebration, setManualAccessory: (k) => { localStorage.setItem("pandaUserSettings", JSON.stringify({ manualAccessory: k })); renderPandaMascot(); } };
+  window.pandaMascot = {
+    updateAppearance: renderPandaMascot,
+    triggerCelebration,
+    showPopup,
+    setLook: (part, val) => { const cur = getPandaLook(); cur[part] = val; localStorage.setItem("pandaStudioLook", JSON.stringify(cur)); renderPandaMascot(); }
+  };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", renderPandaMascot) : renderPandaMascot();
 })();
