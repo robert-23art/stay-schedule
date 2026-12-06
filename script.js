@@ -2798,9 +2798,11 @@ function renderPandaStudio(container) {
         )
     );
 
-    // If not Plus user, show a note but still allow customization
+    // Always render full Panda Studio - demo mode for free users, full mode for Plus
+    // Remove the isPlusUser() check to always show the studio
+    // If not Plus user, just note that some features are Plus-only
     if (!isPlusUser()) {
-        const note = createElement("p", "profile-section-subtle", "Full Panda Studio features available with Stay Scheduled Plus.");
+        const note = createElement("p", "profile-section-subtle", "Some features are limited in demo mode. Upgrade to Stay Scheduled Plus for full access.");
         container.appendChild(note);
     }
 

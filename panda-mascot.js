@@ -185,7 +185,7 @@
     if (!pop) {
       pop = document.createElement("div");
       pop.id = "ss-panda-popup";
-      pop.style.cssText = "position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(24px);background:#111c2e;border:1px solid rgba(16,185,129,0.45);border-radius:20px;padding:14px 22px;display:flex;align-items:center;gap:16px;box-shadow:0 16px 40px rgba(0,0,0,0.45);z-index:10000;opacity:0;transition:all .32s ease;max-width:360px;width:94%";
+      pop.style.cssText = "position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(24px);background:#111c2e;border:1px solid rgba(16,185,129,0.45);border-radius:20px;padding:16px 24px;display:flex;align-items:center;gap:16px;box-shadow:0 16px 40px rgba(0,0,0,0.45);z-index:10000;opacity:0;transition:all .32s ease;max-width:380px;width:96%";
       document.body.appendChild(pop);
     }
     const mood = forcedMood || detectAutoMood();
