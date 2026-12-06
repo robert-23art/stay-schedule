@@ -34,6 +34,30 @@ These rules apply to every future change to Stay Scheduled.
 - **Panda Studio** (Style & Panda in Profile): live preview with customizable Eyes (Classic, Sparkle, Chill), Ears (Classic, Fluffy, Pink inside), Top (None, Mint Hoodie, Varsity Jacket, Sport Tank), Bottom (Standard, Joggers, Shorts, Denim). Active routine styles always remain clearly visible on top of studio clothes.
 - Panda Studio customization is stored in `pandaStudioLook` localStorage key; applies across all pages via `window.pandaMascot.updateAppearance()`.
 
+## Streak Danger Alerts
+
+- If the user has a streak (streak >= 1), has no activity today in `activityDates`, and it is after 19:00 (or when the Preview Streak Danger toggle is on in Panda Studio), the panda enters a **danger mood** with worried eyebrows, nervous eyes, an animated sweat droplet, and a wobble animation.
+- A compact warning card **Streak at risk! 🔥** appears below the Panda card on Home, only when danger is active.
+- The **Save Streak** button shows the first pending task or a quick mini-task; checking it off makes the panda cheer immediately with "Streak saved! 🔥".
+- The danger mood clears as soon as the user completes any task or focus session that day.
+
+## Bamboo Coins & Panda Shop
+
+- Every user starts with **50 Bamboo Coins** (`bambooCoins` in `appData`).
+- Earn coins automatically on completions: **+5 Bamboo Coins** per task completed, **+15** per fully completed routine, and **+20** per finished Focus session.
+- The current **Bamboo Coin balance** (`🎋 [X]`) is displayed in Panda Studio and subtly on Home.
+- In Panda Studio (Style & Panda in Profile), a **Panda Shop** is available where users can unlock backgrounds (Mint Arena, Cozy Cabin, Starlight Night) and Emotes (Backflip, Victory Dance) using Bamboo Coins.
+- Free users can earn coins and freely preview/activate items without paying; this is a fun way to earn extra items. Plus users do not double-pay — coins are shared and items are permanently unlocked for the account.
+
+## Weekly "Panda Recap" on Progress
+
+- A sleek **Weekly Panda Recap** card is added to `progress.html` that automatically shows the stats from the past 7 days:
+  • Completed Tasks & Routines this week
+  • Focus Time this week (in minutes/hours)
+  • Bamboo Coins Earned this week
+  • Top Panda Persona of this week (e.g. "Athlete Mode 💪", "Deep Focus 🎧", "Cozy Mode 🍵" or "Streak King 👑" with the corresponding SVG panda next to it!).
+- The panda persona is determined by the most common auto-mood during the week.
+
 ## Interface writing
 
 - Write concise, natural, practical English for labels, empty states, and notifications.

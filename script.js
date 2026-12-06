@@ -451,7 +451,11 @@ const DEFAULT_DATA = {
         pomodoroPhase: "focus",
         lastCompletedAt: null,
         task: ""
-    }
+    },
+
+    // Bamboo Coins reward system
+    bambooCoins: 50,
+    bambooCoinsEarnedToday: 0
 };
 
 
@@ -2785,18 +2789,19 @@ function renderPandaStudio(container) {
         createElement("h3", "profile-section-title", "Panda Studio")
     );
 
+    // Always show Panda Studio (demo mode for free users, full mode for Plus)
+    container.appendChild(
+        createElement(
+            "p",
+            "profile-section-description",
+            "Mix and match your panda's look. Active routine styles (workout, focus, cozy, sleepy, streak) always stay clearly visible on top."
+        )
+    );
+
+    // If not Plus user, show a note but still allow customization
     if (!isPlusUser()) {
-        container.appendChild(
-            createElement(
-                "p",
-                "profile-section-description",
-                "Customize your panda's look with Stay Scheduled Plus."
-            )
-        );
-        const link = createElement("a", "plus-inline-link", "Explore Plus");
-        link.href = "plus.html";
-        container.appendChild(link);
-        return;
+        const note = createElement("p", "profile-section-subtle", "Full Panda Studio features available with Stay Scheduled Plus.");
+        container.appendChild(note);
     }
 
     container.appendChild(
@@ -2814,6 +2819,15 @@ function renderPandaStudio(container) {
     const preview = createElement("div", "panda-studio-preview");
     preview.innerHTML = getPandaStudioPreviewSVG(look, activeMood, 120);
     studioGrid.appendChild(preview);
+
+    // Bamboo coins display
+    const coinsBadge = createElement("div", "panda-coins-badge");
+    coinsBadge.innerHTML = `
+        <span style="color:var(--mint);font-weight:700;margin-right:4px">🎋</span>
+        <span style="color:var(--off-white);font-size:11px">Bamboo Coins</span>
+        <span style="color:var(--mint);font-weight:700" id="panda-coins-value">${appData.bambooCoins}</span>
+    `;
+    preview.appendChild(coinsBadge);
 
     const controls = createElement("div", "panda-studio-controls");
     const categories = [
@@ -2842,7 +2856,38 @@ function renderPandaStudio(container) {
     });
 
     studioGrid.appendChild(controls);
-    container.appendChild(studioGrid);
+
+    // Panda Shop section
+    const shopSection = createElement("div", "panda-shop-section");
+    shopSection.innerHTML = `
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+            <div style="font-size:11px;color:var(--muted;margin-bottom:8px">Panda Shop</div>
+            <div class="panda-shop-grid">
+                <div class="panda-shop-item" data-shop-item="mint-arena">
+                    <div style="width:64px;height:64px;margin:0 auto 6px;border:2px solid var(--border);border-radius:12px;background:linear-gradient(135deg,#1a365d,#0d2138);display:flex;align-items:center;justify-content:center">
+                        <svg width="24" height="24" viewBox="0 0 24 24" style="fill:var(--mint);"><path d="M12 2L4 6V6c0 8 12 8 12 8s12 0 12-8zM4 6c0-3.3 2.7-6 6-6h4c3.3 0 6 2.7 6 6v4c0 3.3-2.7 6-6 6H10c-3.3 0-6-2.7-6-6zm12 4v-2c0-2-2-3-3-3h4c1 0 2 1 2 2v2c0 2-2 3-3 3zm-7.5 7.5c.83-.83 2.17-.83 2.99 0l1.5 1.5c.83.83.83 2.14 0 2.98l-1.5 1.5c-.83.83-2.14.83-2.98 0zm6.5-4.5c.83-.83 2.17-.83 2.99 0l1.5 1.5c.83.83.83 2.14 0 2.98l-1.5 1.5c-.83.83-2.14.83-2.98 0l-1.5-1.5c-.83-.83-.83-2.14 0-2.98zM12 20c-3.3 0-6-2.7-6-6h4c0 3.3 2.7 6 6 6s6-2.7 6-6h-4c0-3.3-2.7-6-6-6zm0-8c-3.3 0-6-2.7-6-6s3.3-6 6-6s6 2.7 6 6s-3.3 6-6zm6.5 2.5c-.83-.83-2.14-.83-2.98 0l-1.5-1.5c-.83-.83-.83-2.14 0-2.98l1.5-1.5c.83-.83 2.14-.83 2.98 0l1.5 1.5c.83.83.83 2.14 0 2.98l-1.5 1.5z"/></svg>
+                    </div>
+                    <div style="text-align:center;font-size:9px;color:var(--muted-gray)">Mint Arena</div>
+                    <div style="font-size:8px;color:var(--mint);margin-top:2px">100</div>
+                </div>
+                <div class="panda-shop-item" data-shop-item="cozy-cabin">
+                    <div style="width:64px;height:64px;margin:0 auto 6px;border:2px solid var(--border);border-radius:12px;background:linear-gradient(135deg,#3d2f1e,#2f2515);display:flex;align-items:center;justify-content:center">
+                        <svg width="24" height="24" viewBox="0 0 24 24" style="fill:var(--soft-mint);"><path d="M12 2L4 6V6c0 8 12 8 12 8s12 0 12-8zM4 6C4 4.9 5.5 3.8 7.3 3.3L9 5l2-1c1.8-.5 3.3 1.1 3.3 3.3v11c0 2.2-1.8 4-4 4H5c-2.2 0-4-1.8-4-4v-6l1.7-1.2c1.5-.9 3-1.4 4.7-1.8l2c0-.4.1-.8.1-1.2zM7 13l5 5v4h2v-6l-2-1.5c-.8-.6-1.7-1-2.7-1l2c0-.4.1-.8.1-1.2zm6.6-7.4L18 9.6l1.4 3H5l1.4-3L7.4 3zM12 5.5c-.58-.46-1.33-.4-1.83.09L15 6h2v5h-2zm1.5 5.5c.83-.83 2.14-.83 2.98 0l1.5 1.5c.83.83.83 2.14 0 2.98l-1.5 1.5c-.83.83-2.14.83-2.98 0l-1.5-1.5c-.83-.83-.83-2.14 0-2.98z"/></svg>
+                    </div>
+                    <div style="text-align:center;font-size:9px;color:var(--muted-gray)">Cozy Cabin</div>
+                    <div style="font-size:8px;color:var(--mint);margin-top:2px">150</div>
+                </div>
+                <div class="panda-shop-item" data-shop-item="starlight-night">
+                    <div style="width:64px;height:64px;margin:0 auto 6px;border:2px solid var(--border);border-radius:12px;background:linear-gradient(135deg,#1a1a2e,#0d0d2a);display:flex;align-items:center;justify-content:center">
+                        <svg width="24" height="24" viewBox="0 0 24 24" style="fill:var(--soft-mint);"><path d="M12 2L4 12h3v8h2v-6H9v5c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2v-6h2v6h3l8-8zm0 2c-3.87 0-7 3.13-7 7v2h14v-2c0-3.87-3.13-7-7-7zM2 4.8l5.5 4.5 5.2-4.3L13.1 5l1.6 3.6L13 15l3.1-2.6L15 21l2.2-1.8L18 15l1.6 3.6L19.6 5z"/></svg>
+                    </div>
+                    <div style="text-align:center;font-size:9px;color:var(--muted-gray)">Starlight Night</div>
+                    <div style="font-size:8px;color:var(--mint);margin-top:2px">200</div>
+                </div>
+            </div>
+        </div>
+    `;
+    studioGrid.appendChild(shopSection);
 }
 
 
@@ -5851,6 +5896,11 @@ function finishFocusTimer() {
         showToast("Focus complete! The linked goal is no longer available.");
     } else {
         showToast("Focus session complete.");
+        appData.bambooCoins += 20;
+        appData.bambooCoinsEarnedToday += 20;
+        if (typeof window.pandaMascot?.showPopup === "function") {
+            window.pandaMascot.showPopup("Bamboo Coins +20!", "Focus session complete.");
+        }
         if (typeof window.pandaMascot?.showPopup === "function") {
             window.pandaMascot.showPopup("Focus complete!", "One task at a time.");
         }
@@ -10111,6 +10161,11 @@ function toggleTask(routineId, taskId) {
 
     if (!wasCompleted && task.completed) {
         recordActiveDate();
+        appData.bambooCoins += 5;
+        appData.bambooCoinsEarnedToday += 5;
+        if (typeof window.pandaMascot?.showPopup === "function") {
+            window.pandaMascot.showPopup("Bamboo Coins +5!", "Nice work on that task.");
+        }
     }
 
     updateTodayHistory();
@@ -10970,6 +11025,11 @@ function updateRoutineRunner() {
             clearInterval(routineRunInterval);
             routineRunInterval = null;
             showToast("Routine complete.");
+            appData.bambooCoins += 15;
+            appData.bambooCoinsEarnedToday += 15;
+            if (typeof window.pandaMascot?.showPopup === "function") {
+                window.pandaMascot.showPopup("Bamboo Coins +15!", "Routine completed!");
+            }
             if (typeof window.pandaMascot?.showPopup === "function") {
                 window.pandaMascot.showPopup("Routine complete!", "Every task checked off.");
             }
