@@ -218,3 +218,123 @@
   };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", renderPandaMascot) : renderPandaMascot();
 })();
+  function renderPandaStudioUI() {
+    const data = getSafeAppData();
+    const coins = typeof data.bambooCoins === "number" ? data.bambooCoins : 50;
+    const hdr = document.getElementById("headerBambooCoins");
+    if (hdr) hdr.textContent = "🎋 " + coins;
+
+    const studioTitle = Array.from(document.querySelectorAll("h2,h3,h4,.card-title,.section-title")).find(el => el.textContent.trim() === "Panda Studio");
+    const container = document.getElementById("ss-shop-modal") ? document.getElementById("ss-shop-modal").firstElementChild : (studioTitle ? studioTitle.closest(".card, .settings-card, div") : null);
+    if (!container) return;
+
+    let panel = document.getElementById("ss-panda-studio-panel");
+    if (!panel) {
+      container.querySelectorAll("p, .option-grid, .studio-grid, button").forEach(el => { if (el !== studioTitle) el.remove(); });
+      panel = document.createElement("div");
+      panel.id = "ss-panda-studio-panel";
+      container.appendChild(panel);
+    }
+
+    const look = getPandaLook();
+    const owned = JSON.parse(localStorage.getItem("pandaOwnedItems") || "[]");
+    const activeBg = localStorage.getItem("pandaActiveBg") || "none";
+    const bgStyles = { none: "rgba(255,255,255,0.03)", arena: "linear-gradient(135deg,#064e3b,#0f172a)", cabin: "linear-gradient(135deg,#78350f,#1e1b4b)", starlight: "linear-gradient(135deg,#1e1b4b,#312e81)" };
+    const dangerPreview = localStorage.getItem("pandaTestStreakDanger") === "true";
+
+    const optRow = (label, key, items) => `<div style="margin-top:10px"><div style="font-size:12px;opacity:.75;margin-bottom:5px">${label}</div><div style="display:flex;flex-wrap:wrap;gap:6px">${items.map(([v, t]) => `<button type="button" data-look="${key}:${v}" style="padding:6px 11px;border-radius:10px;border:1px solid ${look[key] === v ? "#10b981" : "rgba(148,163,184,0.25)"};background:${look[key] === v ? "rgba(16,185,129,0.2)" : "transparent"};color:inherit;font-size:12px;cursor:pointer">${t}</button>`).join("")}</div></div>`;
+
+    const shopItems = [
+      { id: "arena", type: "bg", name: "Mint Arena (BG)", cost: 30 },
+      { id: "cabin", type: "bg", name: "Cozy Cabin (BG)", cost: 40 },
+      { id: "starlight", type: "bg", name: "Starlight Night (BG)", cost: 50 },
+      { id: "backflip", type: "emote", name: "Backflip Emote", cost: 25 },
+      { id: "dance", type: "emote", name: "Victory Dance", cost: 35 }
+    ];
+
+    panel.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 12px">
+        <span style="font-size:13px;opacity:.8">Customize your panda & spend Bamboo Coins</span>
+        <span style="font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(16,185,129,0.18);color:#10b981">🎋 ${coins}</span>
+      </div>
+      <div style="display:flex;justify-content:center;padding:16px;border-radius:16px;background:${bgStyles[activeBg] || bgStyles.none};margin-bottom:10px">
+        ${getPandaSVG(detectAutoMood(), 118)}
+      </div>
+      ${optRow("Eyes", "eyes", [["classic","Classic"],["sparkle","Sparkle"],["chill","Chill"]])}
+      ${optRow("Ears", "ears", [["classic","Classic"],["fluffy","Fluffy"],["inner","Pink Inner"]])}
+      ${optRow("Top / Sweater", "top", [["none","None"],["hoodie","Mint Hoodie"],["varsity","Varsity Jacket"],["tank","Sport Tank"]])}
+      ${optRow("Bottom / Pants", "bottom", [["none","Standard"],["joggers","Joggers"],["shorts","Shorts"],["denim","Denim"]])}
+      <div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(148,163,184,0.2)">
+        <div style="font-weight:700;font-size:14px;margin-bottom:8px">Panda Shop</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          ${shopItems.map(it => {
+            const isOwned = owned.includes(it.id);
+            const isEquipped = it.type === "bg" && activeBg === it.id;
+            return `<div style="padding:10px;border-radius:12px;border:1px solid rgba(148,163,184,0.22);display:flex;flex-direction:column;gap:6px">
+              <div style="font-size:12px;font-weight:600">${it.name}</div>
+              <button type="button" data-shop="${it.id}:${it.type}:${it.cost}" style="padding:5px 8px;border-radius:8px;border:none;background:${isEquipped ? "#10b981" : "rgba(16,185,129,0.2)"};color:${isEquipped ? "#06281e" : "#10b981"};font-weight:700;font-size:11px;cursor:pointer">
+                ${isOwned ? (it.type === "emote" ? "Play Emote ▶" : (isEquipped ? "Equipped ✓" : "Equip")) : "Buy 🎋 " + it.cost}
+              </button>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:10px;border-radius:12px;background:rgba(245,158,11,0.12);font-size:12px;cursor:pointer">
+        <span>Preview Streak Danger Alert 🔥</span>
+        <input type="checkbox" id="ssDangerToggle" ${dangerPreview ? "checked" : ""}>
+      </label>
+    `;
+
+    panel.querySelectorAll("[data-look]").forEach(b => b.onclick = () => { const [k, v] = b.dataset.look.split(":"); window.pandaMascot.setLook(k, v); renderPandaStudioUI(); });
+    panel.querySelectorAll("[data-shop]").forEach(b => b.onclick = () => {
+      const [id, type, costStr] = b.dataset.shop.split(":"); const cost = Number(costStr);
+      if (!owned.includes(id)) {
+        if (coins < cost) return alert("Not enough Bamboo Coins yet! Complete tasks or routines to earn more.");
+        data.bambooCoins = coins - cost; localStorage.setItem("stayScheduledData", JSON.stringify(data));
+        owned.push(id); localStorage.setItem("pandaOwnedItems", JSON.stringify(owned));
+      }
+      if (type === "bg") localStorage.setItem("pandaActiveBg", activeBg === id ? "none" : id);
+      else triggerCelebration("Emote unlocked & played!");
+      renderPandaMascot(); renderPandaStudioUI();
+    });
+    const tog = document.getElementById("ssDangerToggle");
+    if (tog) tog.onchange = () => { localStorage.setItem("pandaTestStreakDanger", tog.checked ? "true" : "false"); renderPandaMascot(); renderPandaStudioUI(); };
+  }
+
+  const origRender = renderPandaMascot;
+  renderPandaMascot = function () { origRender(); renderPandaStudioUI(); };
+  window.pandaMascot.updateAppearance = renderPandaMascot;
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-action='open-profile'], [data-view='style-panda'], #headerBambooCoins")) setTimeout(renderPandaStudioUI, 60); });
+  setTimeout(renderPandaStudioUI, 150);
+  document.addEventListener("click", (e) => {
+  if (!e.target.closest("#headerBambooCoins")) return;
+  let modal = document.getElementById("ss-shop-modal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "ss-shop-modal";
+    modal.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;";
+    modal.innerHTML = `<div style="background:#0f172a;color:#f8fafc;border:1px solid rgba(16,185,129,0.4);border-radius:20px;max-width:420px;width:100%;max-height:86vh;overflow:auto;padding:18px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3 style="margin:0;font-size:17px;">Panda Studio</h3><button type="button" id="ss-close-shop" style="background:rgba(255,255,255,0.1);border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;">✕</button></div></div>`;
+    document.body.appendChild(modal);
+    modal.querySelector("#ss-close-shop").onclick = () => modal.remove();
+    modal.onclick = (ev) => { if (ev.target === modal) modal.remove(); };
+  }
+  const old = document.getElementById("ss-panda-studio-panel");
+  if (old) old.remove();
+  renderPandaStudioUI();
+  window.openPandaShopModal = function () { document.getElementById("headerBambooCoins")?.dispatchEvent(new MouseEvent("click", { bubbles: true })); };
+});
+window.openPandaShopModal = function () {
+  let modal = document.getElementById("ss-shop-modal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "ss-shop-modal";
+    modal.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;";
+    modal.innerHTML = `<div style="background:#0f172a;color:#f8fafc;border:1px solid rgba(16,185,129,0.4);border-radius:20px;max-width:420px;width:100%;max-height:86vh;overflow:auto;padding:18px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3 style="margin:0;font-size:17px;">Panda Studio & Shop</h3><button type="button" id="ss-close-shop" style="background:rgba(255,255,255,0.1);border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;">✕</button></div></div>`;
+    document.body.appendChild(modal);
+    modal.querySelector("#ss-close-shop").onclick = () => modal.remove();
+    modal.onclick = (ev) => { if (ev.target === modal) modal.remove(); };
+  }
+  const old = document.getElementById("ss-panda-studio-panel");
+  if (old) old.remove();
+  if (window.pandaMascot?.updateAppearance) window.pandaMascot.updateAppearance();
+};
